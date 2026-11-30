@@ -48,6 +48,10 @@ namespace NewAgeQoL
         private static int _seen = -1;
         private static bool _redo;
         private static float _placeAt;
+        private static float _settle;
+        private static bool _out = true;
+        private static int _here = int.MinValue;
+        private const float Settle = 2f;
         private static bool _fits;
         private static readonly Vector3[] Corners = new Vector3[4];
 
@@ -133,14 +137,18 @@ namespace NewAgeQoL
             {
                 Load();
                 bool want = Ids.Count > 0 && SideButtons.InWorld() && !SideButtons.InCombat() && ChatDock.Active;
-                if (!want) { Hide(); return; }
+                if (!want) { Away(); return; }
                 Prune();
-                if (!Present()) { Hide(); return; }
+                if (!Present()) { Away(); return; }
                 if (_canvasGo == null) Build();
                 if (_canvasGo == null) return;
-                if (Time.unscaledTime >= _placeAt)
+                float now = Time.unscaledTime;
+                int here = Travel.LoadStamp;
+                if (here != _here) { _here = here; _settle = now + Settle; }
+                if (_out) { _out = false; _settle = now + Settle; }
+                if (now >= _placeAt || now < _settle)
                 {
-                    _placeAt = Time.unscaledTime + 0.5f;
+                    _placeAt = now + 0.5f;
                     _fits = Place();
                 }
                 if (!_fits) { Hide(); return; }
@@ -183,6 +191,12 @@ namespace NewAgeQoL
             return false;
         }
 
+        private static void Away()
+        {
+            _out = true;
+            Hide();
+        }
+
         private static void Hide()
         {
             if (_canvasGo != null && _canvasGo.activeSelf) _canvasGo.SetActive(false);
@@ -200,6 +214,7 @@ namespace NewAgeQoL
             _stripMark = null;
             _seen = -1;
             _fits = false;
+            _out = true;
         }
 
         private static void Build()

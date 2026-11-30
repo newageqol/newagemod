@@ -386,8 +386,9 @@ internal static class HexLook
     {
         foreach (int key in set)
         {
+            if (!solid.Contains(key)) continue;
             var middle = Middle(key);
-            if (fill > 0f && solid.Contains(key)) paint.Fan(middle, With(tint, fill));
+            if (fill > 0f) paint.Fan(middle, With(tint, fill));
             for (int k = 0; k < 6; k++)
             {
                 int next = Neighbor(key, k);

@@ -9,7 +9,7 @@ namespace NewAgeQoL
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "newage.qol";
-        public const string Version = "0.62.0";
+        public const string Version = "0.63.0";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
@@ -51,6 +51,7 @@ namespace NewAgeQoL
         internal static ConfigEntry<int> CfgCounterId;
         internal static ConfigEntry<bool> CfgVerbose;
         internal static ConfigEntry<string> CfgManikin;
+        internal static ConfigEntry<int> CfgManikinKit;
         internal static ConfigEntry<string> CfgStorageCache;
         internal static ConfigEntry<bool> CfgManikinOn;
         internal static ConfigEntry<string> CfgManikinTaken;
@@ -235,7 +236,9 @@ namespace NewAgeQoL
 
 
             Chars.Fresh("Artifacts", "Manikin", "",
-                "Запасной набор: во что переодеться, когда вещи сданы в хранилище. Пары «слот:номер вещи» через запятую, заполняется сам из окна набора в настройках мода.", e => CfgManikin = e);
+                "Запасные наборы: во что переодеться, когда вещи сданы в хранилище. Наборы разделены «|», внутри набора пары «слот:номер вещи» через запятую. Заполняется само из окна «Запасной набор».", e => CfgManikin = e);
+            Chars.Fresh("Artifacts", "SpareSetActive", 0,
+                "Какой запасной набор выбран, номер с нуля. Ставится сам из окна набора и при выборе набора кнопкой хранилища.", e => CfgManikinKit = e);
             Chars.Fresh("Artifacts", "ManikinWorn", false,
                 "Сейчас надет запасной набор, а прежние вещи ждут возврата. Ставится и снимается сам кнопками сдачи и возврата.", e => CfgManikinOn = e);
             Chars.Fresh("Artifacts", "SpareSetTaken", "",
@@ -574,7 +577,6 @@ namespace NewAgeQoL
                 new Part { Name = "BankHall.Tick", Do = BankHall.Tick },
                 new Part { Name = "Locations.Tick", Do = Locations.Tick },
                 new Part { Name = "DistanceTag.Tick", Do = DistanceTag.Tick },
-                new Part { Name = "ModMark.Tick", Do = ModMark.Tick },
                 new Part { Name = "HexRange.Tick", Do = HexRange.Tick },
                 new Part { Name = "Pointer.Tick", Do = Pointer.Tick },
                 new Part { Name = "CombatCam.Tick", Do = CombatCam.Tick },

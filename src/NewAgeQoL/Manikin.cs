@@ -8,11 +8,12 @@ using UnityEngine.UI;
 
 namespace NewAgeQoL
 {
-    internal static class Manikin
+    internal static partial class Manikin
     {
         private const float PanelW = 460f;
-        private const float PanelH = 680f;
-        private const float GridTop = 96f;
+        private const float PanelH = 716f;
+        private const float GridTop = 132f;
+        private const int MaxKits = 6;
         private const float Cell = 58f;
         private const float Gap = 6f;
         private const int Cols = 6;
@@ -74,25 +75,9 @@ namespace NewAgeQoL
 
         internal static void Forget()
         {
+            ManikinChoice.Close();
             Close();
             Wear.Clear();
-        }
-
-        internal static Dictionary<int, int> Saved()
-        {
-            var map = new Dictionary<int, int>();
-            string raw = Plugin.CfgManikin != null ? Plugin.CfgManikin.Value ?? "" : "";
-            foreach (var part in raw.Split(','))
-            {
-                var pair = part.Split(':');
-                if (pair.Length != 2) continue;
-                int slot, thing;
-                if (!int.TryParse(pair[0].Trim(), out slot) || !int.TryParse(pair[1].Trim(), out thing)) continue;
-                if (slot <= 0 || thing <= 0) continue;
-                map[slot] = thing;
-            }
-            Pack(map);
-            return map;
         }
 
         private static void Pack(Dictionary<int, int> map)
@@ -175,14 +160,7 @@ namespace NewAgeQoL
         private static void Keep()
         {
             if (Plugin.CfgManikin == null) return;
-            var text = new System.Text.StringBuilder();
-            foreach (var pair in Wear)
-            {
-                if (pair.Value <= 0) continue;
-                if (text.Length > 0) text.Append(',');
-                text.Append(pair.Key).Append(':').Append(pair.Value);
-            }
-            Plugin.CfgManikin.Value = text.ToString();
+            Store(_edit, Line(Wear));
         }
 
         internal static void Toggle()
@@ -195,8 +173,9 @@ namespace NewAgeQoL
         {
             try
             {
+                _edit = Active;
                 Wear.Clear();
-                foreach (var pair in Saved()) Wear[pair.Key] = pair.Value;
+                foreach (var pair in Saved(_edit)) Wear[pair.Key] = pair.Value;
                 Keep();
                 Build();
                 Flasks.RequestScan();
@@ -217,6 +196,8 @@ namespace NewAgeQoL
             _gridGo = null;
             _status = null;
             _count = null;
+            _tabsGo = null;
+            _wipeText = null;
             _hooked = false;
             _shownSeen = -1;
             _nextLook = 0f;
@@ -235,6 +216,7 @@ namespace NewAgeQoL
         internal static void Tick()
         {
             ManikinPicker.Tick();
+            ManikinChoice.Tick();
             if (_canvasGo == null) return;
             if (!_hooked) Hook();
             else
@@ -273,7 +255,8 @@ namespace NewAgeQoL
             string br = System.Environment.NewLine;
             return dot + source + br
                    + dot + Lang.T("Правая кнопка мыши по слоту — снять вещь из набора.") + br
-                   + dot + Lang.T("Наденется само после сдачи вещей, снимется при возврате.");
+                   + dot + Lang.T("Наденется само после сдачи вещей, снимется при возврате.") + br
+                   + dot + Lang.T("Наборов несколько — кнопка хранилища спросит, какой надеть.");
         }
 
         private static void Hook()
@@ -508,6 +491,7 @@ namespace NewAgeQoL
             int n = 0;
             foreach (var pair in Wear) if (pair.Value > 0) n++;
             _count.text = n > 0 ? Lang.F("Вещей в наборе: {0}", n) : Lang.T("Набор пуст");
+            if (_wipeText != null) _wipeText.text = n == 0 && KitCount > 1 ? Lang.T("Удалить набор") : Lang.T("Очистить");
         }
 
         private static void Unwear(int slot)
@@ -541,7 +525,7 @@ namespace NewAgeQoL
 
         private static void Wipe()
         {
-            if (Wear.Count == 0) return;
+            if (Wear.Count == 0) { Remove(); return; }
             Wear.Clear();
             Keep();
             _shownSeen = -1;
@@ -606,6 +590,7 @@ namespace NewAgeQoL
             sub.alignment = TextAnchor.MiddleLeft;
 
             Strip(_panelGo.transform, -74f, 22f, 22f, WardrobeLook.Edge, 1f);
+            Tabs();
 
             OnlineWindow.MakeCloseButton(_panelGo.transform, Close);
 
@@ -632,11 +617,12 @@ namespace NewAgeQoL
             OnlineWindow.Place(_count.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f),
                 new Vector2(-110f, mid + 26f), new Vector2(110f, mid + 50f));
             _count.raycastTarget = false;
-            Count();
 
             var wipe = OnlineWindow.MakeGameButton(_panelGo.transform, Lang.T("Очистить"), 150f, 36f, Wipe);
             OnlineWindow.Place((RectTransform)wipe.transform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0.5f, 0.5f),
                 new Vector2(-75f, mid - 18f), new Vector2(75f, mid + 18f));
+            _wipeText = wipe.GetComponentInChildren<Text>();
+            Count();
 
             var prefab = VisualPrefabsHolder.Instance != null ? VisualPrefabsHolder.Instance.UserMenuCharacterSlotsPanelContentPrefab : null;
             if (prefab == null) throw new Exception("game equipment window not found");

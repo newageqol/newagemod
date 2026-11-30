@@ -1,0 +1,416 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Text;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace NewAgeQoL
+{
+    internal static partial class CraftCalc
+    {
+        private static void Recount()
+        {
+            if (_recounting) { _again = true; return; }
+            _recounting = true;
+            try
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    _again = false;
+                    Redraw();
+                    if (!_again) break;
+                }
+            }
+            finally { _recounting = false; }
+        }
+
+        private static void Redraw()
+        {
+            Save();
+            if (_cart == null || _drops == null) return;
+            Clear(_cart);
+            Clear(_drops);
+            Prune();
+            BinTabs();
+            foreach (var line in Cart) CartRow(line);
+            if (Cart.Count == 0) Note(_cart, global::NewAgeQoL.Lang.T("Пусто — выбери вещь и нажми «В корзину»"));
+            FitCart();
+
+            var drops = new Dictionary<int, long>();
+            Sum(drops, new Dictionary<int, long>(), null);
+            var order = new List<int>(drops.Keys);
+            var full = new HashSet<int>();
+            foreach (int id in order)
+                if (Mine(id) >= drops[id]) full.Add(id);
+            order.Sort((a, b) =>
+            {
+                int byFull = full.Contains(a).CompareTo(full.Contains(b));
+                return byFull != 0 ? byFull : string.Compare(RecipeData.ThingName(a), RecipeData.ThingName(b), StringComparison.CurrentCultureIgnoreCase);
+            });
+            int ready = 0;
+            DropIds.Clear();
+            foreach (int id in order)
+            {
+                DropIds.Add(id);
+                if (Mine(id) >= drops[id]) ready++;
+                DropRow(id, drops[id]);
+            }
+            if (Cart.Count > 0 && drops.Count == 0) Note(_drops, global::NewAgeQoL.Lang.T("Дропа не нужно"));
+            if (order.Count > 0) Remark(_drops, StorageNote());
+            _ownedSaid = OwnedKey();
+            if (_dropTitle != null)
+                _dropTitle.text = order.Count > 0
+                    ? global::NewAgeQoL.Lang.F("Всего дропа · собрано {0} из {1}", ready, order.Count)
+                    : global::NewAgeQoL.Lang.T("Всего дропа");
+            MakeLook();
+            Icons();
+        }
+
+        private static float Sum(Dictionary<int, long> drops, Dictionary<int, long> made, List<int> order)
+        {
+            var demand = new Dictionary<int, long>();
+            foreach (var line in Cart)
+            {
+                var recipe = Variant(line.Id);
+                Add(demand, line.Id, (long)line.Count * Math.Max(1, recipe != null ? recipe.ResultCount : 1));
+            }
+            var edges = new Dictionary<int, List<int>>();
+            var feeds = new Dictionary<int, int>();
+            var reach = new List<int>(demand.Keys);
+            var seen = new HashSet<int>(reach);
+            var roots = new HashSet<int>(reach);
+            for (int i = 0; i < reach.Count; i++)
+            {
+                int thing = reach[i];
+                if (!roots.Contains(thing) && !Crafted(thing)) continue;
+                var recipe = Variant(thing);
+                if (recipe == null) continue;
+                var next = new List<int>();
+                foreach (var part in recipe.Parts)
+                {
+                    if (part.Id == thing) continue;
+                    next.Add(part.Id);
+                    int n;
+                    feeds[part.Id] = feeds.TryGetValue(part.Id, out n) ? n + 1 : 1;
+                    if (seen.Add(part.Id)) reach.Add(part.Id);
+                }
+                edges[thing] = next;
+            }
+
+            var queue = new Queue<int>();
+            foreach (int thing in reach)
+                if (!feeds.ContainsKey(thing)) queue.Enqueue(thing);
+            var done = new HashSet<int>();
+            float price = 0f;
+            while (true)
+            {
+                if (queue.Count == 0)
+                {
+                    foreach (int thing in reach)
+                        if (!done.Contains(thing)) { queue.Enqueue(thing); break; }
+                    if (queue.Count == 0) break;
+                }
+                int one = queue.Dequeue();
+                if (!done.Add(one)) continue;
+                long need;
+                demand.TryGetValue(one, out need);
+                List<int> next;
+                if (!edges.TryGetValue(one, out next))
+                {
+                    if (need > 0) Add(drops, one, need);
+                    continue;
+                }
+                var recipe = Variant(one);
+                long runs = need <= 0 ? 0 : (need + Math.Max(1, recipe.ResultCount) - 1) / Math.Max(1, recipe.ResultCount);
+                if (runs > 0)
+                {
+                    Add(made, one, runs);
+                    if (order != null && !order.Contains(one)) order.Add(one);
+                    price += runs * Price(recipe);
+                    foreach (var part in recipe.Parts)
+                    {
+                        long more = part.Count * runs;
+                        if (part.Id == one || done.Contains(part.Id)) Add(drops, part.Id, more);
+                        else Add(demand, part.Id, more);
+                    }
+                }
+                foreach (int part in next)
+                {
+                    if (--feeds[part] == 0 && !done.Contains(part)) queue.Enqueue(part);
+                }
+            }
+            return price;
+        }
+
+        private sealed class Stage
+        {
+            internal Recipe Recipe;
+            internal long Runs;
+        }
+
+        private static List<Stage> Plan(Dictionary<int, long> need)
+        {
+            var drops = new Dictionary<int, long>();
+            var made = new Dictionary<int, long>();
+            var order = new List<int>();
+            Sum(drops, made, order);
+            var steps = new List<Stage>();
+            for (int i = order.Count - 1; i >= 0; i--)
+            {
+                var recipe = Variant(order[i]);
+                long runs;
+                if (recipe == null || !made.TryGetValue(order[i], out runs) || runs <= 0) continue;
+                steps.Add(new Stage { Recipe = recipe, Runs = runs });
+            }
+            foreach (var pair in drops) Add(need, pair.Key, pair.Value);
+            foreach (var step in steps)
+            {
+                long had;
+                if (!need.TryGetValue(step.Recipe.Id, out had) || had < 1) need[step.Recipe.Id] = 1;
+            }
+            return steps;
+        }
+
+        private static long Reach(int id, bool box) => (long)Flasks.QtyOf(id) + (box ? Storage.QtyOf(id) : 0);
+
+        private static List<string> Lacks(Dictionary<int, long> need, Func<int, long> have)
+        {
+            var list = new List<string>();
+            foreach (var pair in need)
+            {
+                long mine = have(pair.Key);
+                if (mine >= pair.Value) continue;
+                var recipe = RecipeOf(pair.Key);
+                list.Add(recipe != null
+                    ? global::NewAgeQoL.Lang.F("нет рецепта: {0}", global::NewAgeQoL.Lang.Game(RecipeData.Title(recipe)))
+                    : global::NewAgeQoL.Lang.F("{0}: не хватает {1}", global::NewAgeQoL.Lang.Game(RecipeData.ThingName(pair.Key)), pair.Value - mine));
+            }
+            return list;
+        }
+
+        private static Recipe RecipeOf(int id) => RecipeData.Thing(id) != null ? null : RecipeData.Recipes.Find(r => r.Id == id);
+
+        private static string Called(int id)
+        {
+            var recipe = RecipeOf(id);
+            return recipe != null
+                ? global::NewAgeQoL.Lang.F("рецепт «{0}»", global::NewAgeQoL.Lang.Game(RecipeData.Title(recipe)))
+                : global::NewAgeQoL.Lang.Game(RecipeData.ThingName(id));
+        }
+
+        private static string Lines(List<string> list, int most, string gap)
+        {
+            string text = string.Join(gap, list.GetRange(0, Math.Min(list.Count, most)).ToArray());
+            return list.Count > most ? text + gap + "…" : text;
+        }
+
+        private static bool CanMake(out string why)
+        {
+            if (_making) { why = _makeState; return false; }
+            if (Cart.Count == 0) { why = global::NewAgeQoL.Lang.T("Корзина пуста"); return false; }
+            var need = new Dictionary<int, long>();
+            var steps = Plan(need);
+            if (steps.Count == 0) { why = global::NewAgeQoL.Lang.T("В корзине нечего крафтить"); return false; }
+            bool box = Artifacts.NearStorage();
+            var lacks = Lacks(need, id => Reach(id, box));
+            if (lacks.Count > 0)
+            {
+                why = global::NewAgeQoL.Lang.T("Не хватает:") + "\n" + Lines(lacks, 12, "\n");
+                if (!box && Lacks(need, id => Reach(id, true)).Count == 0)
+                    why += "\n" + global::NewAgeQoL.Lang.T("Остальное лежит в хранилище: подойдите к нему, и мод сам достанет недостающее.");
+                return false;
+            }
+            why = global::NewAgeQoL.Lang.F("Всё есть, шагов крафта: {0}", steps.Count);
+            if (box) why += "\n" + global::NewAgeQoL.Lang.T("Чего нет в инвентаре, мод сначала достанет из хранилища.");
+            return true;
+        }
+
+        private static string MakeNote()
+        {
+            string why;
+            CanMake(out why);
+            return why;
+        }
+
+        private static void MakeLook()
+        {
+            RecipeIds.Clear();
+            foreach (var step in Plan(new Dictionary<int, long>()))
+                if (!RecipeIds.Contains(step.Recipe.Id)) RecipeIds.Add(step.Recipe.Id);
+            if (_make == null) return;
+            string why;
+            bool can = CanMake(out why);
+            var button = _make.GetComponent<Button>();
+            if (button != null) button.interactable = can;
+            var back = _make.GetComponent<Image>();
+            if (back != null) back.color = can ? WardrobeLook.Mix(WardrobeLook.Good, WardrobeLook.Field, 0.25f) : WardrobeLook.Button;
+            var edge = _make.GetComponent<Outline>();
+            if (edge != null) edge.effectColor = can ? WardrobeLook.Good : WardrobeLook.Faint;
+            var label = _make.GetComponentInChildren<Text>(true);
+            if (label != null)
+            {
+                label.text = _making ? global::NewAgeQoL.Lang.T("Крафт…") : global::NewAgeQoL.Lang.T("Скрафтить");
+                label.color = can ? WardrobeLook.OnAccent : WardrobeLook.Label;
+            }
+        }
+
+        private static void Make()
+        {
+            if (_making || Plugin.Instance == null) return;
+            string why;
+            if (!CanMake(out why)) { Tell(why, false); return; }
+            if (Artifacts.Busy) { Tell(global::NewAgeQoL.Lang.T("Мод сейчас занят вещами, попробуйте через пару секунд"), false); return; }
+            var need = new Dictionary<int, long>();
+            var steps = Plan(need);
+            Plugin.Instance.StartCoroutine(Making(steps, need, _bin + 1));
+        }
+
+        private static void Tell(string text, bool ok)
+        {
+            Plugin.Trace("[craft] make: " + text);
+            try
+            {
+                if (ok) AirMessageScript.ShowSuccessNotification(text);
+                else AirMessageScript.ShowErrorNotification(text);
+            }
+            catch { }
+        }
+
+        private static void State(string text)
+        {
+            _makeState = text;
+            Plugin.Trace("[craft] make: " + text);
+            try { AirMessageScript.ShowInformationNotification(text); } catch { }
+            MakeLook();
+        }
+
+        private static long Count(List<Artifacts.Pile> piles, int id)
+        {
+            long sum = 0;
+            foreach (var p in piles) if (p.ThingId == id) sum += p.Qty;
+            return sum;
+        }
+
+        private static IEnumerator Pause(float seconds)
+        {
+            float t = 0f;
+            while (t < seconds) { yield return null; t += Time.unscaledDeltaTime; }
+        }
+
+        private static IEnumerator Making(List<Stage> steps, Dictionary<int, long> need, int number)
+        {
+            _making = true;
+            Artifacts.Busy = true;
+            bool box = Artifacts.NearStorage();
+            Plugin.Trace("[craft] make: cart " + number + ", steps " + steps.Count + ", at storage " + box);
+            try
+            {
+                State(global::NewAgeQoL.Lang.T("Смотрю инвентарь…"));
+                var bag = new List<Artifacts.Pile>();
+                yield return Plugin.Instance.StartCoroutine(Artifacts.ReadPiles(false, bag));
+                if (!Artifacts.ReadOk) { Tell(global::NewAgeQoL.Lang.T("Не удалось прочитать инвентарь"), false); yield break; }
+
+                var takes = new List<KeyValuePair<Artifacts.Pile, int>>();
+                var lacks = Lacks(need, id => Count(bag, id));
+                if (lacks.Count > 0 && box)
+                {
+                    State(global::NewAgeQoL.Lang.T("Смотрю хранилище…"));
+                    var kept = new List<Artifacts.Pile>();
+                    yield return Plugin.Instance.StartCoroutine(Artifacts.ReadPiles(true, kept));
+                    if (!Artifacts.ReadOk) { Tell(global::NewAgeQoL.Lang.T("Не удалось прочитать хранилище"), false); yield break; }
+                    lacks = Lacks(need, id => Count(bag, id) + Count(kept, id));
+                    if (lacks.Count == 0)
+                        foreach (var pair in need)
+                        {
+                            long left = pair.Value - Count(bag, pair.Key);
+                            foreach (var p in kept)
+                            {
+                                if (left <= 0) break;
+                                if (p.ThingId != pair.Key) continue;
+                                int qty = (int)Math.Min(p.Qty, left);
+                                takes.Add(new KeyValuePair<Artifacts.Pile, int>(p, qty));
+                                left -= qty;
+                            }
+                        }
+                }
+                if (lacks.Count > 0)
+                {
+                    Tell(global::NewAgeQoL.Lang.T("Не хватает:") + " " + Lines(lacks, 6, ", "), false);
+                    yield break;
+                }
+
+                for (int i = 0; i < takes.Count; i++)
+                {
+                    var take = takes[i];
+                    State(global::NewAgeQoL.Lang.F("Достаю из хранилища: {0} из {1}", i + 1, takes.Count));
+                    yield return Plugin.Instance.StartCoroutine(Artifacts.Move(take.Key.Inv, false, take.Key.Tab, take.Value));
+                    if (!Artifacts.Moved)
+                    {
+                        Tell(global::NewAgeQoL.Lang.F("Хранилище не отдало: {0} ({1})", Called(take.Key.ThingId), Artifacts.MoveError), false);
+                        yield break;
+                    }
+                    yield return Pause(0.25f);
+                }
+
+                for (int i = 0; i < steps.Count; i++)
+                {
+                    var step = steps[i];
+                    yield return Plugin.Instance.StartCoroutine(Artifacts.ReadPiles(false, bag));
+                    if (!Artifacts.ReadOk) { Tell(global::NewAgeQoL.Lang.T("Не удалось прочитать инвентарь"), false); yield break; }
+                    string name = global::NewAgeQoL.Lang.Game(RecipeData.ThingName(step.Recipe.Result));
+                    var scroll = default(Artifacts.Pile);
+                    foreach (var p in bag) if (p.ThingId == step.Recipe.Id) { scroll = p; break; }
+                    if (scroll.Inv == 0)
+                    {
+                        Tell(global::NewAgeQoL.Lang.F("В инвентаре нет рецепта для «{0}»", name), false);
+                        yield break;
+                    }
+                    var parts = new Dictionary<int, long>();
+                    foreach (var one in step.Recipe.Parts) Add(parts, one.Id, (long)one.Count * step.Runs);
+                    var missing = Lacks(parts, id => Count(bag, id));
+                    if (missing.Count > 0)
+                    {
+                        Tell(global::NewAgeQoL.Lang.F("Для «{0}» не хватает: {1}", name, Lines(missing, 6, ", ")), false);
+                        yield break;
+                    }
+                    int runs = (int)Math.Min(step.Runs, int.MaxValue);
+                    State(global::NewAgeQoL.Lang.F("Крафт {0} из {1}: {2} ×{3}", i + 1, steps.Count, name, runs));
+                    yield return Plugin.Instance.StartCoroutine(Artifacts.Craft(scroll.Inv, scroll.Tab, runs));
+                    if (!Artifacts.Moved)
+                    {
+                        Tell(global::NewAgeQoL.Lang.F("Сервер не дал скрафтить «{0}»: {1}", name, Artifacts.MoveError), false);
+                        yield break;
+                    }
+                    yield return Pause(0.4f);
+                }
+                Tell(global::NewAgeQoL.Lang.F("Корзина {0}: крафт закончен", number), true);
+            }
+            finally
+            {
+                _making = false;
+                _makeState = "";
+                Artifacts.Busy = false;
+                Flasks.RequestScanNow();
+                if (box) Artifacts.RequestStorage();
+                Recount();
+            }
+        }
+
+        private static string Talls(string amount)
+        {
+            int whole;
+            if (!int.TryParse(amount, NumberStyles.Integer, CultureInfo.InvariantCulture, out whole)) return global::NewAgeQoL.Lang.T("таллов");
+            return Wardrobe.Plural(whole, global::NewAgeQoL.Lang.T("талл"), global::NewAgeQoL.Lang.T("талла"), global::NewAgeQoL.Lang.T("таллов"));
+        }
+
+        private static void Add(Dictionary<int, long> map, int id, long count)
+        {
+            long have;
+            map[id] = map.TryGetValue(id, out have) ? have + count : count;
+        }
+    }
+}
