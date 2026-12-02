@@ -13,6 +13,7 @@ public sealed class DisplayObject
     public SwfBlendMode BlendMode { get; set; } = SwfBlendMode.Normal;
     public IReadOnlyList<SwfFilter> Filters { get; set; }
     public int ButtonState { get; set; }
+    public int PlacedAt { get; set; }
 
     public MovieClip Clip { get; set; }
 
@@ -82,8 +83,10 @@ public sealed class MovieClip(SwfMovie movie, SwfTimeline timeline, int characte
     {
         frame = Math.Clamp(frame, 0, FrameCount - 1);
 
+        Dictionary<int, DisplayObject> kept = null;
         if (frame < CurrentFrame || CurrentFrame < 0)
         {
+            if (CurrentFrame >= 0 && _displayList.Count > 0) kept = new Dictionary<int, DisplayObject>(_displayList);
             _displayList.Clear();
             _layersCache = null;
             CurrentFrame = -1;
@@ -94,6 +97,17 @@ public sealed class MovieClip(SwfMovie movie, SwfTimeline timeline, int characte
             CurrentFrame++;
             ApplyFrame(CurrentFrame, honorStop: CurrentFrame == frame);
         }
+
+        if (kept is null) return;
+        foreach (var pair in kept)
+        {
+            var old = pair.Value;
+            if (old.Clip is null) continue;
+            if (_displayList.TryGetValue(pair.Key, out var now) && now.Clip is not null
+                && now.CharacterId == old.CharacterId && now.PlacedAt == old.PlacedAt)
+                now.Clip = old.Clip;
+        }
+        _layersCache = null;
     }
 
     public void Advance()
@@ -144,9 +158,27 @@ public sealed class MovieClip(SwfMovie movie, SwfTimeline timeline, int characte
     {
         _displayList.TryGetValue(place.Depth, out var target);
 
-        if (target is null || !place.IsMove || (place.CharacterId is { } newId && newId != target.CharacterId))
+        if (target is not null && place.IsMove && place.CharacterId is { } swapId && swapId != target.CharacterId)
         {
-            target = new DisplayObject { Depth = place.Depth };
+            target = new DisplayObject
+            {
+                Depth = place.Depth,
+                Matrix = target.Matrix,
+                ColorTransform = target.ColorTransform,
+                Ratio = target.Ratio,
+                Name = target.Name,
+                ClipDepth = target.ClipDepth,
+                Visible = target.Visible,
+                BlendMode = target.BlendMode,
+                Filters = target.Filters,
+                PlacedAt = CurrentFrame,
+            };
+            _displayList[place.Depth] = target;
+            _layersCache = null;
+        }
+        else if (target is null || !place.IsMove)
+        {
+            target = new DisplayObject { Depth = place.Depth, PlacedAt = CurrentFrame };
             _displayList[place.Depth] = target;
             _layersCache = null;
         }

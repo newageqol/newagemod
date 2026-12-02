@@ -142,9 +142,7 @@ namespace NewAgeQoL
                 Col = 0,
                 Hint = () => Artifacts.Busy ? Lang.T("Идёт работа с хранилищем")
                            : TownWalk.Busy ? Lang.T("Уже иду")
-                           : Plugin.CfgTownTournament != null && Plugin.CfgTownTournament.Value
-                             ? Lang.T("В город, потом на арену и к турнирам")
-                             : Lang.T("Вернуться в Иллениум"),
+                           : Lang.T("Вернуться в Иллениум"),
                 Enabled = () => !ClaimLocked(),
                 Usable = () => !Artifacts.Busy && !TownWalk.Busy && !Teleports.Busy,
                 Sprite = () => Pick("toTheCity", 4),
@@ -291,7 +289,7 @@ namespace NewAgeQoL
                 {
                     Sprite face = null;
                     try { face = AtlasUtils.GetNpcAvatar(PortalFace); }
-                    catch { }
+                    catch (System.Exception slip) { Plugin.Slip("[SideButtons]", slip); }
                     return Ok(face) && face.texture != null ? Copy(face) : null;
                 });
                 if (tex == null) return null;

@@ -111,7 +111,7 @@ namespace NewAgeQoL
             if (_tinted != null)
             {
                 try { _tinted.SetPropertyBlock(null); }
-                catch { }
+                catch (System.Exception slip) { Plugin.Slip("[BodyClick]", slip); }
                 _tinted = null;
             }
         }

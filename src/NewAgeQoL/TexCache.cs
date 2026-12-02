@@ -149,7 +149,7 @@ namespace NewAgeQoL
             catch
             {
                 try { if (File.Exists(tmp)) File.Delete(tmp); }
-                catch { }
+                catch (System.Exception slip) { Plugin.Slip("[TexCache]", slip); }
             }
         }
     }

@@ -113,7 +113,7 @@ namespace NewAgeQoL
             _soonId = 0;
             _lastId = 0;
             _mine = false;
-            if (had) Plugin.Trace("[strike] " + why + " - previous fight locks cleared");
+            if (had) Plugin.Seldom("[strike] " + why + " - previous fight locks cleared");
         }
 
         internal static void Chosen(string what)
@@ -123,7 +123,7 @@ namespace NewAgeQoL
                 Fresh();
                 var cd = FighterHint.Cd();
                 if (cd == null || cd.RoundType != RoundType.COMBAT_ROUND) return;
-                if (_chosenRound != cd.RoundNum) Plugin.Trace("[strike] round " + cd.RoundNum + ": " + what + " chosen, no strike until round end by button, key or double click");
+                if (_chosenRound != cd.RoundNum) Plugin.Seldom("[strike] round " + cd.RoundNum + ": " + what + " chosen, no strike until round end by button, key or double click");
                 _chosenRound = cd.RoundNum;
                 _chosenWhat = what;
             }
@@ -171,7 +171,7 @@ namespace NewAgeQoL
                     return;
                 }
                 if (cd != null) _calcRound = cd.RoundNum;
-                Plugin.Trace("[strike] combat phase ended in round " + (cd != null ? cd.RoundNum : -1) + ", no more strikes");
+                Plugin.Seldom("[strike] combat phase ended in round " + (cd != null ? cd.RoundNum : -1) + ", no more strikes");
                 Shut("phase ended, no strike chosen");
             }
             catch (Exception e) { Plugin.Caught("[strike] phase end: " + e.Message); }
@@ -189,7 +189,7 @@ namespace NewAgeQoL
             if (ctrl == null || call == null) { Plugin.Trace("[strike] game has no button refresh"); return; }
             call.Invoke(ctrl, new object[] { cd.RoundType });
             if (_chosenRound == cd.RoundNum) Quiet();
-            Plugin.Trace("[strike] phase handed in by player in round " + cd.RoundNum + ", strike, tricks, skills, spells and items stay live until the round is calculated");
+            Plugin.Seldom("[strike] phase handed in by player in round " + cd.RoundNum + ", strike, tricks, skills, spells and items stay live until the round is calculated");
         }
 
         internal static void Release()

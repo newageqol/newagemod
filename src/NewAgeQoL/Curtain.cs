@@ -118,7 +118,7 @@ namespace NewAgeQoL
 
             _staging = false;
             for (int i = 0; i < Staged.Count; i++) Show(Staged[i]);
-            if (Staged.Count > 0) Plugin.Trace("[curtain] panels shown at once: " + Staged.Count);
+            if (Staged.Count > 0) Plugin.Seldom("[curtain] panels shown at once: " + Staged.Count);
             Staged.Clear();
         }
 

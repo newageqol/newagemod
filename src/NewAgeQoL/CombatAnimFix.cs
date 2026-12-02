@@ -55,12 +55,12 @@ namespace NewAgeQoL
                         var an = character.CharacterAnimator;
                         if (an != null) state = an.GetCurrentAnimatorStateInfo(0).shortNameHash + (an.IsInTransition(0) ? " (transition)" : "");
                     }
-                    catch { }
+                    catch (System.Exception slip) { Plugin.Slip("[CombatAnimFix]", slip); }
                     Plugin.Warn("[combat] " + character.GetType().Name + " id " + character.UserId + " '" + character.Login
                                             + "' has not returned to idle for over " + Limit + " s (state " + state + ") - not waiting any longer");
                 }
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[CombatAnimFix]", slip); }
         }
     }
 }

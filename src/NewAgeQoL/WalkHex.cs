@@ -44,7 +44,7 @@ namespace NewAgeQoL
             {
                 _why = why;
                 if (why.Length > 0 && !Usual.Contains(why) && Plugin.CfgVerbose != null && Plugin.CfgVerbose.Value)
-                    Plugin.Trace("[walk] no outline: " + why
+                    Plugin.Seldom("[walk] no outline: " + why
                         + (hex != null ? ", " + hex.clientX + ";" + hex.clientY : ""));
             }
             Hide();

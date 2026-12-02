@@ -46,9 +46,7 @@ namespace NewAgeQoL
                 Sent.RemoveAt(at);
 
                 bool named = message.ReceiverId.HasValue && !string.IsNullOrEmpty(message.Receiver);
-                Plugin.Trace("[dock] my message came back: type " + message.Type
-                    + ", recipient " + (message.ReceiverId.HasValue ? message.ReceiverId.Value.ToString() : "none")
-                    + " '" + (message.Receiver ?? "") + "'");
+                Plugin.Trace("[dock] my message came back: type " + message.Type + (message.ReceiverId.HasValue ? ", to a player" : ""));
                 if (named) return false;
                 Plugin.Trace("[dock] recipient not visible - drawing empty brackets");
                 return true;

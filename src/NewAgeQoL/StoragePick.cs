@@ -330,7 +330,7 @@ namespace NewAgeQoL
                 if (failed > 0) AirMessageScript.ShowInformationNotification(said);
                 else AirMessageScript.ShowSuccessNotification(said);
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[StoragePick]", slip); }
 
             if (_window != null)
             {

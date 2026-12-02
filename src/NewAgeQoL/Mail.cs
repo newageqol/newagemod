@@ -175,7 +175,7 @@ namespace NewAgeQoL
         {
             string who = "";
             try { who = Controllers.User?.UserInfo?.Login ?? ""; }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Mail]", slip); }
             int read = _seen != null ? _seen.Value : 0;
             var req = UnityWebRequest.Get(url + "?box=" + box + "&after=" + _last + "&read=" + read + "&who=" + Uri.EscapeDataString(who) + "&v=" + Version +(Chars.Who > 0 ? "&id=" + Chars.Who : ""));
             req.timeout = 15;

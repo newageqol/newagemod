@@ -9,17 +9,14 @@ namespace NewAgeQoL
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "newage.qol";
-        public const string Version = "0.63.0";
+        public const string Version = "0.64.0";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
 
         internal static ConfigEntry<bool> CfgArtifactButtons;
-        internal static ConfigEntry<bool> CfgTownTournament;
         internal static ConfigEntry<int> CfgTownArenaId;
-        internal static ConfigEntry<int> CfgTownTournamentId;
         internal static ConfigEntry<string> CfgTownArenaWords;
-        internal static ConfigEntry<string> CfgTownTournamentWords;
         internal static ConfigEntry<string> CfgSeenVersion;
         internal static ConfigEntry<string> CfgHotkeys;
         internal static ConfigEntry<string> CfgHotkeysAll;
@@ -129,17 +126,11 @@ namespace NewAgeQoL
             AssetSync.Boot();
 
 
-            Chars.Own("Town", "ButtonGoesToTournament", false,
-                "Кнопка возврата ведёт дальше города: сама зайдёт на арену и оттуда к турнирам. Это поведение ТОЛЬКО у кнопки: сдача вещей и поход, когда им нужен город, возвращаются просто в город.", e => CfgTownTournament = e);
             Rushes.Bind();
             Chars.Own("Town", "ArenaDoorId", 0,
                 "id двери арены в городе. 0 — искать дверь по ArenaDoorWords.", e => CfgTownArenaId = e);
-            Chars.Own("Town", "TournamentDoorId", 0,
-                "id двери турниров на арене. 0 — искать дверь по TournamentDoorWords.", e => CfgTownTournamentId = e);
             Chars.Own("Town", "ArenaDoorWords", "aren",
                 "Части служебных имён двери арены среди дверей города: имени объекта, ключа подписи или имени картинки (через запятую, регистр не важен). Подпись на языке игры сюда не попадает. Если дверь не нашлась, полный список дверей с их id пишется в лог.", e => CfgTownArenaWords = e);
-            Chars.Own("Town", "TournamentDoorWords", "tourn",
-                "Части служебных имён двери турниров на арене: имени объекта, ключа подписи или имени картинки. Если дверь не нашлась, список дверей с их id пишется в лог.", e => CfgTownTournamentWords = e);
 
             Chars.Own("Town", "ArtifactButtons", true,
                 "Показывать над кнопкой города кнопку хранилища. Пока вещи на руках, она сдаёт их в хранилище и переодевает в запасной набор, после этого меняет картинку и возвращает всё обратно. Мод сам доходит до банка и хранилища, пропуская пройденные шаги.", e => CfgArtifactButtons = e);
@@ -372,8 +363,8 @@ namespace NewAgeQoL
             }
             catch (System.Exception e) { Health.Unpatched(null, e); Log.LogError("Harmony: " + e); }
 
-            try { BundleWatch.Hook(); }
-            catch (System.Exception e) { Log.LogError("BundleWatch: " + e.Message); }
+            try { ErrorTap.Hook(); }
+            catch (System.Exception e) { Log.LogError("ErrorTap: " + e.Message); }
 
             Health.Start();
 
@@ -407,7 +398,7 @@ namespace NewAgeQoL
             return end > 0 ? text.Substring(0, end + 1) : "";
         }
 
-        private static bool Allow(string text, string who, int line, double gap, out int hushed)
+        private static bool Allow(string text, string who, int line, double gap, out int hushed, int tell = TellPerGap)
         {
             hushed = 0;
             string key = Tag(text) + who + ":" + line;
@@ -418,7 +409,7 @@ namespace NewAgeQoL
                 if (!Sites.TryGetValue(key, out site)) { Sites[key] = new Site { At = now, Told = 1, Last = text }; return true; }
                 if ((now - site.At).TotalSeconds < gap)
                 {
-                    if (site.Told >= TellPerGap || text == site.Last) { site.Hushed++; return false; }
+                    if (site.Told >= tell || text == site.Last) { site.Hushed++; return false; }
                     site.Told++;
                     site.Last = text;
                     return true;
@@ -447,6 +438,48 @@ namespace NewAgeQoL
             Log.LogDebug(text + Again(hushed));
         }
 
+        internal static void Seldom(string text,
+            [System.Runtime.CompilerServices.CallerMemberName] string who = null,
+            [System.Runtime.CompilerServices.CallerLineNumber] int line = 0)
+        {
+            if (CfgVerbose == null || !CfgVerbose.Value || Log == null) return;
+            int hushed;
+            if (!Allow(text, who, line, 600d, out hushed, 1)) return;
+            Log.LogDebug(text + Again(hushed));
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>> Heard =
+            new System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<string>>();
+        private static System.DateTime _heardAt = System.DateTime.UtcNow;
+
+        internal static void Fresh(string text,
+            [System.Runtime.CompilerServices.CallerMemberName] string who = null,
+            [System.Runtime.CompilerServices.CallerLineNumber] int line = 0)
+        {
+            if (CfgVerbose == null || !CfgVerbose.Value || Log == null) return;
+            lock (Heard)
+            {
+                var now = System.DateTime.UtcNow;
+                if ((now - _heardAt).TotalMinutes >= 30d) { Heard.Clear(); _heardAt = now; }
+                string key = who + ":" + line;
+                System.Collections.Generic.HashSet<string> seen;
+                if (!Heard.TryGetValue(key, out seen)) Heard[key] = seen = new System.Collections.Generic.HashSet<string>();
+                if (seen.Count >= 300 || !seen.Add(text)) return;
+            }
+            Log.LogDebug(text);
+        }
+
+        internal static void Slip(string where, System.Exception e,
+            [System.Runtime.CompilerServices.CallerMemberName] string who = null,
+            [System.Runtime.CompilerServices.CallerLineNumber] int line = 0)
+        {
+            if (Log == null || e == null) return;
+            string text = where + " skipped after " + e.GetType().Name + ": " + e.Message;
+            int hushed;
+            if (!Allow(text, who, line, 600d, out hushed, 3)) return;
+            Log.LogDebug(text + " @" + who + ":" + line + Again(hushed));
+        }
+
         internal static void Warn(string text,
             [System.Runtime.CompilerServices.CallerMemberName] string who = null,
             [System.Runtime.CompilerServices.CallerLineNumber] int line = 0)
@@ -455,7 +488,7 @@ namespace NewAgeQoL
             Health.Count(text, Tag(text) + who, line);
             int hushed;
             if (!Allow(text, who, line, 60d, out hushed)) return;
-            Log.LogWarning(text + Again(hushed));
+            Log.LogWarning(text + " @" + who + ":" + line + Again(hushed));
         }
 
         internal static void Caught(string text,
@@ -466,7 +499,7 @@ namespace NewAgeQoL
             Health.Count(text, Tag(text) + who, line);
             int hushed;
             if (!Allow(text, who, line, 60d, out hushed)) return;
-            Log.LogWarning(text + Again(hushed));
+            Log.LogWarning(text + " @" + who + ":" + line + Again(hushed));
         }
 
         internal static void Fault(string text,
@@ -514,6 +547,8 @@ namespace NewAgeQoL
             internal string Name;
             internal System.Action Do;
             internal float Said;
+            internal int Hushed;
+            internal string Last;
         }
 
         private static Part[] _parts;
@@ -653,9 +688,13 @@ namespace NewAgeQoL
 
         private static void Stumble(Part part, System.Exception e)
         {
-            if (part.Said > 0f && UnityEngine.Time.unscaledTime - part.Said < 5f) return;
+            string what = e.GetType().Name + ": " + e.Message;
+            if (part.Said > 0f && what == part.Last && UnityEngine.Time.unscaledTime - part.Said < 300f) { part.Hushed++; return; }
+            int hushed = part.Hushed;
+            part.Hushed = 0;
+            part.Last = what;
             part.Said = UnityEngine.Time.unscaledTime;
-            Log?.LogWarning("[frame] " + part.Name + " failed, the mod finished the rest: " + e);
+            Log?.LogWarning("[frame] " + part.Name + " failed, the mod finished the rest" + (hushed > 0 ? " (same failure " + hushed + " more times since last report)" : "") + ": " + e);
         }
 
         private static bool _off;
@@ -670,6 +709,7 @@ namespace NewAgeQoL
         {
             UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnScene;
             Health.Silence();
+            ErrorTap.Unhook();
             CultPotions.Shutdown();
             Ingots.Shutdown();
             DressDrag.Shutdown();

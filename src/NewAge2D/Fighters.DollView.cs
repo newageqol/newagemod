@@ -219,7 +219,7 @@ internal sealed partial class FighterDoll
             var combat = Fighters.Combat();
             if (combat != null && (!combat.Characters.TryGetValue(_owner.UserId, out var current) || !ReferenceEquals(current, _owner)))
             {
-                if (Plugin.CfgVerbose.Value) Plugin.Log.LogInfo($"[combat] '{_owner.Login}': character replaced or removed, doll taken off");
+                Plugin.Say($"[combat] '{_owner.Login}': character replaced or removed, doll taken off");
                 if (Trace.On) Trace.Write($"'{Who}' character replaced or removed from fight, doll taken off");
                 Destroy(gameObject);
                 return;
@@ -229,7 +229,7 @@ internal sealed partial class FighterDoll
                 if (_orphanedAt <= 0f) _orphanedAt = Time.unscaledTime;
                 else if (Time.unscaledTime - _orphanedAt > 1.5f)
                 {
-                    if (Plugin.CfgVerbose.Value) Plugin.Log.LogInfo($"[combat] '{_owner.Login}': model removed by game, doll taken off");
+                    Plugin.Say($"[combat] '{_owner.Login}': model removed by game, doll taken off");
                     if (Trace.On) Trace.Write($"'{Who}' model removed by game 1.5 s ago, doll taken off");
                     Destroy(gameObject);
                     return;

@@ -10,8 +10,6 @@ namespace NewAgeQoL
     {
         internal static bool Busy { get; private set; }
 
-        private static bool Onward => Plugin.CfgTownTournament != null && Plugin.CfgTownTournament.Value;
-
         internal static void Go()
         {
             if (Busy || Plugin.Instance == null) return;
@@ -28,49 +26,18 @@ namespace NewAgeQoL
 
                 if (!Travel.InTown())
                 {
-                    Travel.Say(Onward ? Lang.T("Возвращаюсь в город…") : Lang.T("Телепорт в город…"));
+                    Travel.Say(Lang.T("Телепорт в город…"));
                     int load = Travel.LoadStamp;
                     if (!Send(new ReturnToIlleniumRequest(true))) yield break;
                     yield return Wait(() => Travel.LoadStamp != load && Travel.InTown(), 90f);
                     if (!_ok) { Travel.Say(Lang.T("Не дождался города.")); yield break; }
                     yield return Settle();
                 }
-
-                if (!Onward) yield break;
-
-                yield return Hop(Lang.T("арену"), Plugin.CfgTownArenaId, Plugin.CfgTownArenaWords);
-                if (!_ok) yield break;
-
-                yield return Hop(Lang.T("турниры"), Plugin.CfgTownTournamentId, Plugin.CfgTownTournamentWords);
-                if (!_ok) yield break;
-
-                Travel.Say(Lang.T("На месте — турниры."));
             }
             finally { Busy = false; }
         }
 
         private static bool _ok;
-
-        private static IEnumerator Hop(string what, BepInEx.Configuration.ConfigEntry<int> byId,
-                                       BepInEx.Configuration.ConfigEntry<string> byWords)
-        {
-            what = Lang.T(what);
-            int door = byId != null && byId.Value > 0 ? byId.Value : Door(byWords);
-            if (door <= 0)
-            {
-                Travel.Say(Lang.F("Не нашёл вход в {0} — список дверей в логе.", what));
-                _ok = false;
-                yield break;
-            }
-
-            Travel.Say(Lang.F("Иду в {0}…", what));
-            int load = Travel.LoadStamp;
-            if (!Send(new ChangeMapRequest(door))) { _ok = false; yield break; }
-            yield return Wait(() => Travel.LoadStamp != load, 60f);
-            if (!_ok) { Travel.Say(Lang.F("Не дождался перехода в {0}.", what)); yield break; }
-            yield return Settle();
-            _ok = true;
-        }
 
         internal static int Door(BepInEx.Configuration.ConfigEntry<string> byWords)
         {

@@ -50,7 +50,7 @@ namespace NewAgeQoL
         internal static void Shutdown()
         {
             try { if (_on != null) _on.RemoveMessageListener(ResponseConsts.UPDATE_FIGHT_ANONCE, OnAnnounce); }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Claims]", slip); }
             _on = null;
         }
 
@@ -62,7 +62,7 @@ namespace NewAgeQoL
                 if (one == null) return;
                 int loc = -1;
                 try { var ud = Controllers.User; if (ud != null) loc = ud.CurrentLocationId; }
-                catch { }
+                catch (System.Exception slip) { Plugin.Slip("[Claims]", slip); }
                 if (one.Type != 1)
                 {
                     if (Heard.Remove(one.Id)) Plugin.Log?.LogInfo("[claims] claim " + one.Id + " gone, location " + loc);
@@ -170,7 +170,7 @@ namespace NewAgeQoL
                     return;
                 }
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Claims]", slip); }
         }
 
         private static void Stale()

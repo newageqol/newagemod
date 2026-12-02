@@ -214,7 +214,7 @@ internal static class HexLook
         OnTop(_zone.Skin);
         OnTop(_marks.Skin);
         _zoneSign = 0;
-        if (Plugin.CfgVerbose.Value) Plugin.Log.LogInfo("[hexes] own cell look on: game grid hidden, zone contour, cursor grid, rings, auras");
+        Plugin.Say("[hexes] own cell look on: game grid hidden, zone contour, cursor grid, rings, auras");
     }
 
     private static void HideGame(Transform grid)
@@ -314,7 +314,7 @@ internal static class HexLook
             foreach (int key in Set)
                 _faint.Fan(Middle(key), blocked);
         _faint.End();
-        if (Plugin.CfgVerbose.Value) Plugin.Log.LogInfo($"[hexes] field grid: {Where.Count} cells, {Edges.Count} edges, {Set.Count} blocked cells along the edge, brightness {bright:0.##}");
+        Plugin.Say($"[hexes] field grid: {Where.Count} cells, {Edges.Count} edges, {Set.Count} blocked cells along the edge, brightness {bright:0.##}");
     }
 
     private static Vector3 Center(int x, int y) => new(Step * (x + 0.5f * (y & 1)), 0f, -Size * 1.5f * y);

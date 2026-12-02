@@ -80,7 +80,7 @@ namespace NewAgeQoL
                 _status.text = line;
                 HideHint();
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[SideButtons.Status]", slip); }
         }
 
         private static bool Busy()
@@ -127,7 +127,7 @@ namespace NewAgeQoL
                 if (need <= 0.5f) return;
                 rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, rt.anchoredPosition.y + need);
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[SideButtons.Status]", slip); }
         }
 
         private static void Fit(Text label)
@@ -153,7 +153,7 @@ namespace NewAgeQoL
                 if (Mathf.Abs(shift) < 0.5f) return;
                 rt.anchoredPosition = new Vector2(rt.anchoredPosition.x + shift, rt.anchoredPosition.y);
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[SideButtons.Status]", slip); }
         }
 
         private static bool ToLeft(RectTransform panel)
@@ -198,7 +198,7 @@ namespace NewAgeQoL
                 hrt.SetAsLastSibling();
                 _hint.gameObject.SetActive(true);
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[SideButtons.Status]", slip); }
         }
 
         private static void HideHint()

@@ -131,7 +131,7 @@ namespace NewAgeQoL
                 string name = ResourceStrings.GetString("professions.id" + id + ".name");
                 if (!string.IsNullOrEmpty(name) && !name.StartsWith("professions.", StringComparison.Ordinal)) return name;
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[RecipeData]", slip); }
             return "Профессия " + id;
         }
 

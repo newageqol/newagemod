@@ -321,7 +321,7 @@ internal sealed partial class FighterDoll
                     RestoreModel();
                     Plugin.Log.LogWarning($"[combat] '{_owner?.Login}': {result.Error ?? "no frames"} - keeping 3D");
                 }
-                else if (Plugin.CfgVerbose.Value) Plugin.Log.LogInfo($"[combat] '{_owner?.Login}': {label}: {result.Error ?? "no frames"}");
+                else Plugin.Say($"[combat] '{_owner?.Login}': {label}: {result.Error ?? "no frames"}");
                 return;
             }
             FrameCache.Remember(look, result.Labels, result.FrameRate);
@@ -341,17 +341,17 @@ internal sealed partial class FighterDoll
                     _labels = result.Labels;
                     _rate = FrameCache.RateFor(look);
                     if (Plugin.CfgVerbose.Value)
-                        foreach (string note in result.Notes) Plugin.Log.LogInfo($"[combat] '{_owner?.Login}': {note}");
+                        foreach (string note in result.Notes) Plugin.Say($"[combat] '{_owner?.Login}': {note}");
                 }
                 if (!_shown)
                 {
                     _shown = true;
                     var first = result.Frames[0];
-                    Plugin.Log.LogInfo($"[combat] '{_owner?.Login}': doll shown, {first.Width}x{first.Height}, {ppu:0} px per unit");
+                    Plugin.Say($"[combat] '{_owner?.Login}': doll shown, {first.Width}x{first.Height}, {ppu:0} px per unit");
                     if (_view == null || _view.sprite == null) Show("stop", 0);
                 }
                 else if (Plugin.CfgVerbose.Value)
-                    Plugin.Log.LogInfo($"[combat] '{_owner?.Login}': {label} ready, frames {result.Frames.Count}, {clock.ElapsedMilliseconds} ms");
+                    Plugin.Say($"[combat] '{_owner?.Login}': {label} ready, frames {result.Frames.Count}");
             }, urgent || soon || (this != null && look == _look && _playing == label));
         }), priority, who, sequence);
     }

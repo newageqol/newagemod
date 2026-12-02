@@ -99,7 +99,7 @@ namespace NewAge2D
                 }
             }
             Physics.SyncTransforms();
-            Plugin.Log.LogInfo("[arena3d] occluders " + _blocks.Count + " mesh " + meshes + " box " + boxes);
+            Plugin.Say("[arena3d] occluders " + _blocks.Count + " mesh " + meshes + " box " + boxes);
             float x0 = cfg.cells[0], x1 = cfg.cells[1], z0 = cfg.cells[2], z1 = cfg.cells[3];
             float y = 1f;
             _points[0] = new Vector3((x0 + x1) / 2f, y, -(z0 + z1) / 2f);
@@ -143,7 +143,7 @@ namespace NewAge2D
             {
                 if (b.Hit == b.Hidden) continue;
                 b.Hidden = b.Hit;
-                Plugin.Log.LogInfo("[arena3d] " + (b.Hit ? "hidden " : "shown ") + b.Renderers[0].name + " box " + b.Bounds.center.ToString("F1") + " size " + b.Bounds.size.ToString("F1") + " camera " + from.ToString("F1") + (b.Bounds.Contains(from) ? " inside" : ""));
+                Plugin.Say("[arena3d] " + (b.Hit ? "hidden " : "shown ") + b.Renderers[0].name + " box " + b.Bounds.center.ToString("F1") + " size " + b.Bounds.size.ToString("F1") + " camera " + from.ToString("F1") + (b.Bounds.Contains(from) ? " inside" : ""));
                 foreach (var r in b.Renderers) if (r != null) r.enabled = !b.Hit;
             }
         }

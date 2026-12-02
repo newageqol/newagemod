@@ -140,7 +140,7 @@ namespace NewAgeQoL
                 if (_updateImage == null) _updateImage = AccessTools.Method(typeof(InventoryThingItemRenderer), "UpdateImage");
                 _updateImage?.Invoke(r, null);
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Inventory]", slip); }
         }
 
         private static readonly AccessTools.FieldRef<InventoryThingItemRenderer, Image> ThingImageRef =
@@ -155,7 +155,7 @@ namespace NewAgeQoL
             {
                 Scale(ThingImageRef(r), on);
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Inventory]", slip); }
         }
 
         internal static void Track(InventoryThingItemRenderer r)
@@ -234,7 +234,7 @@ namespace NewAgeQoL
                     var d = r.Data;
                     if (d != null && d.ThingId == recipeThingId) update.Invoke(r, null);
                 }
-                catch { }
+                catch (System.Exception slip) { Plugin.Slip("[Inventory]", slip); }
             }
             for (int i = Shops.Count - 1; i >= 0; i--)
             {
@@ -270,7 +270,7 @@ namespace NewAgeQoL
                 }
                 if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on);
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Inventory]", slip); }
         }
 
         private static Transform BuildMark(RectTransform cell, Text countText)
@@ -372,6 +372,7 @@ namespace NewAgeQoL
         {
             RecipeIcons.Sync(__instance);
             ContractNumbers.Sync(__instance);
+            ContractMarket.Sync(__instance);
         }
     }
 
@@ -417,7 +418,7 @@ namespace NewAgeQoL
                 Plugin.CfgContractsIconImage.Value = t.Image;
                 Plugin.Trace("[contracts] tab image: '" + t.Image + "' (from contract " + t.ThingId + " '" + t.Name + "')");
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Inventory]", slip); }
         }
 
         private static Sprite _remote;
@@ -486,7 +487,7 @@ namespace NewAgeQoL
                         error => Plugin.Warn("[contracts] tab image failed to load: " + error));
                 }
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Inventory]", slip); }
             return null;
         }
     }
@@ -530,7 +531,7 @@ namespace NewAgeQoL
                     }
                 Plugin.CfgContractCache.Value = text.ToString();
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Inventory]", slip); }
         }
         private static readonly List<InventoryThingItemRenderer> Live = new List<InventoryThingItemRenderer>();
 
@@ -615,7 +616,7 @@ namespace NewAgeQoL
                 conn.SendRequest(new GetTabContentRequest(Contracts.AllTab, (int)EThingContextWindow.WINDOW_INVENTORY));
                 Plugin.Trace("[contracts] rebuilding tab - new numbers learned");
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Inventory]", slip); }
         }
 
         internal static void Sync(InventoryThingItemRenderer r)

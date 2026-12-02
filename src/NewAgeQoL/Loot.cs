@@ -124,7 +124,7 @@ namespace NewAgeQoL
                 if (!Ready(loader)) return;
                 _leaveAt = 0f;
                 loader.LoadDelayedLocation();
-                Plugin.Trace("[loot] leaving the fight location");
+                Plugin.Seldom("[loot] leaving the fight location");
             }
             catch (Exception e) { _leaveAt = 0f; Plugin.Fault("[loot] leaving the fight: " + e.Message); }
         }
@@ -668,7 +668,7 @@ namespace NewAgeQoL
                 var local = RecipeData.Thing(thing);
                 if (local != null && !string.IsNullOrEmpty(local.Name)) return global::NewAgeQoL.Lang.Game(local.Name);
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Loot]", slip); }
             return global::NewAgeQoL.Lang.F("Предмет {0}", thing);
         }
 

@@ -58,7 +58,6 @@ namespace NewAgeQoL
                 B(Lang.T("Новые локации и экран загрузки мода"), Plugin.CfgNewPlaces),
                 B(Lang.T("Новые 3D-арены в боях"), Plugin.CfgNewArenas),
                 new Header { Title = Lang.T("Кнопки") },
-                B(Lang.T("Возврат в Иллениум ведёт на арену, к турнирам"), Plugin.CfgTownTournament),
                 B(Lang.T(NuarmarRush.Title), NuarmarRush.Enabled()),
                 B(Lang.T(DozenRush.Title), DozenRush.Enabled()),
                 B(Lang.T("Кнопка запасного набора"), Plugin.CfgArtifactButtons),
@@ -78,9 +77,9 @@ namespace NewAgeQoL
                 new Header { Title = Lang.T("Звуки и уведомления") },
                 Sl(Lang.T("Громкость звуков боя"), Plugin.CfgSoundVolume, 0f, 1f, v => Sounds.Sample(false)),
                 Sl(Lang.T("Громкость звука привата"), Plugin.CfgPmVolume, 0f, 1f, v => Sounds.Sample(true)),
+                Sl(Lang.T("Громкость музыки боя"), Plugin.CfgMusicVolume, 0f, 1f),
                 B(Lang.T("Мигать значком на панели задач"), Plugin.CfgTaskbarBlink),
                 B(Lang.T("Уведомления Windows, когда игра не в фокусе"), Plugin.CfgDesktopToasts),
-                Sl(Lang.T("Громкость музыки боя"), Plugin.CfgMusicVolume, 0f, 1f),
                 A(Lang.T("Авторы музыки боя"), Lang.T("Показать"), () => Notice.Show(Lang.T("Музыка боя: Cold Stone Reverb, Procession of Ashes, Heartbeat Groove, Pulse of the Void, Menacing Waltz, Stone Room Reverb, Dripping in the Dark, The Viol's Warning. Треки сделал автор мода."), 10f)),
 
                 new Header { Title = "" },

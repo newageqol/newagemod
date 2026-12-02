@@ -187,7 +187,7 @@ namespace NewAgeQoL
                     _lastOk = r.Ok;
                     _lastErr = r.Ok ? "" : (r.Err ?? "");
                     if (r.Ok)
-                        Plugin.Trace("[art] button " + button + " stack " + inv + " window " + window + " tab " + tab + " -> ok");
+                        Plugin.Seldom("[art] button " + button + " stack " + inv + " window " + window + " tab " + tab + " -> ok");
                     else
                         Plugin.Warn("[art] button " + button + " stack " + inv + " window " + window + " tab " + tab
                                                + " -> refused: " + r.Err);

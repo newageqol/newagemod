@@ -32,7 +32,7 @@ internal sealed class ArenaNight : MonoBehaviour
         _block = new MaterialPropertyBlock();
         _sh = new SphericalHarmonicsL2[1];
         int made = Lamps(mid, dark);
-        Plugin.Log.LogInfo($"[arena3d] lamps: map lights {_lamps.Count - made}, added {made}");
+        Plugin.Say($"[arena3d] lamps: map lights {_lamps.Count - made}, added {made}");
     }
 
     internal static bool Flood(Light light) => FloodName.IsMatch(light.name);

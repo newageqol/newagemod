@@ -69,7 +69,7 @@ internal static class Effects
         foreach (var light in instance.GetComponentsInChildren<Light>(true))
             light.enabled = false;
         if (Plugin.CfgVerbose.Value && Seen.Add("inst:" + instance.name))
-            Plugin.Log.LogInfo($"[effects] instance '{instance.name}' {where} hidden: renderers {count}");
+            Plugin.Say($"[effects] instance '{instance.name}' {where} hidden: renderers {count}");
     }
 
     [HarmonyPrefix, HarmonyPatch(typeof(AnimationEventHandler), "arcTrailRendererStart")]
@@ -149,7 +149,7 @@ internal static class Effects
         StrippedRenderers[id] = renderers;
         StrippedLights[id] = lights;
         if (Plugin.CfgVerbose.Value && Seen.Add(name ?? ""))
-            Plugin.Log.LogInfo($"[effects] 3D effect '{name}' hidden: renderers {renderers.Count}, lights {lights.Count}");
+            Plugin.Say($"[effects] 3D effect '{name}' hidden: renderers {renderers.Count}, lights {lights.Count}");
     }
 
     internal static void Revive(GameObject copy, GameObject prefab)

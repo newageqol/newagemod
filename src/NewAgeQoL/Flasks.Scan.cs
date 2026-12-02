@@ -69,7 +69,7 @@ namespace NewAgeQoL
                 Plugin.Trace("[flasks] bag scan: no game connection, listeners not attached");
                 yield break;
             }
-            Plugin.Trace("[flasks] bag scan started" + (BagOpen() ? ", bag open" : ""));
+            Plugin.Seldom("[flasks] bag scan started" + (BagOpen() ? ", bag open" : ""));
             _tabs = null;
             _seen = 0;
             _scanFull = false;
@@ -104,7 +104,7 @@ namespace NewAgeQoL
                 tabs = new List<int>(_tabs);
             }
 
-            Plugin.Trace("[flasks] bag scan: tabs " + tabs.Count + " (" + string.Join(",", tabs) + ")");
+            Plugin.Fresh("[flasks] bag scan: tabs " + tabs.Count + " (" + string.Join(",", tabs) + ")");
             foreach (int tab in tabs)
             {
                 if (!Send(new GetTabContentRequest(tab, WinInventory)))
@@ -222,7 +222,7 @@ namespace NewAgeQoL
                     if (seen) Left[row] = sum;
                 }
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Flasks.Scan]", slip); }
         }
 
         private static void OnChest(object m)
@@ -243,7 +243,7 @@ namespace NewAgeQoL
                 RequestScanNow();
                 Plugin.Trace("[flasks] " + why + ": recounting stock");
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Flasks.Scan]", slip); }
         }
 
         private static void OnThingInfo(object m)
@@ -346,7 +346,7 @@ namespace NewAgeQoL
                 }
 
                 RequestScanNow();
-                Plugin.Trace("[flasks] " + (ours ? "our stock changed" : why) + ": recounting stock");
+                Plugin.Seldom("[flasks] " + (ours ? "our stock changed" : why) + ": recounting stock");
             }
             catch (System.Exception e) { Plugin.Caught("[flasks] purchase: " + e.Message); }
         }

@@ -16,6 +16,8 @@ namespace NewAgeQoL
         private static float _at;
         private static float _fightAt;
         private static float _sampleAt;
+        private static bool _samplePm;
+        private static AudioSource _try;
 
         private static float Volume =>
             Plugin.CfgSoundVolume == null ? 1f : Mathf.Clamp01(Plugin.CfgSoundVolume.Value);
@@ -72,6 +74,7 @@ namespace NewAgeQoL
             try
             {
                 Listen();
+                SampleTick();
                 if (Time.unscaledTime < _at) return;
                 _at = Time.unscaledTime + 0.1f;
                 bool combat = SideButtons.InCombat();
@@ -101,9 +104,31 @@ namespace NewAgeQoL
 
         internal static void Sample(bool pm)
         {
-            if (Time.unscaledTime < _sampleAt) return;
-            _sampleAt = Time.unscaledTime + 0.25f;
-            if (pm) Pm(); else Play("fight_start");
+            _samplePm = pm;
+            _sampleAt = Time.unscaledTime + 0.35f;
+            try { if (_try != null) _try.Stop(); } catch (Exception e) { Plugin.Slip("[sound] sample stop", e); }
+        }
+
+        private static void SampleTick()
+        {
+            if (_sampleAt <= 0f || Time.unscaledTime < _sampleAt) return;
+            _sampleAt = 0f;
+            float volume = _samplePm ? PmVolume : Volume;
+            var clip = Clip(_samplePm ? "pm" : "fight_start");
+            if (clip == null || volume <= 0.001f) return;
+            if (_try == null)
+            {
+                var go = new GameObject("QoLSoundSample", typeof(AudioSource));
+                UnityEngine.Object.DontDestroyOnLoad(go);
+                _try = go.GetComponent<AudioSource>();
+                _try.playOnAwake = false;
+                _try.spatialBlend = 0f;
+                _try.bypassListenerEffects = true;
+            }
+            _try.Stop();
+            _try.clip = clip;
+            _try.volume = volume;
+            _try.Play();
         }
 
         internal static void Team()
@@ -206,7 +231,7 @@ namespace NewAgeQoL
                 if (__instance == null) return true;
                 return false;
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Sounds]", slip); }
             return true;
         }
     }
@@ -228,7 +253,7 @@ namespace NewAgeQoL
                     return false;
                 }
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Sounds]", slip); }
             return true;
         }
     }

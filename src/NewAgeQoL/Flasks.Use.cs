@@ -105,7 +105,7 @@ namespace NewAgeQoL
             _urgent = false;
             _wanted = false;
             _nextScan = RealTime.Now + (_scanOk ? RescanEvery : 3f);
-            Plugin.Trace("[flasks] starting bag scan");
+            Plugin.Seldom("[flasks] starting bag scan");
             Plugin.Instance.StartCoroutine(RefreshRoutine());
         }
 
@@ -127,7 +127,7 @@ namespace NewAgeQoL
                     return true;
                 }
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Flasks.Use]", slip); }
             return false;
         }
 
@@ -147,7 +147,7 @@ namespace NewAgeQoL
                 RequestScanNow();
                 Plugin.Trace("[flasks] money decreased: recounting stock");
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Flasks.Use]", slip); }
         }
 
         private static void Forget()

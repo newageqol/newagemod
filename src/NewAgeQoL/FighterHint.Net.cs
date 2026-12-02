@@ -49,7 +49,7 @@ namespace NewAgeQoL
             Branches.Saw(fresh);
             Prediction.Saw(msg.UserId, fresh);
             FirstAsk.Remove(msg.UserId);
-            if (!same) Plugin.Trace("[fighter] states " + msg.UserId + ": " + fresh.Count);
+            if (!same) Plugin.Seldom("[fighter] states " + msg.UserId + ": " + fresh.Count);
         }
 
         private static void Forget()
@@ -91,7 +91,7 @@ namespace NewAgeQoL
                 Ask(kv.Key);
                 fresh++;
             }
-            if (fresh > 0) Plugin.Trace("[fighter] requested states for " + fresh + " fighters");
+            if (fresh > 0) Plugin.Seldom("[fighter] requested states for " + fresh + " fighters");
         }
 
         private static void OnRound(object m)
@@ -139,7 +139,7 @@ namespace NewAgeQoL
             Rough[msg.UserId] = list;
             FirstAsk.Remove(msg.UserId);
             if (!same && (!States.TryGetValue(msg.UserId, out var exact) || exact == null || exact.Count != list.Count))
-                Plugin.Trace("[fighter] state groups " + msg.UserId + ": " + list.Count);
+                Plugin.Seldom("[fighter] state groups " + msg.UserId + ": " + list.Count);
         }
 
         private static void OnSwap(object m)

@@ -567,7 +567,7 @@ namespace NewAgeQoL
                 var holder = VisualPrefabsHolder.Instance;
                 if (holder != null && holder.StandardFont != null) return holder.StandardFont;
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[FlaskPicker]", slip); }
             return Resources.GetBuiltinResource<Font>("Arial.ttf");
         }
     }

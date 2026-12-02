@@ -36,7 +36,7 @@ namespace NewAgeQoL
                 var group = item.Group;
                 if (animation == "change_life" && (group == null || group.actionType != ActionType.THINGEFFECT))
                 {
-                    Plugin.Trace("[combat] life +" + item.life + " not from a consumable (action "
+                    Plugin.Seldom("[combat] life +" + item.life + " not from a consumable (action "
                                  + (group == null ? "?" : group.actionType.ToString()) + ") - follows the animation, as in the game");
                     return;
                 }

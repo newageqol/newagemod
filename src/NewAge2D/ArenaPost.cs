@@ -88,7 +88,7 @@ namespace NewAge2D
             for (int i = 0; i < px.Length; i++) sum += Mathf.Min(4f, 0.2126f * px[i].r + 0.7152f * px[i].g + 0.0722f * px[i].b);
             float mean = (float)(sum / Mathf.Max(1, px.Length));
             _goal = Mathf.Lerp(1f, Mathf.Clamp(Mathf.Sqrt(_target / Mathf.Max(mean, 1e-3f)), 0.65f, 1.5f), _night);
-            if (!_seen) { _gain = _goal; _seen = true; Plugin.Log.LogInfo($"[arena3d] night exposure: frame brightness {mean:0.000}, target {_target:0.000}, gain {_goal:0.00}"); }
+            if (!_seen) { _gain = _goal; _seen = true; Plugin.Say($"[arena3d] night exposure: frame brightness {mean:0.000}, target {_target:0.000}, gain {_goal:0.00}"); }
         }
 
         void Update()

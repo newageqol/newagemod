@@ -36,7 +36,7 @@ namespace NewAgeQoL
                 _hinted = mode;
                 _hint?.Invoke(mode);
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[FlashLook]", slip); }
         }
 
         private static System.Func<AbstractCharacter> _under;

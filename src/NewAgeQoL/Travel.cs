@@ -457,7 +457,7 @@ namespace NewAgeQoL
         {
             int level = 0;
             try { var info = Ud?.UserInfo; level = info != null ? info.Level : 0; }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Travel]", slip); }
             if (place == 2 && area == 1000 && level > 14) return false;
             if (place == 2 && area == 1002 && level > 0 && level < 6) return false;
             return true;
@@ -602,7 +602,7 @@ namespace NewAgeQoL
                     if (vertex != null && vertex.State == EGlobalMapVertexState.Closed) list.Add(vertex.Id);
                 list.Sort();
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Travel]", slip); }
             return list;
         }
 

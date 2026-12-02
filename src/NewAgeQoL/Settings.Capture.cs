@@ -42,7 +42,7 @@ namespace NewAgeQoL
                 }
                 if (_capBtn != null) _capBtn.interactable = true;
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Settings.Capture]", slip); }
             _capCfg = null; _capBg = null; _capText = null; _capBtn = null; _capMsgUntil = 0f;
         }
 

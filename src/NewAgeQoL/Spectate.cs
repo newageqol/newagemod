@@ -248,7 +248,7 @@ namespace NewAgeQoL
                 _leaveAt = 0f;
                 Plugin.Trace("[fights] this is my fight, spectate mark cleared");
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Spectate]", slip); }
         }
 
         internal static void Exit()

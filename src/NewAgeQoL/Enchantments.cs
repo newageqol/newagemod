@@ -71,12 +71,16 @@ namespace NewAgeQoL
                 () => Lang.T("После каждого боя мод сам восполняет заряды выбранными грибами до полного.\nВыключается в «Настройках мода», блок «Банки»."));
             Add(() => NuarmarRush.Enabled() != null && NuarmarRush.Enabled().Value, Admiral,
                 () => Lang.T("Автовход в Нуармар"),
-                () => Lang.T("По объявлению о Нуармаре сразу иду в турниры и вхожу в заявку.\nЕсли в этот момент ты в бою или в другой заявке — объявление пропускается.\nВыключается в «Настройках мода»."));
+                () => Lang.T("По объявлению о Нуармаре сразу иду в турниры и вхожу в заявку.\nЗаявку жду до 90 секунд после объявления: сервер обычно открывает её секунд через 20.") + "\n" + Busy());
             Add(() => DozenRush.Enabled() != null && DozenRush.Enabled().Value, null,
                 () => Lang.T("Автовход в Дюжину клинков"),
-                () => Lang.T("По объявлению о Дюжине клинков для моего уровня иду в турниры и вхожу в заявку.\nЕсли в этот момент ты в бою или в другой заявке — объявление пропускается.\nВыключается в «Настройках мода»."), null, "XII");
+                () => Lang.T("По объявлению о Дюжине клинков для моего уровня иду в турниры и вхожу в заявку.\nЗаявку жду до 10 минут после объявления: обычно она открывается сразу, вход занимает несколько секунд.") + "\n" + Busy(), null, "XII");
             QuestNotes.Register();
         }
+
+        private static string Busy() => ClaimRush.Later
+            ? Lang.T("Если в этот момент ты в бою или в другой заявке — пойду, как освобожусь, если время ожидания ещё не вышло.\nВыключается в «Настройках мода».")
+            : Lang.T("Если в этот момент ты в бою или в другой заявке — объявление пропускается.\nВыключается в «Настройках мода».");
 
         private const int LifeFlask = 426;
         private const int Mushroom = 16852;
@@ -184,7 +188,7 @@ namespace NewAgeQoL
                 _hid = go.GetComponent<CanvasGroup>();
                 if (_hid == null) _hid = go.AddComponent<CanvasGroup>();
                 Blank(_hid);
-                Plugin.Trace("[states] game column covered: " + go.name);
+                Plugin.Fresh("[states] game column covered: " + go.name);
             }
             catch (Exception e) { Plugin.Caught("[states] game column: " + e.Message); }
         }
@@ -555,7 +559,7 @@ namespace NewAgeQoL
             }
             for (int i = 0; i < Marks.Count; i++)
                 if (Lit(Marks[i])) Cells.Add(Make(-i - 1, null, LitFrame()));
-            Plugin.Trace("[states] icons: " + Cells.Count);
+            Plugin.Seldom("[states] icons: " + Cells.Count);
         }
 
         private static Cell Make(int id, Sprite image, Sprite border)

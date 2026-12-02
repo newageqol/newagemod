@@ -435,7 +435,7 @@ namespace NewAgeQoL
                 if (cell.Key == null) continue;
                 string value = null;
                 try { value = cell.Value(profile); }
-                catch { }
+                catch (System.Exception slip) { Plugin.Slip("[PlayerCard]", slip); }
                 cell.Key.text = string.IsNullOrEmpty(value) ? "—" : value;
             }
         }

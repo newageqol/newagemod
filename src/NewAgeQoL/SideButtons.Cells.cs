@@ -278,14 +278,14 @@ namespace NewAgeQoL
                     s = AtlasUtils.GetBottomPanelSpriteByName(name);
                     if (Ok(s)) return s;
                 }
-                catch { }
+                catch (System.Exception slip) { Plugin.Slip("[SideButtons.Cells]", slip); }
             }
             try
             {
                 var s = AtlasUtils.GetThingTabImage((EThingTabType)tabFallback);
                 if (Ok(s)) return s;
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[SideButtons.Cells]", slip); }
             return null;
         }
 
@@ -300,7 +300,7 @@ namespace NewAgeQoL
                 s = AtlasUtils.GetThingTabImage((EThingTabType)tabFallback);
                 if (Ok(s)) return s;
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[SideButtons.Cells]", slip); }
             return null;
         }
 

@@ -597,7 +597,7 @@ namespace NewAgeQoL
                            .Append(" (").Append(user.UserInfo != null ? user.UserInfo.UserId : 0).Append(')')
                            .Append(", локация ").Append(user.CurrentLocationId).Append(", карта ").Append(user.MapId).Append("\r\n");
                 }
-                catch { }
+                catch (System.Exception slip) { Plugin.Slip("[Report]", slip); }
                 box.Append("в бою: ").Append(SideButtons.InCombat() ? "да" : "нет").Append("\r\n");
                 box.Append("вложений: ").Append(Files.Count).Append("\r\n");
                 box.Append("плагины: ").Append(Plugins()).Append("\r\n");

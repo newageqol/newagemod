@@ -169,7 +169,7 @@ namespace NewAgeQoL
                 if (up.rect.height <= 0f || up.rect.height >= 120f) break;
                 node = up;
             }
-            if (!Held.ContainsKey(node)) Plugin.Trace("[bar] phase clock: " + Chain(node));
+            if (!Held.ContainsKey(node)) Plugin.Fresh("[bar] phase clock: " + Chain(node));
             return node;
         }
 
@@ -236,7 +236,7 @@ namespace NewAgeQoL
             rt.pivot = new Vector2(0f, 0.5f);
             rt.sizeDelta = new Vector2(box.width, box.height);
             row.Add(rt);
-            Plugin.Trace("[bar] took " + rt.name + " " + Mathf.RoundToInt(box.width) + "x" + Mathf.RoundToInt(box.height));
+            Plugin.Fresh("[bar] took " + rt.name + " " + Mathf.RoundToInt(box.width) + "x" + Mathf.RoundToInt(box.height));
         }
 
         private static void Seat(Component part, int index)
@@ -265,7 +265,7 @@ namespace NewAgeQoL
             Curtain.Show(rt);
             Picture(frame, still, still != null ? null : face, rt.gameObject, index == 0);
             var shown = still != null ? still : face != null ? face.sprite : null;
-            Plugin.Trace("[bar] placed " + rt.name + " " + Mathf.RoundToInt(box.width) + "x" + Mathf.RoundToInt(box.height)
+            Plugin.Fresh("[bar] placed " + rt.name + " " + Mathf.RoundToInt(box.width) + "x" + Mathf.RoundToInt(box.height)
                 + (shown != null ? ", image " + shown.name + (still != null ? " own" : " live") : ", no image"));
         }
 
@@ -375,7 +375,7 @@ namespace NewAgeQoL
                                     || tag.IndexOf("Icon", StringComparison.OrdinalIgnoreCase) >= 0)) top = art;
                 if (clean == null && art.sprite.name.IndexOf("fon", StringComparison.OrdinalIgnoreCase) < 0) clean = art;
             }
-            Plugin.Trace("[bar] images " + rt.name + ": " + told);
+            Plugin.Fresh("[bar] images " + rt.name + ": " + told);
             if (own != null && own.sprite != null) return own;
             return top != null ? top : clean != null ? clean : best;
         }

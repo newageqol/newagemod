@@ -568,7 +568,18 @@ namespace NewAgeQoL
             slot.Muted.Clear();
             slot.Widget.Data = data;
             OnlineWindow.Flatten(slot.Widget, false);
+            Rating(slot.Widget, data);
             Mute(slot);
+        }
+
+        private static readonly System.Reflection.FieldInfo LevelField = HarmonyLib.AccessTools.Field(typeof(UserRowWidget), "LevelText");
+
+        private static void Rating(UserRowWidget widget, UserRowInfoMessage data)
+        {
+            var level = LevelField != null ? LevelField.GetValue(widget) as Text : null;
+            if (level == null || data == null || !data.Rank.HasValue || data.Rank.Value <= 0) return;
+            level.supportRichText = true;
+            level.text = "[" + data.Level + "]  <color=#d8b56a>" + data.Rank.Value + "</color>";
         }
 
         private static bool Broken(Slot slot)

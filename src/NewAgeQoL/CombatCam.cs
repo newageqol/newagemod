@@ -132,7 +132,7 @@ namespace NewAgeQoL
                     {
                         _panFrozen = measured;
                         _panLocked = true;
-                        Plugin.Trace("[camera] panel margin measured once: " + measured.ToString("0.0"));
+                        Plugin.Fresh("[camera] panel margin measured once: " + measured.ToString("0.0"));
                     }
                     else return;
                 }
@@ -172,11 +172,11 @@ namespace NewAgeQoL
                             rig.maxPos = Wider(rig.maxPos, back, false);
                             rig.lowerMinPos = Wider(rig.lowerMinPos, back, true);
                             rig.lowermaxPos = Wider(rig.lowermaxPos, back, false);
-                            Plugin.Trace("[camera] combat: bounds shifted toward screen bottom by " + pan.ToString("0.0") + " along " + back);
+                            Plugin.Fresh("[camera] combat: bounds shifted toward screen bottom by " + pan.ToString("0.0") + " along " + back);
                         }
                     }
 
-                    Plugin.Trace("[camera] " + (Fight ? "combat" : "location") + ": zoom-out limit "
+                    Plugin.Fresh("[camera] " + (Fight ? "combat" : "location") + ": zoom-out limit "
                                  + _maxPos.y.ToString("0.0") + " → " + rig.maxPos.y.ToString("0.0"));
                 }
             }

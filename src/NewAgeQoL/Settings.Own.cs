@@ -133,11 +133,35 @@ namespace NewAgeQoL
             foreach (var section in sections)
             {
                 float weight = Weight(section);
-                if (column < count - 1 && filled > 0f && filled + weight * 0.5f > share * (column + 1)) column++;
-                filled += weight;
+                bool split = _keysMode && weight > share * 0.5f;
+                float left = share * (column + 1) - filled;
+                if (column < count - 1 && filled > 0f && (split ? left < 4f : filled + weight * 0.5f > share * (column + 1))) column++;
                 bool empty = section.Count == 1 && section[0] is Header && string.IsNullOrEmpty(section[0].Title);
-                Transform host = empty ? (Transform)_columns[column] : Card(_columns[column]);
-                foreach (var row in section) place.Add(host);
+                if (!split || empty)
+                {
+                    filled += weight;
+                    Transform whole = empty ? (Transform)_columns[column] : Card(_columns[column]);
+                    foreach (var row in section) place.Add(whole);
+                    continue;
+                }
+                Transform host = Card(_columns[column]);
+                filled += 1.2f;
+                int inHost = 0;
+                for (int i = 0; i < section.Count; i++)
+                {
+                    var row = section[i];
+                    bool counts = !(row is ColorRow);
+                    if (counts && !(row is Header) && column < count - 1 && inHost >= 3 && section.Count - i >= 3
+                        && filled + 1f > share * (column + 1) + 0.5f)
+                    {
+                        column++;
+                        host = Card(_columns[column]);
+                        filled += 1.2f;
+                        inHost = 0;
+                    }
+                    place.Add(host);
+                    if (counts) { filled += 1f; inHost++; }
+                }
             }
         }
 
@@ -498,77 +522,76 @@ namespace NewAgeQoL
 
         private static Slider MakeSlider(Image background, float min, float max, float current)
         {
-            Slider slider = null;
-            try
-            {
-                Slider proto = null;
-                foreach (var one in Resources.FindObjectsOfTypeAll<Slider>())
-                {
-                    if (one == null || !one.gameObject.scene.IsValid()) continue;
-                    if (_win != null && one.transform.IsChildOf(_win.transform)) continue;
-                    if (one.direction != Slider.Direction.LeftToRight) continue;
-                    proto = one;
-                    break;
-                }
-                if (proto != null)
-                {
-                    var go = UnityEngine.Object.Instantiate(proto.gameObject, background.transform, false);
-                    Clones.StripHotkeys(go, proto.gameObject);
-                    go.name = "MvlSlider";
-                    foreach (var c in go.GetComponentsInChildren<MonoBehaviour>(true))
-                    {
-                        if (c == null || c is Slider) continue;
-                        string ns = c.GetType().Namespace ?? "";
-                        if (!ns.StartsWith("UnityEngine")) UnityEngine.Object.Destroy(c);
-                    }
-                    var rt = (RectTransform)go.transform;
-                    rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.pivot = new Vector2(0.5f, 0.5f);
-                    rt.offsetMin = new Vector2(10f, 6f); rt.offsetMax = new Vector2(-10f, -6f);
-                    rt.localScale = Vector3.one;
-                    slider = go.GetComponent<Slider>();
-                    bool hit = false;
-                    foreach (var g in go.GetComponentsInChildren<Graphic>(true)) hit |= g.raycastTarget;
-                    if (!hit) foreach (var g in go.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = true;
-                    slider.onValueChanged = new Slider.SliderEvent();
-                    slider.wholeNumbers = false;
-                    slider.minValue = min; slider.maxValue = max;
-                    slider.SetValueWithoutNotify(current);
-                    slider.interactable = true;
-                    go.SetActive(true);
-                    return slider;
-                }
-            }
-            catch (Exception e) { Plugin.Caught("[settings] game slider failed: " + e.Message); }
-
-            var sgo = new GameObject("MvlSlider", typeof(RectTransform), typeof(Slider));
+            background.color = new Color(0f, 0f, 0f, 0f);
+            var sgo = new GameObject("MvlSlider", typeof(RectTransform), typeof(Image), typeof(Slider));
             sgo.transform.SetParent(background.transform, false);
             var srt = (RectTransform)sgo.transform;
             srt.anchorMin = Vector2.zero; srt.anchorMax = Vector2.one;
-            srt.offsetMin = new Vector2(10f, 8f); srt.offsetMax = new Vector2(-10f, -8f);
+            srt.offsetMin = new Vector2(2f, -3f); srt.offsetMax = new Vector2(-2f, 3f);
+            var hit = sgo.GetComponent<Image>();
+            hit.color = new Color(0f, 0f, 0f, 0f);
+            hit.raycastTarget = true;
+
             var track = new GameObject("track", typeof(RectTransform), typeof(Image));
             track.transform.SetParent(sgo.transform, false);
             var trt = (RectTransform)track.transform;
             trt.anchorMin = new Vector2(0f, 0.5f); trt.anchorMax = new Vector2(1f, 0.5f); trt.pivot = new Vector2(0.5f, 0.5f);
-            trt.offsetMin = new Vector2(0f, -3f); trt.offsetMax = new Vector2(0f, 3f);
-            track.GetComponent<Image>().color = new Color(0.25f, 0.17f, 0.08f, 0.9f);
-            var fillArea = new GameObject("fill", typeof(RectTransform), typeof(Image));
+            trt.offsetMin = new Vector2(0f, -4f); trt.offsetMax = new Vector2(0f, 4f);
+            var trackImg = track.GetComponent<Image>();
+            trackImg.sprite = OnlineWindow.Rounded(4);
+            trackImg.type = Image.Type.Sliced;
+            trackImg.color = WardrobeLook.Field;
+            trackImg.raycastTarget = false;
+
+            var fillArea = new GameObject("fillArea", typeof(RectTransform));
             fillArea.transform.SetParent(track.transform, false);
-            var frt = (RectTransform)fillArea.transform;
-            frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = Vector2.zero; frt.offsetMax = Vector2.zero;
-            fillArea.GetComponent<Image>().color = new Color(0.85f, 0.62f, 0.2f, 1f);
-            var handle = new GameObject("handle", typeof(RectTransform), typeof(Image));
-            handle.transform.SetParent(sgo.transform, false);
+            var fart = (RectTransform)fillArea.transform;
+            fart.anchorMin = Vector2.zero; fart.anchorMax = Vector2.one; fart.offsetMin = Vector2.zero; fart.offsetMax = new Vector2(-8f, 0f);
+            var fill = new GameObject("fill", typeof(RectTransform), typeof(Image));
+            fill.transform.SetParent(fillArea.transform, false);
+            var frt = (RectTransform)fill.transform;
+            frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = Vector2.zero; frt.offsetMax = new Vector2(8f, 0f);
+            var fillImg = fill.GetComponent<Image>();
+            fillImg.sprite = OnlineWindow.Rounded(4);
+            fillImg.type = Image.Type.Sliced;
+            fillImg.color = WardrobeLook.Accent;
+            fillImg.raycastTarget = false;
+
+            var slide = new GameObject("handleArea", typeof(RectTransform));
+            slide.transform.SetParent(sgo.transform, false);
+            var art = (RectTransform)slide.transform;
+            art.anchorMin = Vector2.zero; art.anchorMax = Vector2.one;
+            art.offsetMin = new Vector2(8f, 0f); art.offsetMax = new Vector2(-8f, 0f);
+            var handle = new GameObject("handle", typeof(RectTransform));
+            handle.transform.SetParent(slide.transform, false);
             var hrt = (RectTransform)handle.transform;
-            hrt.sizeDelta = new Vector2(14f, 0f);
             hrt.anchorMin = new Vector2(0f, 0f); hrt.anchorMax = new Vector2(0f, 1f);
-            handle.GetComponent<Image>().color = new Color(0.98f, 0.9f, 0.7f, 1f);
-            slider = sgo.GetComponent<Slider>();
+            hrt.sizeDelta = new Vector2(16f, 0f);
+            var knob = new GameObject("knob", typeof(RectTransform), typeof(Image));
+            knob.transform.SetParent(handle.transform, false);
+            var krt = (RectTransform)knob.transform;
+            krt.anchorMin = krt.anchorMax = krt.pivot = new Vector2(0.5f, 0.5f);
+            krt.sizeDelta = new Vector2(16f, 16f);
+            var handleImg = knob.GetComponent<Image>();
+            handleImg.sprite = OnlineWindow.Rounded(8);
+            handleImg.type = Image.Type.Sliced;
+            handleImg.color = WardrobeLook.Bright;
+            handleImg.raycastTarget = true;
+
+            var slider = sgo.GetComponent<Slider>();
             slider.fillRect = frt;
             slider.handleRect = hrt;
-            slider.targetGraphic = handle.GetComponent<Image>();
+            slider.targetGraphic = handleImg;
+            var colors = slider.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1f, 0.9f, 0.7f, 1f);
+            colors.pressedColor = WardrobeLook.Accent;
+            slider.colors = colors;
             slider.direction = Slider.Direction.LeftToRight;
+            slider.wholeNumbers = false;
             slider.minValue = min; slider.maxValue = max;
             slider.SetValueWithoutNotify(current);
+            slider.interactable = true;
             return slider;
         }
     }

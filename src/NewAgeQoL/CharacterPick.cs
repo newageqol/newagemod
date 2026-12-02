@@ -159,7 +159,7 @@ namespace NewAgeQoL
         private static void Prefix(EFatalErrorType fatalErrorType, string errorDetails)
         {
             try { Plugin.Log?.LogInfo("[game] error screen: " + fatalErrorType + (string.IsNullOrEmpty(errorDetails) ? "" : " - " + errorDetails)); }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[CharacterPick]", slip); }
         }
     }
 }

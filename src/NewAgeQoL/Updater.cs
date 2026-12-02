@@ -392,7 +392,7 @@ namespace NewAgeQoL
                     try { File.Delete(file); } catch { }
                 }
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Updater]", slip); }
         }
 
         private static string Clean(string tag)

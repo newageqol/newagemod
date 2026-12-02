@@ -21,7 +21,7 @@ namespace NewAgeQoL
         {
             if (msg == null) return;
             int left = msg.Value3;
-            Plugin.Trace("[speed] mode " + msg.Value1 + ", timer " + left + " of " + msg.Value2 + " ms");
+            Plugin.Seldom("[speed] mode " + msg.Value1 + ", timer " + left + " of " + msg.Value2 + " ms");
             if (left > 0)
             {
                 _due = Time.unscaledTime + left / 1000f + Margin;

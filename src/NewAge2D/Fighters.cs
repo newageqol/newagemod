@@ -139,7 +139,7 @@ internal static class Fighters
                         int space = line.IndexOf(' ');
                         if (space > 0 && int.TryParse(line.Substring(0, space), out int id)) _clips[id] = line.Substring(space + 1).Trim();
                     }
-                if (Plugin.CfgVerbose.Value) Plugin.Log.LogInfo($"[summon] Flash clips by race: {_clips.Count}");
+                Plugin.Say($"[summon] Flash clips by race: {_clips.Count}");
             }
             catch (Exception ex) { Plugin.Log.LogWarning("[summon] clip table: " + ex.Message); }
         }
@@ -375,7 +375,7 @@ internal static class Fighters
         var doll = child != null ? child.GetComponent<FighterDoll>() : null;
         if (doll != null && !ReferenceEquals(doll.Owner, player))
         {
-            if (Plugin.CfgVerbose.Value) Plugin.Log.LogInfo($"[combat] container '{player.Login}' taken by doll '{doll.Owner?.Login}', removing it");
+            Plugin.Say($"[combat] container '{player.Login}' taken by doll '{doll.Owner?.Login}', removing it");
             if (Trace.On) Trace.Write($"'{player.Login}' container taken by doll '{doll.Owner?.Login}', foreign doll removed");
             child.name = DollName + ".old";
             UnityEngine.Object.Destroy(child.gameObject);
@@ -389,7 +389,7 @@ internal static class Fighters
             doll = go.AddComponent<FighterDoll>();
             doll.Init(player, container, ClipOf(player));
             Alive.Add(doll);
-            if (Plugin.CfgVerbose.Value) Plugin.Log.LogInfo($"[combat] doll for '{player.Login}' (id {player.UserId})");
+            Plugin.Say($"[combat] doll for '{player.Login}' (id {player.UserId})");
         }
         else if (Trace.On) Trace.Write($"'{player.Login}' model recreated by game, same doll");
         doll.Refresh();
@@ -409,7 +409,7 @@ internal static class Fighters
             var combat = Combat();
             if (combat == null || combat.Characters == null || combat.Characters.Count < CrowdSize) return false;
             _crowd = true;
-            if (Plugin.CfgVerbose.Value) Plugin.Log.LogInfo($"[combat] big fight: {combat.Characters.Count} fighters, lighter frames and calmer drawing order");
+            Plugin.Say($"[combat] big fight: {combat.Characters.Count} fighters, lighter frames and calmer drawing order");
             if (Trace.On) Trace.Write($"big fight: {combat.Characters.Count} fighters, frame scale {Plugin.CombatScale:0.##}, live stance and mirrored looks drawn last, 3D model kept hidden up to 10 s");
             return true;
         }
@@ -554,7 +554,7 @@ internal static class Fighters
                 }
                 if (Plugin.FlashFight && (DollOf(player) != null || Time.unscaledTime - Veils[player].At < (Crowd ? 10f : 3f))) continue;
                 Unveil(player);
-                if (Plugin.CfgVerbose.Value) Plugin.Log.LogInfo($"[combat] '{player.Login}': no doll, 3D model restored");
+                Plugin.Say($"[combat] '{player.Login}': no doll, 3D model restored");
                 if (Trace.On) Trace.Write($"'{player.Login}' 3D model RESTORED: doll did not appear within {(Crowd ? 10 : 3)} s");
             }
         }
@@ -675,7 +675,7 @@ internal static class Fighters
         else { loop = true; label = "stop"; rank = name.Length == 0 || name.StartsWith("idle") ? 0 : 1; }
 
         if (Plugin.CfgVerbose.Value && name.Length > 0 && SeenClips.Add(name))
-            Plugin.Log.LogInfo($"[combat] animator clip '{clip}' → label {label}");
+            Plugin.Say($"[combat] animator clip '{clip}' → label {label}");
         return label;
     }
 

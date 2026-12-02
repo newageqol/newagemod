@@ -186,7 +186,7 @@ namespace NewAgeQoL
                 if (parts.Length > 3 && float.TryParse(parts[3], System.Globalization.NumberStyles.Float, ci, out ww))
                     w = Mathf.Max(minW, ww);
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[OnlineWindow.Ui]", slip); }
         }
 
         internal static void SaveRect(BepInEx.Configuration.ConfigEntry<string> cfg, GameObject panelGo)
@@ -199,7 +199,7 @@ namespace NewAgeQoL
                 cfg.Value = rt.anchoredPosition.x.ToString("0", ci) + ";" + rt.anchoredPosition.y.ToString("0", ci)
                             + ";" + rt.sizeDelta.y.ToString("0", ci) + ";" + rt.sizeDelta.x.ToString("0", ci);
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[OnlineWindow.Ui]", slip); }
         }
 
         private static void LoadRect(out Vector2 pos, out float h, out float w)

@@ -38,6 +38,34 @@ namespace NewAgeQoL
         private static void Postfix(DailyTasksWindow __instance) => Dailies.Shrink(__instance);
     }
 
+    [HarmonyPatch(typeof(DailyTasksWindowController), "OpenByButton")]
+    internal static class DailyOpenPatch
+    {
+        private static readonly AccessTools.FieldRef<DailyTasksWindowController, bool> Opened =
+            AccessTools.FieldRefAccess<DailyTasksWindowController, bool>("_isOpened");
+        private static readonly AccessTools.FieldRef<DailyTasksWindowController, DailyTasksWindow> Shown =
+            AccessTools.FieldRefAccess<DailyTasksWindowController, DailyTasksWindow>("_dailyTasksWindow");
+
+        private static float _asked = -100f;
+
+        private static void Prefix(DailyTasksWindowController __instance)
+        {
+            try
+            {
+                if (__instance == null) return;
+                if (Opened(__instance))
+                {
+                    if (Shown(__instance) != null) return;
+                    if (Time.realtimeSinceStartup - _asked < 4f) return;
+                    Opened(__instance) = false;
+                    Plugin.Trace("[quests] window was gone but still marked open, asking again");
+                }
+                _asked = Time.realtimeSinceStartup;
+            }
+            catch (Exception e) { Plugin.Caught("[quests] open by button: " + e.Message); }
+        }
+    }
+
     [HarmonyPatch(typeof(DailyTasksWindowController), "OnDailyTasksProgressResponse")]
     internal static class DailyToastPatch
     {

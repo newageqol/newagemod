@@ -305,7 +305,7 @@ namespace NewAgeQoL
                         var go = GameObject.Find(path);
                         if (go != null) rt = go.transform as RectTransform;
                     }
-                    catch { }
+                    catch (System.Exception slip) { Plugin.Slip("[ChatDock.Layout]", slip); }
                     raise.Look = Time.unscaledTime + (rt != null ? 0.5f : 0.1f);
                 }
                 if (rt == null) rt = raise.Rt;

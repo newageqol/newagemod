@@ -153,7 +153,7 @@ namespace NewAgeQoL
                     if (hand && (id == 11 || id == 12)) return true;
                 }
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[ManikinPicker]", slip); }
             return false;
         }
 

@@ -685,7 +685,7 @@ namespace NewAgeQoL
                     if (p.Length == 2) _known[p[0]] = p[1];
                 }
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[AssetSync]", slip); }
         }
 
         private static void SaveState()

@@ -372,7 +372,7 @@ namespace NewAgeQoL
                     if (back != null) dispatcher.RegisterHandler(action, back);
                 }
                 Kept.Clear();
-                Plugin.Trace("[bar] dodge and item keys returned to the game");
+                Plugin.Seldom("[bar] dodge and item keys returned to the game");
             }
             catch (Exception e) { Plugin.Caught("[bar] key return: " + e.Message); }
         }

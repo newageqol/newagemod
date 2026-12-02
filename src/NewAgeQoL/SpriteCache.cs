@@ -94,7 +94,7 @@ namespace NewAgeQoL
                 catch (Exception e) { Plugin.Caught("[icons] atlas unload " + key + ": " + e.Message); }
                 loaded.Remove(key);
             }
-            if (kept > 0) Plugin.Trace("[icons] scene change: kept " + kept + " thing atlases, unloaded " + gone.Count);
+            if (kept > 0) Plugin.Seldom("[icons] scene change: kept " + kept + " thing atlases, unloaded " + gone.Count);
             return true;
         }
 
@@ -112,7 +112,7 @@ namespace NewAgeQoL
             string atlas = info.AtlasName;
             if (atlas == null || !loaded.Contains(atlas) || Alive(loaded[atlas])) return;
             try { (loaded[atlas] as IDisposable)?.Dispose(); }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[SpriteCache]", slip); }
             loaded.Remove(atlas);
             if (Sprites.TryGetValue(info, out var had)) { Drop(had); Sprites.Remove(info); }
             Plugin.Trace("[icons] kept atlas " + atlas + " lost its texture, loading again");

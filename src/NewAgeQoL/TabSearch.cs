@@ -73,7 +73,7 @@ namespace NewAgeQoL
                 var about = cache != null ? cache.GetFromCache(id) : null;
                 if (about != null && !string.IsNullOrEmpty(about.Name)) { Names[id] = about.Name; return about.Name; }
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[TabSearch]", slip); }
             var known = RecipeData.Thing(id);
             if (known != null && !string.IsNullOrEmpty(known.Name)) { Names[id] = known.Name; return known.Name; }
             if (id > 0 && Asked.Add(id)) Wanted.Enqueue(id);

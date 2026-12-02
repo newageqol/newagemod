@@ -308,7 +308,7 @@ namespace NewAgeQoL
                 foreach (var face in Faces())
                     if (face != null && face.FaceMessage != null && face.FaceMessage.QuestId == questId) face.DisableBlink();
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[QuestBoard]", slip); }
         }
 
         private static List<NpcFaceMessageWrapper> Faces()
@@ -497,7 +497,7 @@ namespace NewAgeQoL
                 Tries[msg.QuestId] = 0;
                 _dirty = true;
                 _pollAt = 0f;
-                Plugin.Trace("[quests] " + msg.QuestId + " '" + detail.Name + "'");
+                Plugin.Fresh("[quests] " + msg.QuestId + " '" + detail.Name + "'");
             }
             catch (Exception e) { Plugin.Caught("[quests] response parse: " + e.Message); }
         }

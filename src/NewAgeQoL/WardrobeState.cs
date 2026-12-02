@@ -60,7 +60,7 @@ namespace NewAgeQoL
                 }
                 if (reference.StartsWith("@")) return Lang.T("артефакт");
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[WardrobeState]", slip); }
             return Lang.F("вещь {0}", reference);
         }
 

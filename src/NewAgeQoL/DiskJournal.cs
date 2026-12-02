@@ -143,6 +143,7 @@ namespace NewAgeQoL
             {
                 if (e.Source?.SourceName != TwoD) return;
                 if ((e.Level & LogLevel.Error) != 0) Health.Heard("NewAge2D", e.Data as string);
+                if (!Important(e.Level)) return;
                 OnLog(sender, e);
             }
 

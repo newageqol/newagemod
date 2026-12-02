@@ -358,7 +358,7 @@ namespace NewAgeQoL
                     if (!Quickslots.Faded(s)) return s;
                 }
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[OnlineCharms]", slip); }
             return Flash(picture);
         }
 
@@ -619,7 +619,7 @@ namespace NewAgeQoL
             if (Names.TryGetValue(id, out name)) return name;
             name = null;
             try { name = ResourceStrings.GetGlobalEnchantmentGroupName(id); }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[OnlineCharms]", slip); }
             if (string.IsNullOrEmpty(name) || name == "enchantment.group." + id) name = Lang.F("состояние {0}", id);
             Names[id] = name;
             return name;

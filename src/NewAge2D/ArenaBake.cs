@@ -159,7 +159,7 @@ internal sealed class ArenaBake
                 occlusionMaskChannel = _data.sun,
                 probeOcclusionLightIndex = -1,
             };
-        Plugin.Log.LogInfo($"[arena3d] baked light {_data.preset}: lightmaps {_maps.Length}, lit {lit}, probed {probed}, lamps off {off}, sun mask {_data.sun}, game maps {offset}, flat dir {flat}");
+        Plugin.Say($"[arena3d] baked light {_data.preset}: lightmaps {_maps.Length}, lit {lit}, probed {probed}, lamps off {off}, sun mask {_data.sun}, game maps {offset}, flat dir {flat}");
         return applied;
     }
 

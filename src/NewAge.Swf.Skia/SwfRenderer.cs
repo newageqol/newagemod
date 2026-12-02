@@ -392,6 +392,11 @@ public sealed class SwfRenderer(SwfMovie movie) : IDisposable
                 break;
 
             case SwfGradientFill gradient:
+                if (Math.Abs(gradient.Matrix.A * gradient.Matrix.D - gradient.Matrix.B * gradient.Matrix.C) < 1e-12)
+                {
+                    paint.Color = gradient.Stops.Length > 0 ? ToSkia(colorTransform.Apply(gradient.Stops[0].Color)) : SKColors.Transparent;
+                    break;
+                }
                 paint.Shader = GradientShader(gradient, colorTransform);
                 break;
 

@@ -210,7 +210,7 @@ namespace NewAgeQoL
             if (hidden > 0 && !_told)
             {
                 _told = true;
-                Plugin.Trace("[loading] game loading picture hidden under our screen: parts " + hidden);
+                Plugin.Seldom("[loading] game loading picture hidden under our screen: parts " + hidden);
             }
         }
 

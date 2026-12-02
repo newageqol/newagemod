@@ -11,7 +11,7 @@ namespace NewAgeQoL
         {
             try
             {
-                Plugin.Trace("[system] window hidden: " + (msg != null ? msg.Text : ""));
+                Plugin.Trace("[system] window hidden, text " + (msg != null && msg.Text != null ? msg.Text.Length : 0) + " chars");
                 return false;
             }
             catch { return true; }

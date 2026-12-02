@@ -449,7 +449,7 @@ namespace NewAgeQoL
                 line.Append(Tone(pair.Value.SelectionColor)).Append('×')
                     .Append(pair.Value.Cells == null ? 0 : pair.Value.Cells.Length);
             }
-            Plugin.Log?.LogInfo(line.ToString());
+            Plugin.Seldom(line.ToString());
         }
 
         private static string Tone(Color one)
@@ -508,7 +508,7 @@ namespace NewAgeQoL
         private static void Postfix()
         {
             try { WalkGlow.Dirty(); }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[WalkGlow]", slip); }
         }
     }
 
@@ -518,7 +518,7 @@ namespace NewAgeQoL
         private static void Postfix()
         {
             try { WalkGlow.Soon(); }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[WalkGlow]", slip); }
         }
     }
 

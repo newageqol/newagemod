@@ -104,7 +104,7 @@ namespace NewAgeQoL
                 if (other) Status = "";
                 else Say(Lang.F("Скорость осталась прежней: {0}", Name(mode)));
             }
-            Plugin.Trace("[speed] server: " + Name(mode)
+            Plugin.Fresh("[speed] server: " + Name(mode)
                          + (leftMs > 0 ? ", cooldown " + Clock(leftMs / 1000f) : ""));
         }
     }

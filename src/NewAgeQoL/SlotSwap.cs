@@ -151,7 +151,7 @@ namespace NewAgeQoL
                 foreach (var thing in content.Things)
                     if (thing != null) TabOfKind[thing.SubType] = content.TabNumber;
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[SlotSwap]", slip); }
         }
 
         internal static void Tick()
@@ -290,7 +290,7 @@ namespace NewAgeQoL
                 if (failed == null) failed = _failed;
 
                 try { NetworkConnection.Instance?.SendRequest(new InventoryWearRequest()); }
-                catch { }
+                catch (System.Exception slip) { Plugin.Slip("[SlotSwap]", slip); }
                 if (Owed.Count > 0)
                 {
                     _owedAt = Time.unscaledTime + 2f;
@@ -321,7 +321,7 @@ namespace NewAgeQoL
                     if (_failed != null || Fighting()) Owed.Add(debt);
                 }
                 try { NetworkConnection.Instance?.SendRequest(new InventoryWearRequest()); }
-                catch { }
+                catch (System.Exception slip) { Plugin.Slip("[SlotSwap]", slip); }
                 if (Owed.Count == 0) Note(Lang.T("снятое надето обратно"), 4f);
                 else if (_owedTries >= 3)
                 {
@@ -436,7 +436,7 @@ namespace NewAgeQoL
                 string text = ResourceStrings.GetString(key);
                 if (!string.IsNullOrEmpty(text) && text != key) return text;
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[SlotSwap]", slip); }
             return key;
         }
         private static int _waitFor;
@@ -520,7 +520,7 @@ namespace NewAgeQoL
                 _note.gameObject.SetActive(true);
                 _noteUntil = Time.unscaledTime + seconds;
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[SlotSwap]", slip); }
         }
 
         private static Button Build(Button sample, RectTransform face, string name, UnityEngine.Events.UnityAction click,
@@ -545,7 +545,7 @@ namespace NewAgeQoL
             {
                 if (part == null || part is Graphic || part is Mask || part is RectMask2D || part is BaseMeshEffect) continue;
                 try { Object.DestroyImmediate(part); }
-                catch { }
+                catch (System.Exception slip) { Plugin.Slip("[SlotSwap]", slip); }
             }
             foreach (var path in hide)
             {

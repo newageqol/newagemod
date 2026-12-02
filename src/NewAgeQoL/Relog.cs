@@ -168,7 +168,7 @@ namespace NewAgeQoL
                 var me = cd != null ? cd.MyCharacter : null;
                 if (me != null && me.UserId > 0) { id = me.UserId; login = me.Login; }
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Relog]", slip); }
             if (id <= 0) id = Plugin.CfgLastCharacter != null ? Plugin.CfgLastCharacter.Value : 0;
             if (id <= 0)
             {

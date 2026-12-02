@@ -133,7 +133,7 @@ namespace NewAgeQoL
             if (menu == null || !On || !menu.gameObject.activeSelf) return;
             menu.gameObject.SetActive(false);
             _hidMenu = true;
-            Plugin.Trace("[column] bottom game menu hidden");
+            Plugin.Seldom("[column] bottom game menu hidden");
         }
 
         private static LeftBottomMenuScript Find()
@@ -186,7 +186,7 @@ namespace NewAgeQoL
             if (block.activeSelf == !hide) return;
             block.SetActive(!hide);
             _hidBlock = hide;
-            Plugin.Trace("[column] top character block " + (hide ? "hidden" : "restored"));
+            Plugin.Seldom("[column] top character block " + (hide ? "hidden" : "restored"));
         }
 
         private static GameObject Block(TopPanelView view)

@@ -131,7 +131,7 @@ internal static class WindowDoll
         float worldHigh = _worldHigh;
         float worldHeight = worldHigh - worldLow;
         if (Plugin.CfgVerbose.Value)
-            Plugin.Log.LogInfo($"[doll] race {request.Race}, gender {request.Gender}, items {request.Wear.Count}"
+            Plugin.Say($"[doll] race {request.Race}, gender {request.Gender}, items {request.Wear.Count}"
                                + (missing.Count > 0 ? ", no image: " + string.Join(",", missing) : "")
                                + $", 3D height {worldHeight:0.00}");
 
@@ -175,7 +175,7 @@ internal static class WindowDoll
             return false;
         }
         if (Plugin.CfgVerbose.Value)
-            foreach (string note in picture.Notes) Plugin.Log.LogInfo("[doll] " + note);
+            foreach (string note in picture.Notes) Plugin.Say("[doll] " + note);
 
         var texture = new Texture2D(picture.Width, picture.Height, TextureFormat.RGBA32, false)
         {
@@ -216,7 +216,7 @@ internal static class WindowDoll
             UnityEngine.Object.Destroy(old);
         }
         Place(doll, container, panel);
-        Plugin.Log.LogInfo($"[doll] shown {picture.Width}x{picture.Height}, body {picture.BodyHeight:0} px, {pixelsPerUnit:0} px per unit, fit {fit:0.00}, lift {lift:0.00}");
+        Plugin.Say($"[doll] shown {picture.Width}x{picture.Height}, body {picture.BodyHeight:0} px, {pixelsPerUnit:0} px per unit, fit {fit:0.00}, lift {lift:0.00}");
         return true;
     }
 

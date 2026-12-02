@@ -19,7 +19,7 @@ namespace NewAgeQoL
         {
             try { Preloader.Close(); } catch { }
             try { AirMessageScript.ShowInformationNotification(Lang.T("Подожди, идёт работа с хранилищем")); }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[TravelLock]", slip); }
         }
 
         private static bool Blocked(BaseRequest request)

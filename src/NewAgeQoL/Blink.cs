@@ -146,7 +146,7 @@ namespace NewAgeQoL
                     var data = Data(0);
                     Shell_NotifyIcon(Delete, ref data);
                 }
-                catch { }
+                catch (System.Exception slip) { Plugin.Slip("[Blink]", slip); }
                 _trayOn = false;
             }
             if (_post != IntPtr.Zero)
@@ -236,7 +236,7 @@ namespace NewAgeQoL
                     return IntPtr.Zero;
                 }
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Blink]", slip); }
             return DefWindowProc(window, message, wide, wide2);
         }
 

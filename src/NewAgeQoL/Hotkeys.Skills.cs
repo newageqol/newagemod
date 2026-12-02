@@ -85,7 +85,7 @@ namespace NewAgeQoL
                     Learned.Remove(key);
                     dropped++;
                 }
-                Plugin.Trace("[hotkeys] character class skills " + saw + ": stored " + added
+                Plugin.Seldom("[hotkeys] character class skills " + saw + ": stored " + added
                              + ", no longer learned " + dropped + ", passive skipped " + passive + ", unnamed " + noName
                              + "; general skills skipped, they are passive");
                 if (added > 0 || dropped > 0) KeepKnown();
@@ -207,7 +207,7 @@ namespace NewAgeQoL
                 }
             }
             string seen = string.Join(", ", counted.ToArray());
-            if (fresh || seen != _seenButtons) Plugin.Trace("[hotkeys] buttons visible in combat: " + seen);
+            if (fresh || seen != _seenButtons) Plugin.Seldom("[hotkeys] buttons visible in combat: " + seen);
             _seenButtons = seen;
             if (fresh) KeepKnown();
         }

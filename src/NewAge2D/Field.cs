@@ -246,7 +246,7 @@ internal static class Field
         if (backdrop.Error == null)
         {
             Remember(backdrop);
-            Plugin.Log.LogInfo($"[field] {backdrop.File} ready: {backdrop.Width}x{backdrop.Height} with bottom margin, raster ×{backdrop.Scale:0.##} ({backdrop.Texture.width}x{backdrop.Texture.height}), {clock.ElapsedMilliseconds} ms");
+            Plugin.Say($"[field] {backdrop.File} ready: {backdrop.Width}x{backdrop.Height} with bottom margin, raster ×{backdrop.Scale:0.##} ({backdrop.Texture.width}x{backdrop.Texture.height}), {clock.ElapsedMilliseconds} ms");
         }
         if (!Loading.TryGetValue(key, out var waiters)) return;
         Loading.Remove(key);
@@ -348,7 +348,7 @@ internal static class Field
         Fighters.Calm();
         Trace.Battle(_ground?.File ?? "map without Flash picture");
         if (Plugin.CfgVerbose.Value)
-            Plugin.Log.LogInfo(_ground == null
+            Plugin.Say(_ground == null
                 ? $"[field] combat map has no Flash picture, 3D map objects {fresh.Count}"
                 : $"[field] combat map: {_ground.File}{(_ground.DayNight ? " (morning/day/night)" : "")}, picture corner in Flash ({_ground.X:0}, {_ground.Y:0}), 3D map objects {fresh.Count}");
         if (Plugin.FlashField) Set(true);
@@ -535,7 +535,7 @@ internal sealed class FieldView : MonoBehaviour
             }
         }
 
-        Plugin.Log.LogInfo($"[field] {backdrop.File} on field: corner ({x:0}, {y:0}) → grid ({origin.x:0.00}, {origin.z:0.00}), camera at {Field.Pitch:0.0}°, drawn part x {backdrop.Left:0.00}..{backdrop.Right:0.00}, y {backdrop.Bottom:0.00}..{backdrop.Top:0.00}");
+        Plugin.Say($"[field] {backdrop.File} on field: corner ({x:0}, {y:0}) → grid ({origin.x:0.00}, {origin.z:0.00}), camera at {Field.Pitch:0.0}°, drawn part x {backdrop.Left:0.00}..{backdrop.Right:0.00}, y {backdrop.Bottom:0.00}..{backdrop.Top:0.00}");
     }
 
     private TransparencySortMode _wasSort;
@@ -574,7 +574,7 @@ internal sealed class FieldView : MonoBehaviour
             other.enabled = false;
             _stilled.Add(other);
         }
-        if (_stilled.Count > 0) Plugin.Log.LogInfo($"[field] more Unity camera controls stopped: {_stilled.Count}");
+        if (_stilled.Count > 0) Plugin.Say($"[field] more Unity camera controls stopped: {_stilled.Count}");
         float wanted = Plugin.CfgFieldView.Value;
         _view = wanted <= 0f ? 0f : Mathf.Clamp(wanted, MinView, MaxView);
         var middle = Field.SceneToGrid(_ground.X + 962f, _ground.Y + 585f);
@@ -693,7 +693,7 @@ internal sealed class FieldView : MonoBehaviour
         if (!_warmLogged && Plugin.CfgVerbose.Value && Fighters.AllReady())
         {
             _warmLogged = true;
-            Plugin.Log.LogInfo($"[field] all dolls and their animations ready {Time.unscaledTime - _appliedAt:0.00} s after map load");
+            Plugin.Say($"[field] all dolls and their animations ready {Time.unscaledTime - _appliedAt:0.00} s after map load");
         }
         Center();
         if (_arenaCam != null && _earlyFrame == Time.frameCount) return;
@@ -740,7 +740,7 @@ internal sealed class FieldView : MonoBehaviour
             }
         }
         if (Plugin.CfgVerbose.Value && (_hidden.Count != renderers || _terrains.Count != terrains))
-            Plugin.Log.LogInfo($"[field] hidden on 3D map: objects {_hidden.Count}, terrains {_terrains.Count}");
+            Plugin.Say($"[field] hidden on 3D map: objects {_hidden.Count}, terrains {_terrains.Count}");
     }
 
     private void Center()

@@ -277,7 +277,7 @@ namespace NewAgeQoL
                 if (ok) AirMessageScript.ShowSuccessNotification(text);
                 else AirMessageScript.ShowErrorNotification(text);
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[CraftCalc.Make]", slip); }
         }
 
         private static void State(string text)

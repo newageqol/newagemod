@@ -71,7 +71,7 @@ namespace NewAgeQoL
             {
                 Plugin.Caught("[baked] write " + Path.GetFileName(file) + ": " + e.Message);
                 try { if (File.Exists(tmp)) File.Delete(tmp); }
-                catch { }
+                catch (System.Exception slip) { Plugin.Slip("[Baked]", slip); }
             }
         }
     }

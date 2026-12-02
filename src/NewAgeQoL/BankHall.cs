@@ -440,7 +440,7 @@ namespace NewAgeQoL
                     if (zone != Vector3.zero) return zone;
                 }
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[BankHall]", slip); }
             return Vector3.zero;
         }
 

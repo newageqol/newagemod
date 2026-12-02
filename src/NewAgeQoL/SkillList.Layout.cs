@@ -556,7 +556,7 @@ namespace NewAgeQoL
                 var button = FromController() ?? FromContainer();
                 if (button == null) { Plugin.Trace(_tag + " skills button not found"); return; }
                 _hidden = button.gameObject;
-                Plugin.Trace(_tag + " button hidden: " + button.name);
+                Plugin.Fresh(_tag + " button hidden: " + button.name);
             }
             catch (Exception e) { Plugin.Caught(_tag + " source: " + e.Message); }
         }

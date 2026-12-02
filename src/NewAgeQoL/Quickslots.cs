@@ -65,7 +65,7 @@ namespace NewAgeQoL
             if (veil == null) veil = go.AddComponent<CanvasGroup>();
             Dim(veil);
             Veils[name] = veil;
-            Plugin.Trace("[slots] game button " + name + " covered by our own");
+            Plugin.Fresh("[slots] game button " + name + " covered by our own");
         }
 
         private static void Dim(CanvasGroup veil)
@@ -268,7 +268,7 @@ namespace NewAgeQoL
                     error => Plugin.Trace("[slots] picture '" + image + "' failed to load: " + error));
                 Plugin.Trace("[slots] fetching picture '" + image + "' from the site");
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Quickslots]", slip); }
             return null;
         }
 

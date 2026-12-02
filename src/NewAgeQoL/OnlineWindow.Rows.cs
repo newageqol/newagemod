@@ -479,7 +479,7 @@ namespace NewAgeQoL
                 var s = AtlasUtils.GetUserRowIcon(sprite);
                 found = s != null && s.name != "unknown";
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[OnlineWindow.Rows]", slip); }
             Atlas[sprite] = new KeyValuePair<bool, float>(found, Time.unscaledTime);
             return found;
         }
@@ -514,7 +514,7 @@ namespace NewAgeQoL
                     var s = AtlasUtils.GetUserRowIcon(name);
                     if (s != null && s.name != "unknown") { found = name; break; }
                 }
-                catch { }
+                catch (System.Exception slip) { Plugin.Slip("[OnlineWindow.Rows]", slip); }
             }
             RightsNames[rights] = found;
             Plugin.Trace("[online] rights icon '" + rights + "' → " + (found ?? "none"));

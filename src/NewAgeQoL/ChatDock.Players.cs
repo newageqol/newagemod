@@ -473,7 +473,7 @@ namespace NewAgeQoL
                 mark = mark * 31 + Cards.Stamp;
                 mark = mark * 31 + OnlineList.Version;
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[ChatDock.Players]", slip); }
             if (mark == _castMark) return;
             _castMark = mark;
             Refill();

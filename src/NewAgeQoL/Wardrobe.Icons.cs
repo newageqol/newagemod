@@ -40,7 +40,7 @@ namespace NewAgeQoL
                 sprite = AtlasUtils.GetThingSprite(image);
                 if (sprite != null) return sprite;
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Wardrobe.Icons]", slip); }
             return Saved(image);
         }
 
@@ -154,7 +154,7 @@ namespace NewAgeQoL
             btn.onClick.AddListener(() =>
             {
                 try { UnityEngine.Object.FindObjectOfType<SetupDialog>()?.Close(); }
-                catch { }
+                catch (System.Exception slip) { Plugin.Slip("[Wardrobe.Icons]", slip); }
                 open();
             });
             return rt;

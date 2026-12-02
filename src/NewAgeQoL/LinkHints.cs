@@ -22,7 +22,7 @@ namespace NewAgeQoL
                 if (string.IsNullOrEmpty(label)) return;
                 __result = Lang.F("   Перейти: {0}", label.Trim());
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[LinkHints]", slip); }
         }
 
         internal static void Drop()

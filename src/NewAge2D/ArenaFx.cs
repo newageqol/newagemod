@@ -58,7 +58,7 @@ internal sealed class ArenaFx : MonoBehaviour
         if (crowd == null) return;
         _crowd = gameObject.AddComponent<ArenaCrowd>();
         _crowd.Init(crowd);
-        Plugin.Log.LogInfo($"[arena3d] crowd {_crowd.Fans.Count}, reactions {string.Join(",", _crowd.Acts)}");
+        Plugin.Say($"[arena3d] crowd {_crowd.Fans.Count}, reactions {string.Join(",", _crowd.Acts)}");
     }
 
     internal void React(float strength)

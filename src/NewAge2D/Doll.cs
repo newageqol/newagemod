@@ -449,7 +449,7 @@ public static partial class Doll
     }
 
     private const int CycleCap = 180;
-    private const int CycleLimit = 360;
+    private const int CycleLimit = 600;
 
     private static void Lengths(MovieClip clip, HashSet<int> lengths)
     {

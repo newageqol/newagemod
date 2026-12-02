@@ -46,7 +46,7 @@ internal static class SpellFx
             var go = new GameObject("NewAge2D.Fx." + prefix);
             var player = go.AddComponent<FxPlayer>();
             player.Init(target, Look, prefix + "up", prefix + "down", since < 0f ? Time.time : since);
-            if (Plugin.CfgVerbose.Value) Plugin.Log.LogInfo($"[magic] effect {prefix} on '{target.Login}'");
+            Plugin.SayOnce("fx:" + prefix, $"[magic] first effect {prefix} on '{target.Login}' (said once)");
         }
         catch (Exception ex) { Plugin.Log.LogError("[magic] " + ex); }
     }
@@ -89,7 +89,7 @@ internal static class SpellFx
             FrameCache.Remember(look, sequence2.Labels, sequence2.FrameRate);
             FrameCache.Store(look, symbol, sequence, sequence2.Frames, NominalPpu, () =>
             {
-                if (Plugin.CfgVerbose.Value) Plugin.Log.LogInfo($"[magic] {symbol} ready, frames {sequence2.Frames.Count}");
+                Plugin.Say($"[magic] {symbol} ready, frames {sequence2.Frames.Count}");
             });
         }), priority);
     }

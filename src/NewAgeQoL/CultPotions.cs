@@ -138,7 +138,7 @@ namespace NewAgeQoL
                 int loc = ud != null ? ud.CurrentLocationId : -1;
                 foreach (var c in Cults) if (c.Location == loc) return c;
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[CultPotions]", slip); }
             return null;
         }
 
@@ -497,7 +497,7 @@ namespace NewAgeQoL
                         if (f != null) told.Append(" [").Append(f.ForwardId).Append('/').Append(f.ForwardType).Append("] ").Append(Flat(f.ForwardText));
                 Plugin.Log?.LogInfo(told.ToString());
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[CultPotions]", slip); }
         }
 
         private static string Flat(string text)

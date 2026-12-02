@@ -273,7 +273,7 @@ internal sealed partial class Arena3D
                 slice.Restart();
             }
         }
-        Plugin.Log.LogInfo($"[arena3d] {bundle} lean: colliders removed {colliders}, occluders baked {solid.Count} in {baked} ms, meshes unread {unread}");
+        Plugin.Say($"[arena3d] {bundle} lean: colliders removed {colliders}, occluders baked {solid.Count} in {baked} ms, meshes unread {unread}");
     }
 
     private static void Stock(string bundle, Scene scene)
@@ -288,7 +288,7 @@ internal sealed partial class Arena3D
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var copy = UnityEngine.Object.Instantiate(scene.Prefab, shelf.transform, false);
         scene.Ready = copy;
-        Plugin.Log.LogInfo($"[arena3d] {bundle} ready: copy {clock.ElapsedMilliseconds} ms");
+        Plugin.Say($"[arena3d] {bundle} ready");
     }
 
     private static IEnumerator Load(string bundle)
@@ -454,7 +454,7 @@ internal sealed partial class Arena3D
         Any = true;
         EdgeRing = Cfg.edgeRing;
         shown?.Invoke();
-        Plugin.Log.LogInfo($"[arena3d] {_bundle} shown, storm {Cfg.storm}, game hour {hour:0.0}, night grade {look.NightGrade:0.00}, post {(_postOn != null ? "on" : "off")}, map lights dimmed {_lights.Count}, effects under dolls {lowered}, vertex lights {vertexLights}, ms:{steps}");
+        Plugin.Say($"[arena3d] {_bundle} shown, storm {Cfg.storm}, game hour {hour:0.0}, night grade {look.NightGrade:0.00}, post {(_postOn != null ? "on" : "off")}, map lights dimmed {_lights.Count}, effects under dolls {lowered}, vertex lights {vertexLights}, ms:{steps}");
     }
 
     private const int PixelLights = 8;

@@ -221,7 +221,7 @@ namespace NewAgeQoL
             _countSaid = int.MinValue;
             _countText = null;
             _tabWide = 0f;
-            Plugin.Trace("[bar] built");
+            Plugin.Seldom("[bar] built");
         }
 
         private static void Capsule()

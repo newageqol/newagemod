@@ -10,7 +10,7 @@ using UnityEngine;
 
 namespace NewAgeQoL
 {
-    [HarmonyPatch(typeof(AdminMessagesController), "ShowMessage")]
+    [HarmonyPatch(typeof(AdminMessagesController), "ProcessMessage")]
     internal static class ClaimRushHeardPatch
     {
         private static void Postfix(ChatResponseMessage msg)
@@ -82,7 +82,7 @@ namespace NewAgeQoL
         internal void Shutdown()
         {
             try { if (_on != null) _on.RemoveMessageListener(ResponseConsts.UPDATE_FIGHT_ANONCE, OnAnnounce); }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[ClaimRush]", slip); }
             _on = null;
             _open.Clear();
         }
@@ -200,6 +200,7 @@ namespace NewAgeQoL
         private const float Again = 120f;
         private const float Rest = 1800f;
         private const int MostTries = 3;
+        private const float RefillWait = 30f;
 
         internal static Func<ClaimRush, bool> FromFight;
         internal static Action<ClaimRush> Going;
@@ -374,11 +375,24 @@ namespace NewAgeQoL
                 }
 
                 Travel.Say(Lang.T(_name) + Lang.T(": жду заявку…"));
+                float holdFrom = Time.realtimeSinceStartup;
+                bool held = false;
                 while (Time.realtimeSinceStartup - heardAt < _window)
                 {
                     if (!Travel.Connected()) { Fail("нет соединения"); yield break; }
                     if (SideButtons.InCombat() || InClaim()) break;
                     if (Spectate.Map() != Tournaments) { Fail("ушёл из турниров"); yield break; }
+                    if (Flasks.Refilling && Time.realtimeSinceStartup - holdFrom < RefillWait)
+                    {
+                        if (!held) { held = true; Info("waiting for flasks after fight before joining"); }
+                        yield return null;
+                        continue;
+                    }
+                    if (held)
+                    {
+                        held = false;
+                        Info(Flasks.Refilling ? "flasks still going after " + RefillWait + " s, joining anyway" : "flasks done, joining");
+                    }
                     int id = _pick();
                     if (id <= 0 || _taken.Contains(id)) { yield return null; continue; }
                     _tries.TryGetValue(id, out int tried);

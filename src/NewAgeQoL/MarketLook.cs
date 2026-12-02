@@ -21,6 +21,7 @@ namespace NewAgeQoL
         private static HintResolverContext _resolver;
         private static MarketProposalListDialog _dialog;
         private static bool _shown;
+        private static bool _calc;
 
         internal static bool Here => _here;
 
@@ -46,7 +47,7 @@ namespace NewAgeQoL
             _here = false;
         }
 
-        internal static void Show(int thing, string name)
+        internal static void Show(int thing, string name, bool calc = true)
         {
             if (thing <= 0) return;
             if (!_here)
@@ -60,6 +61,7 @@ namespace NewAgeQoL
                 var nc = NetworkConnection.Instance;
                 if (nc == null || !nc.IsConnected()) return;
                 Release();
+                _calc = calc;
                 _context = new ResponseCallbackContext();
                 _asking = thing;
                 _askedAt = Time.unscaledTime;
@@ -97,7 +99,7 @@ namespace NewAgeQoL
 
         private static void Present(int thing, IGeneralThingInfoDescription description, ResponseCallbackContext context, ProposalsResponceResponseMessage reply)
         {
-            if (!ReferenceEquals(context, _context) || description == null || !CraftCalc.IsOpen) { Release(); return; }
+            if (!ReferenceEquals(context, _context) || description == null || (_calc && !CraftCalc.IsOpen)) { Release(); return; }
             _resolver = new HintResolverContext(EThingContextWindow.DEFAULT_WINDOW_BY_LOCATION);
             _resolver.OnThingHintActionSuccess += Bought;
             var resolver = _resolver;
@@ -126,7 +128,7 @@ namespace NewAgeQoL
             _dialog = dialog;
             _shown = true;
             dialog.OnDialogDestroy += Closed;
-            CraftCalc.Under(true);
+            if (_calc) CraftCalc.Under(true);
             dialog.ShowDialog(new MarketProposalListDialogParams(description, wrapper), ECanvasType.ModalWindow);
             Plugin.Trace("[market look] offers window for " + thing + ": " + list.Count);
         }
@@ -162,7 +164,7 @@ namespace NewAgeQoL
         {
             if (_dialog != null) _dialog.OnDialogDestroy -= Closed;
             _dialog = null;
-            if (_shown) CraftCalc.Under(false);
+            if (_shown && _calc) CraftCalc.Under(false);
             _shown = false;
             if (_resolver != null)
             {

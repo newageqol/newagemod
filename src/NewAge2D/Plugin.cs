@@ -13,6 +13,23 @@ public class Plugin : BaseUnityPlugin
     public const string Version = "0.2.13";
 
     internal static ManualLogSource Log;
+    private static readonly HashSet<string> Told = new();
+
+    internal static void Say(string text)
+    {
+        if (CfgVerbose != null && CfgVerbose.Value) Log?.LogDebug(text);
+    }
+
+    internal static void SayOnce(string key, string text)
+    {
+        if (CfgVerbose == null || !CfgVerbose.Value) return;
+        lock (Told)
+        {
+            if (Told.Count > 4000) Told.Clear();
+            if (!Told.Add(key)) return;
+        }
+        Log?.LogDebug(text);
+    }
     internal static Plugin Instance;
     internal static SwfStore Store;
 

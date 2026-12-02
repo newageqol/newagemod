@@ -19,7 +19,7 @@ namespace NewAgeQoL
                 var cd = FighterHint.Cd();
                 _overFight = cd;
                 _overRound = cd != null ? cd.RoundNum : -1;
-                Plugin.Trace("[skills] phase ended in round " + _overRound + ", buttons stay active");
+                Plugin.Seldom("[skills] phase ended in round " + _overRound + ", buttons stay active");
             }
             catch (Exception e) { Plugin.Caught("[skills] phase end: " + e.Message); }
         }
@@ -218,7 +218,7 @@ namespace NewAgeQoL
                 string made = DynamicHintHelper.PrepareActionDescription(raw, answer.ActionEffectMessage);
                 if (string.IsNullOrEmpty(made)) return;
                 Firm[answer.ButtonId] = made;
-                Plugin.Trace(_tag + " effect " + answer.ButtonId + " on target " + answer.TargetId + ": " + made);
+                Plugin.Fresh(_tag + " effect " + answer.ButtonId + ": " + made);
                 if (_tipFor == answer.ButtonId) Fill(answer.ButtonId);
             }
             catch (Exception e) { Plugin.Caught(_tag + " effect: " + e.Message); }

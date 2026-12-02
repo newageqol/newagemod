@@ -229,7 +229,7 @@ namespace NewAgeQoL
                 var s = AtlasUtils.GetThingSprite(image);
                 if (s != null && s.name != "unknown") { Icons[image] = s; return s; }
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Flasks]", slip); }
             return null;
         }
 
@@ -292,6 +292,8 @@ namespace NewAgeQoL
         }
 
         internal static bool Scanning => _scanBusy;
+
+        internal static bool Refilling => _refillAt > 0f || _refilling;
 
         internal static float ScannedAt => _scanAt;
 
@@ -427,7 +429,7 @@ namespace NewAgeQoL
                     sprite => { if (sprite != null) Sharp[image] = sprite; },
                     error => Plugin.Trace("[flasks] image '" + image + "' failed to load: " + error));
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Flasks]", slip); }
         }
 
         private static void AskInfo(int thingId)

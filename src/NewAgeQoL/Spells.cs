@@ -233,9 +233,9 @@ namespace NewAgeQoL
         {
             if (!__result) return;
             try { Spells.Veil(__instance); }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Spells]", slip); }
             try { Spells.Trim(__instance); }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Spells]", slip); }
         }
     }
 
@@ -290,7 +290,7 @@ namespace NewAgeQoL
                 if (__instance != null && __instance.GetComponent<SpellBookDim>() == null)
                     __instance.gameObject.AddComponent<SpellBookDim>();
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Spells]", slip); }
         }
     }
 
@@ -300,7 +300,7 @@ namespace NewAgeQoL
         private static void Postfix()
         {
             try { Spells.Forget(); }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Spells]", slip); }
         }
     }
 }

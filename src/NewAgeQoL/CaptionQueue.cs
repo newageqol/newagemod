@@ -51,7 +51,7 @@ namespace NewAgeQoL
                     line.Draining = true;
                     __instance.StartCoroutine(Drain(__instance, line, line.Generation));
                 }
-                Plugin.Trace("[labels] \"" + text + "\" waits for the previous label to finish");
+                Plugin.Seldom("[labels] \"" + text + "\" waits for the previous label to finish");
                 return false;
             }
             catch (System.Exception e)

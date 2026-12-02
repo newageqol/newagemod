@@ -29,8 +29,11 @@ namespace NewAgeQoL
         internal static ConfigEntry<bool> Cfg;
         internal static ConfigEntry<bool> Asked;
         internal static bool Synced;
+        internal static readonly bool UkrainianOpen = false;
 
-        internal static bool Wants => Cfg != null && Cfg.Value && !Synced;
+        internal static bool Ukrainian => UkrainianOpen && Cfg != null && Cfg.Value;
+
+        internal static bool Wants => Ukrainian && !Synced;
 
         internal static bool Present => File.Exists(Local);
 
@@ -78,17 +81,27 @@ namespace NewAgeQoL
                 "Украинский язык игры: интерфейс, названия и описания вещей, окна мода и лог боя в чате. Файл перевода мод скачивает сам из отдельного релиза и только при включённом украинском. Часть надписей меняется сразу, полностью — после перезапуска игры. Задания и чат, которые сервер присылает готовым текстом, остаются как есть.");
             Asked = home.Bind("Interface", "LanguageAsked", false,
                 "Язык уже выбран в окне при запуске игры. Выключить — окно выбора языка покажется при следующем запуске.");
-            _on = Cfg.Value;
+            _on = Ukrainian;
             Cfg.SettingChanged += (s, e) =>
             {
-                _on = Cfg.Value;
+                _on = Ukrainian;
                 Apply();
             };
         }
 
         internal static bool On => _on;
 
-        internal static bool Decided => Asked == null || Asked.Value || LangGate.Broken;
+        internal static bool Decided => !UkrainianOpen || Asked == null || Asked.Value || LangGate.Broken;
+
+        internal static void Default()
+        {
+            if (UkrainianOpen || Asked == null || Asked.Value) return;
+            Asked.Value = true;
+            if (GameSettings.ClientLanguage == "ru") return;
+            GameSettings.ClientLanguage = "ru";
+            ResourceStrings.InitializeInlineStringResources();
+            Plugin.Log?.LogInfo("[lang] first start: language picker is off, game language set to ru");
+        }
 
         internal static void Choose(string code)
         {
@@ -464,7 +477,7 @@ namespace NewAgeQoL
             try
             {
                 var box = AccessTools.Field(typeof(SetupDialog), "LanguageDropdown")?.GetValue(__instance) as UnityEngine.UI.Dropdown;
-                if (box == null) return;
+                if (box == null || !Lang.UkrainianOpen) return;
                 int at = SystemConsts.SUPPORTED_LOCALES.Length;
                 if (box.options.Count == at) box.options.Add(new UnityEngine.UI.Dropdown.OptionData(Title));
                 if (Lang.Cfg != null && Lang.Cfg.Value && GameSettings.ClientLanguage == "ru") box.SetValueWithoutNotify(at);
@@ -480,7 +493,7 @@ namespace NewAgeQoL
         private static bool Prefix(EMessageBoxResult result, int lang)
         {
             if (result != EMessageBoxResult.MB_OK || Lang.Cfg == null) return true;
-            bool ukrainian = lang >= SystemConsts.SUPPORTED_LOCALES.Length;
+            bool ukrainian = Lang.UkrainianOpen && lang >= SystemConsts.SUPPORTED_LOCALES.Length;
             Lang.Cfg.Value = ukrainian;
             if (!ukrainian) return true;
             GameSettings.ClientLanguage = "ru";
@@ -495,7 +508,7 @@ namespace NewAgeQoL
     {
         private static void Prefix()
         {
-            if (Lang.Cfg == null || !Lang.Cfg.Value || GameSettings.ClientLanguage == "ru") return;
+            if (!Lang.Ukrainian || GameSettings.ClientLanguage == "ru") return;
             Plugin.Log?.LogInfo("[lang] Ukrainian is on, game language " + GameSettings.ClientLanguage + " switched to ru");
             GameSettings.ClientLanguage = "ru";
         }
@@ -508,6 +521,7 @@ namespace NewAgeQoL
     {
         private static bool Prefix(ref Action onFinish)
         {
+            Lang.Default();
             if (!Lang.Decided && LangGate.Hold(onFinish)) return false;
             if (Lang.Wants && LangGate.Refresh(onFinish)) return false;
             var next = onFinish;

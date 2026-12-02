@@ -204,7 +204,7 @@ internal sealed partial class FighterDoll
         }
         if (loop || rank < 4)
         {
-            if (Plugin.CfgVerbose.Value) Plugin.Log.LogInfo($"[combat] '{_owner.Login}': action '{animation}' has no Flash animation");
+            Plugin.SayOnce("noflash:" + animation, $"[combat] action '{animation}' has no Flash animation (said once)");
             return;
         }
         Launch(wanted, animation);
@@ -343,7 +343,7 @@ internal sealed partial class FighterDoll
         _measuring = !Plugin.FlashSpeed;
         _measureUntil = Time.time + 1f;
         _idleHash = StateHash();
-        if (Plugin.CfgVerbose.Value) Plugin.Log.LogInfo($"[combat] '{_owner.Login}': '{reason}' → {label}{(_left ? "" : " (body " + Fighters.Mirror(label) + ")")}, frames {range.Count}");
+        Plugin.SayOnce("act:" + reason + ">" + label, $"[combat] '{reason}' → {label}, frames {range.Count} (said once per pair)");
         if (Trace.On) Trace.Write($"'{Who}' action '{reason}' → {label}{(_left ? "" : " (body " + Fighters.Mirror(label) + ")")}, frames {range.Count}, look {Trace.Look(_look)}, frames {FrameCache.StateOf(FrameCache.SequenceKey(_look, label))}");
         Need(label, true);
     }
@@ -379,7 +379,7 @@ internal sealed partial class FighterDoll
         _playScale = scale;
         _measuring = false;
         if (Plugin.CfgVerbose.Value)
-            Plugin.Log.LogInfo($"[combat] '{_owner.Login}': {_playing} Flash {flash:0.00} s, Unity {unity:0.00} s → speed ×{scale:0.00}");
+            Plugin.Say($"[combat] '{_owner.Login}': {_playing} Flash {flash:0.00} s, Unity {unity:0.00} s → speed ×{scale:0.00}");
     }
 
     private void FreeCapsule()

@@ -272,7 +272,7 @@ namespace NewAgeQoL
                 foreach (var slot in ESlots.GetSlotsByThingSubtype((EThingSubType)kind)) if (!ESlots.IsAdditionalSlot(slot)) order.Add(slot);
                 foreach (var slot in ESlots.GetSlotsByThingSubtype((EThingSubType)kind)) if (ESlots.IsAdditionalSlot(slot)) order.Add(slot);
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[DressDrag]", slip); }
             return order;
         }
 

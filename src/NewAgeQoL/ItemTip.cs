@@ -142,7 +142,7 @@ namespace NewAgeQoL
                 if (hover.Cell != null) return DressDrag.PictureOf(hover.Cell);
                 if (hover.Icon != null) return DressDrag.PictureOf(hover.Icon);
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[ItemTip]", slip); }
             return null;
         }
 
@@ -326,7 +326,7 @@ namespace NewAgeQoL
                 string text = StringUtils.GetTimeSpanMessage(ms);
                 if (!string.IsNullOrEmpty(text) && text.Trim().Length > 0) return text.Trim();
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[ItemTip]", slip); }
             return NewAgeQoL.Lang.T("меньше минуты");
         }
 
@@ -559,7 +559,7 @@ namespace NewAgeQoL
             foreach (var context in Pending.Values)
             {
                 try { context.Destroy(); }
-                catch { }
+                catch (System.Exception slip) { Plugin.Slip("[ItemTip]", slip); }
             }
             Pending.Clear();
             Asked.Clear();

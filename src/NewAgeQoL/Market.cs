@@ -207,7 +207,7 @@ namespace NewAgeQoL
             int cap = MaxByQuantity();
             if (_lots > cap) _lots = cap;
             try { InitLots(cap, _lots < 1 ? 1 : _lots); }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Market]", slip); }
         }
 
         private static void InitLots(int cap, int value)

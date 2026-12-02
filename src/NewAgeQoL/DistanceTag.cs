@@ -184,7 +184,7 @@ namespace NewAgeQoL
                 if (one == null) return;
                 ICombatData cd = null;
                 try { cd = Controllers.User?.CombatData; }
-                catch { }
+                catch (System.Exception slip) { Plugin.Slip("[DistanceTag]", slip); }
                 if (!DistanceTag.Players(cd, one.Team)) return;
                 if (DistanceTag.Skip.Add(one.UserId)) Plugin.Trace("[distance] no distance over creature " + one.UserId + " summoned by a player");
             }

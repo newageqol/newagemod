@@ -137,7 +137,7 @@ namespace NewAgeQoL
             _fight = cd;
             _last = cd.RoundNum;
             _on = true;
-            Plugin.Trace("[combo] new fight, combo enabled right away");
+            Plugin.Seldom("[combo] new fight, combo enabled right away");
         }
 
         internal static void Before(CombatButtonsController ctrl, IQuickButton button)
@@ -195,7 +195,7 @@ namespace NewAgeQoL
         {
             if (!_on) return;
             _on = false;
-            Plugin.Trace("[combo] disabled: " + why);
+            Plugin.Seldom("[combo] disabled: " + why);
         }
     }
 

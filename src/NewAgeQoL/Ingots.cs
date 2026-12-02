@@ -412,7 +412,7 @@ namespace NewAgeQoL
                         if (f != null) told.Append(" [").Append(f.ForwardId).Append('/').Append(f.ForwardType).Append("] ").Append(Flat(f.ForwardText));
                 Plugin.Log?.LogInfo(told.ToString());
             }
-            catch { }
+            catch (System.Exception slip) { Plugin.Slip("[Ingots]", slip); }
         }
 
         private static string Flat(string text)
