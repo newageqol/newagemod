@@ -41,6 +41,8 @@ namespace NewAgeQoL
         private static readonly AccessTools.FieldRef<AbstractShopItemRenderer<IThingTradeItem>, Text> Line3 =
             AccessTools.FieldRefAccess<AbstractShopItemRenderer<IThingTradeItem>, Text>("DescriptionText3");
 
+        private static readonly Color Ink = new Color32(0x7A, 0x3E, 0x12, 0xFF);
+
         internal static void Card(ShopThingItemRenderer r, IThingTradeItem item)
         {
             if (r == null) return;
@@ -54,7 +56,8 @@ namespace NewAgeQoL
                 {
                     if (line == null || line.gameObject.activeSelf) continue;
                     line.text = text;
-                    line.color = WardrobeLook.Accent;
+                    line.color = Ink;
+                    line.fontStyle = FontStyle.Bold;
                     line.gameObject.SetActive(true);
                     return;
                 }

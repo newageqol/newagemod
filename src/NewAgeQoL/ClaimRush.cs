@@ -27,6 +27,8 @@ namespace NewAgeQoL
     {
         internal static void Tick()
         {
+            try { ClaimRush.Track(); }
+            catch (Exception e) { Plugin.Caught("[claim hold] " + e.Message); }
             try { NuarmarRush.Tick(); }
             catch (Exception e) { Plugin.Caught("[nuarmar rush] tick " + e.Message); }
             try { DozenRush.Tick(); }
@@ -201,6 +203,7 @@ namespace NewAgeQoL
         private const float Rest = 1800f;
         private const int MostTries = 3;
         private const float RefillWait = 30f;
+        private const float HoldLimit = 30f;
 
         internal static Func<ClaimRush, bool> FromFight;
         internal static Action<ClaimRush> Going;
@@ -209,6 +212,10 @@ namespace NewAgeQoL
 
         private static bool _busy;
         private static bool _ok;
+        private static bool _held;
+        private static bool _sawFight;
+        private static int _from = -1;
+        private static float _quietFrom = -1f;
 
         private readonly string _tag;
         private readonly string _name;
@@ -285,7 +292,7 @@ namespace NewAgeQoL
             try { handled = FromFight != null && FromFight(this); }
             catch (Exception e) { Plugin.Caught("[" + _tag + "] from fight: " + e.Message); }
             if (handled) return;
-            if (SideButtons.InCombat() || InClaim())
+            if (Taken())
             {
                 if (!Later)
                 {
@@ -305,7 +312,7 @@ namespace NewAgeQoL
         {
             if (_pendingAt < 0f || _busy) return;
             if (!On() || Time.realtimeSinceStartup - _pendingAt > _window) { _pendingAt = -1f; return; }
-            if (SideButtons.InCombat() || InClaim() || !Travel.Connected() || Spectate.Map() >= 100000) return;
+            if (Taken() || !Travel.Connected() || Spectate.Map() >= 100000) return;
             float at = _pendingAt;
             _pendingAt = -1f;
             Info("free now, going");
@@ -321,6 +328,47 @@ namespace NewAgeQoL
             catch (Exception e) { Plugin.Caught("[" + _tag + "] going: " + e.Message); }
             Plugin.Instance.StartCoroutine(Run(heardAt));
         }
+
+        internal static void Track()
+        {
+            int map = Spectate.Map();
+            bool fight = SideButtons.InCombat();
+            if (InClaim())
+            {
+                if (!_held) Plugin.Trace("[claim hold] in a claim, map " + map + ", came from " + _from);
+                _held = true;
+                _quietFrom = -1f;
+                return;
+            }
+            if (!_held)
+            {
+                if (!fight && map > 0) _from = map;
+                return;
+            }
+            if (fight)
+            {
+                _sawFight = true;
+                _quietFrom = -1f;
+                return;
+            }
+            string why = null;
+            if (_sawFight) why = "fight ended";
+            else if (map > 0 && (map == _from || map == Tournaments || map == Arena || Travel.InTown())) why = "left the claim, map " + map;
+            else
+            {
+                float now = Time.realtimeSinceStartup;
+                if (_quietFrom < 0f) _quietFrom = now;
+                else if (now - _quietFrom > HoldLimit) why = "no claim and no fight for " + HoldLimit + " s, map " + map;
+            }
+            if (why == null) return;
+            Plugin.Trace("[claim hold] released: " + why);
+            _held = false;
+            _sawFight = false;
+            _quietFrom = -1f;
+            if (map > 0) _from = map;
+        }
+
+        private static bool Taken() => _held || SideButtons.InCombat() || InClaim();
 
         private static bool InClaim()
         {

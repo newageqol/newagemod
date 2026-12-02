@@ -46,6 +46,8 @@ namespace NewAgeQoL
         private static readonly HashSet<int> Fresh = new HashSet<int>();
         private static readonly List<Card> Cards = new List<Card>();
         private static readonly List<int> Stale = new List<int>();
+        private static readonly System.Text.RegularExpressions.Regex KeyRe =
+            new System.Text.RegularExpressions.Regex(@"^\s*q\d+\.[a-z]+\d*\s*$");
 
         private static float _pollAt;
         private static float _askAt;
@@ -471,6 +473,13 @@ namespace NewAgeQoL
             return waited || sent;
         }
 
+        private static string Readable(int quest, string text)
+        {
+            if (string.IsNullOrEmpty(text) || !KeyRe.IsMatch(text)) return text;
+            Plugin.Seldom("[quests] " + quest + ": server sent a text key instead of text: " + text.Trim());
+            return null;
+        }
+
         private static void Keep(NpcFaceDetailResponseMessage msg)
         {
             try
@@ -479,8 +488,8 @@ namespace NewAgeQoL
                 {
                     Name = string.IsNullOrEmpty(msg.QuestName) ? msg.Name : msg.QuestName,
                     Npc = msg.Name,
-                    Desc = msg.Desc,
-                    Goal = msg.Goal,
+                    Desc = Readable(msg.QuestId, msg.Desc),
+                    Goal = Readable(msg.QuestId, msg.Goal),
                     Avatar = msg.Avatar,
                     Location = msg.NpcLocation,
                     Cost = msg.TransferCost,
