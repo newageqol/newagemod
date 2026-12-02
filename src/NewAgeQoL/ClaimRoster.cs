@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 namespace NewAgeQoL
 {
-    internal static class ClaimRoster
+    internal static partial class ClaimRoster
     {
         private const float Delay = 0.3f;
         private const float Grace = 0.3f;
@@ -415,6 +415,7 @@ namespace NewAgeQoL
                 if (slot.Holder.transform.GetSiblingIndex() != i) { slot.Holder.transform.SetSiblingIndex(i); moved = true; }
                 if (slot.Hidden) _hidden = true;
             }
+            if (moved) Align();
             return moved;
         }
 
@@ -443,6 +444,7 @@ namespace NewAgeQoL
             internal UserRowWidget Widget;
             internal string Sign;
             internal bool Hidden;
+            internal Text Rank;
             internal readonly List<Image> Muted = new List<Image>();
         }
 
@@ -496,6 +498,7 @@ namespace NewAgeQoL
                     Ready.Add(pair.Key);
                 }
                 foreach (int id in Ready) WaitingSlots.Remove(id);
+                Align();
             }
             LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)_tipGo.transform);
         }
@@ -540,6 +543,7 @@ namespace NewAgeQoL
             hush.interactable = false;
             slot.Widget = go.GetComponent<UserRowWidget>();
             slot.Sign = null;
+            if (slot.Widget != null) Loosen(slot);
             if (slot.Widget != null) Paint(slot, p);
             foreach (var g in go.GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
             if (slot.Widget == null) Mute(slot);
@@ -568,18 +572,18 @@ namespace NewAgeQoL
             slot.Muted.Clear();
             slot.Widget.Data = data;
             OnlineWindow.Flatten(slot.Widget, false);
-            Rating(slot.Widget, data);
+            Rating(slot, data);
             Mute(slot);
         }
 
         private static readonly System.Reflection.FieldInfo LevelField = HarmonyLib.AccessTools.Field(typeof(UserRowWidget), "LevelText");
 
-        private static void Rating(UserRowWidget widget, UserRowInfoMessage data)
+        private static void Rating(Slot slot, UserRowInfoMessage data)
         {
-            var level = LevelField != null ? LevelField.GetValue(widget) as Text : null;
-            if (level == null || data == null || !data.Rank.HasValue || data.Rank.Value <= 0) return;
-            level.supportRichText = true;
-            level.text = "[" + data.Level + "]  <color=#d8b56a>" + data.Rank.Value + "</color>";
+            if (slot.Rank == null) return;
+            bool known = data != null && data.Rank.HasValue && data.Rank.Value > 0;
+            slot.Rank.supportRichText = true;
+            slot.Rank.text = known ? "<color=#d8b56a>" + data.Rank.Value + "</color>" : "";
         }
 
         private static bool Broken(Slot slot)
