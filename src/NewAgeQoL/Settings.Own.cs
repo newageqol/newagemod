@@ -124,45 +124,65 @@ namespace NewAgeQoL
                 if (row is Header || sections.Count == 0) sections.Add(new List<RowDef>());
                 sections[sections.Count - 1].Add(row);
             }
+            int count = _columns.Length;
+            if (_keysMode)
+            {
+                var weights = new List<float>();
+                foreach (var section in sections) weights.Add(Blank(section) ? 0f : Weight(section));
+                var at = Partition(weights, count);
+                for (int s = 0; s < sections.Count; s++)
+                {
+                    Transform whole = Blank(sections[s]) ? (Transform)_columns[at[s]] : Card(_columns[at[s]]);
+                    foreach (var row in sections[s]) place.Add(whole);
+                }
+                return;
+            }
             float total = 0f;
             foreach (var section in sections) total += Weight(section);
-            int count = _columns.Length;
             float share = total / count;
             float filled = 0f;
             int column = 0;
             foreach (var section in sections)
             {
                 float weight = Weight(section);
-                bool split = _keysMode && weight > share * 0.5f;
-                float left = share * (column + 1) - filled;
-                if (column < count - 1 && filled > 0f && (split ? left < 4f : filled + weight * 0.5f > share * (column + 1))) column++;
-                bool empty = section.Count == 1 && section[0] is Header && string.IsNullOrEmpty(section[0].Title);
-                if (!split || empty)
-                {
-                    filled += weight;
-                    Transform whole = empty ? (Transform)_columns[column] : Card(_columns[column]);
-                    foreach (var row in section) place.Add(whole);
-                    continue;
-                }
-                Transform host = Card(_columns[column]);
-                filled += 1.2f;
-                int inHost = 0;
-                for (int i = 0; i < section.Count; i++)
-                {
-                    var row = section[i];
-                    bool counts = !(row is ColorRow);
-                    if (counts && !(row is Header) && column < count - 1 && inHost >= 3 && section.Count - i >= 3
-                        && filled + 1f > share * (column + 1) + 0.5f)
-                    {
-                        column++;
-                        host = Card(_columns[column]);
-                        filled += 1.2f;
-                        inHost = 0;
-                    }
-                    place.Add(host);
-                    if (counts) { filled += 1f; inHost++; }
-                }
+                if (column < count - 1 && filled > 0f && filled + weight * 0.5f > share * (column + 1)) column++;
+                filled += weight;
+                Transform whole = Blank(section) ? (Transform)_columns[column] : Card(_columns[column]);
+                foreach (var row in section) place.Add(whole);
             }
+        }
+
+        private static bool Blank(List<RowDef> section) =>
+            section.Count == 1 && section[0] is Header && string.IsNullOrEmpty(section[0].Title);
+
+        private static int[] Partition(List<float> weights, int count)
+        {
+            int n = weights.Count;
+            var sum = new float[n + 1];
+            for (int i = 0; i < n; i++) sum[i + 1] = sum[i] + weights[i];
+            var best = new float[count + 1, n + 1];
+            var cut = new int[count + 1, n + 1];
+            for (int j = 0; j <= n; j++) best[1, j] = sum[j];
+            for (int k = 2; k <= count; k++)
+                for (int j = 0; j <= n; j++)
+                {
+                    best[k, j] = best[k - 1, j];
+                    cut[k, j] = j;
+                    for (int i = 0; i < j; i++)
+                    {
+                        float tallest = Mathf.Max(best[k - 1, i], sum[j] - sum[i]);
+                        if (tallest < best[k, j] - 0.001f) { best[k, j] = tallest; cut[k, j] = i; }
+                    }
+                }
+            var at = new int[n];
+            int end = n;
+            for (int k = count; k >= 2; k--)
+            {
+                int start = cut[k, end];
+                for (int s = start; s < end; s++) at[s] = k - 1;
+                end = start;
+            }
+            return at;
         }
 
         private static float Weight(List<RowDef> section)
@@ -536,24 +556,24 @@ namespace NewAgeQoL
             track.transform.SetParent(sgo.transform, false);
             var trt = (RectTransform)track.transform;
             trt.anchorMin = new Vector2(0f, 0.5f); trt.anchorMax = new Vector2(1f, 0.5f); trt.pivot = new Vector2(0.5f, 0.5f);
-            trt.offsetMin = new Vector2(0f, -4f); trt.offsetMax = new Vector2(0f, 4f);
+            trt.offsetMin = new Vector2(8f, -4f); trt.offsetMax = new Vector2(-8f, 4f);
             var trackImg = track.GetComponent<Image>();
-            trackImg.sprite = OnlineWindow.Rounded(4);
-            trackImg.type = Image.Type.Sliced;
+            trackImg.sprite = null;
+            trackImg.type = Image.Type.Simple;
             trackImg.color = WardrobeLook.Field;
             trackImg.raycastTarget = false;
 
             var fillArea = new GameObject("fillArea", typeof(RectTransform));
             fillArea.transform.SetParent(track.transform, false);
             var fart = (RectTransform)fillArea.transform;
-            fart.anchorMin = Vector2.zero; fart.anchorMax = Vector2.one; fart.offsetMin = Vector2.zero; fart.offsetMax = new Vector2(-8f, 0f);
+            fart.anchorMin = Vector2.zero; fart.anchorMax = Vector2.one; fart.offsetMin = Vector2.zero; fart.offsetMax = Vector2.zero;
             var fill = new GameObject("fill", typeof(RectTransform), typeof(Image));
             fill.transform.SetParent(fillArea.transform, false);
             var frt = (RectTransform)fill.transform;
-            frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = Vector2.zero; frt.offsetMax = new Vector2(8f, 0f);
+            frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = Vector2.zero; frt.offsetMax = Vector2.zero;
             var fillImg = fill.GetComponent<Image>();
-            fillImg.sprite = OnlineWindow.Rounded(4);
-            fillImg.type = Image.Type.Sliced;
+            fillImg.sprite = null;
+            fillImg.type = Image.Type.Simple;
             fillImg.color = WardrobeLook.Accent;
             fillImg.raycastTarget = false;
 

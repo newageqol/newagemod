@@ -97,7 +97,7 @@ namespace NewAgeQoL
             _labels = old.GetComponentInChildren<Canvas>(true);
             if (_labels != null) _labels.enabled = false;
             foreach (Transform ch in old.transform)
-                if (ch.name == "illenium_fon" || ch.name == "illenium_floor" || ch.name == "illenium_flora" || ch.name == "illeniumBilding" || ch.name == "AnimationEffects")
+                if (ch.name == "illenium_fon" || ch.name == "illenium_floor" || ch.name == "illenium_flora" || ch.name == "illeniumBilding" || ch.name == "AnimationEffects" || ch.name == "snow_ps")
                     Hide(ch.gameObject);
             foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects())
                 if (root != old && (root.name == "illenium_fon" || root.name == "illenium_floor" || root.name == "illenium_flora" || root.name == "illeniumBilding"))
@@ -130,7 +130,7 @@ namespace NewAgeQoL
         private static GameObject FindOld()
         {
             foreach (var go in SceneManager.GetActiveScene().GetRootGameObjects())
-                if (go.name.StartsWith("Illenium") && go.transform.Find("bilding_colliders") != null) return go;
+                if (go.name.IndexOf("illenium", StringComparison.OrdinalIgnoreCase) >= 0 && go.transform.Find("bilding_colliders") != null) return go;
             return null;
         }
 
@@ -144,7 +144,7 @@ namespace NewAgeQoL
 
             foreach (Transform ch in old.transform)
             {
-                if (ch.name == "illenium_fon" || ch.name == "illenium_floor" || ch.name == "illenium_flora" || ch.name == "illeniumBilding" || ch.name == "AnimationEffects")
+                if (ch.name == "illenium_fon" || ch.name == "illenium_floor" || ch.name == "illenium_flora" || ch.name == "illeniumBilding" || ch.name == "AnimationEffects" || ch.name == "snow_ps")
                     ch.gameObject.SetActive(false);
             }
             foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects())

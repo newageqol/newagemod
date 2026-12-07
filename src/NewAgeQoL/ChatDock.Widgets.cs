@@ -234,6 +234,16 @@ namespace NewAgeQoL
             if (_tipGo != null) _tipGo.SetActive(false);
         }
 
+        internal static void SlowTip(GameObject go, Func<string> text)
+        {
+            if (go == null || text == null || go.GetComponent<SlowHover>() != null) return;
+            go.AddComponent<SlowHover>().Text = text;
+        }
+
+        internal static void TipNear(RectTransform near, string text) => ShowTip(near, text);
+
+        internal static void TipOff() => HideTip();
+
         private static Button Pic(Transform host, Sprite sprite, Action click, Color? tint = null, Color? face = null)
         {
             var go = new GameObject("button", typeof(RectTransform), typeof(Image), typeof(Button), typeof(LayoutElement));
@@ -334,6 +344,42 @@ namespace NewAgeQoL
             trigger.triggers.Add(entry);
             go.SetActive(false);
             return go;
+        }
+    }
+
+    internal sealed class SlowHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler
+    {
+        private const float Delay = 1.5f;
+        internal Func<string> Text;
+        private float _at = -1f;
+        private bool _shown;
+
+        public void OnPointerEnter(PointerEventData e) => _at = Time.unscaledTime + Delay;
+
+        public void OnPointerExit(PointerEventData e) => Stop();
+
+        public void OnPointerDown(PointerEventData e) => Stop();
+
+        private void OnDisable() => Stop();
+
+        private void Update()
+        {
+            if (_at < 0f || _shown || Time.unscaledTime < _at) return;
+            _at = -1f;
+            string text = null;
+            try { text = Text?.Invoke(); }
+            catch (Exception e) { Plugin.Caught("[hint] slow hint text: " + e.Message); }
+            if (string.IsNullOrEmpty(text)) return;
+            _shown = true;
+            ChatDock.TipNear((RectTransform)transform, text);
+        }
+
+        private void Stop()
+        {
+            _at = -1f;
+            if (!_shown) return;
+            _shown = false;
+            ChatDock.TipOff();
         }
     }
 }

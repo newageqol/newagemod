@@ -157,7 +157,7 @@ namespace NewAgeQoL
                 Hint = () => Artifacts.HasStash
                     ? Manikin.Filled().Count > 1 ? Lang.T("Вернуть основной набор или сменить запасной") : Lang.T("Вернуть основной набор")
                     : Lang.T("Надеть запасной набор"),
-                Enabled = () => (Plugin.CfgArtifactButtons == null || Plugin.CfgArtifactButtons.Value) && !ClaimLocked(),
+                Enabled = () => !ClaimLocked(),
                 Sprite = () => Artifacts.HasStash ? Pick("storage_get", 13) : Pick("storage_put", 14),
                 Click = () =>
                 {

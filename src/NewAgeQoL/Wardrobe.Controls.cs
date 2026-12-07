@@ -161,9 +161,9 @@ namespace NewAgeQoL
 
         private static void Ask(string text, Action yes) => Ask(text, yes, Lang.T("Распределить"));
 
-        private static void Ask(string text, Action yes, string yesText) => Dialog(text, yesText, null, value => yes());
+        private static void Ask(string text, Action yes, string yesText, bool red = false) => Dialog(text, yesText, null, value => yes(), red);
 
-        private static void Dialog(string text, string yesText, string placeholder, Action<string> ok)
+        private static void Dialog(string text, string yesText, string placeholder, Action<string> ok, bool red = false)
         {
             CloseAsk();
             if (_panelGo == null) return;
@@ -213,8 +213,7 @@ namespace NewAgeQoL
                 CloseAsk();
                 ok?.Invoke(value);
             };
-            var yesBtn = OnlineWindow.MakeGameButton(box, yesText, 200f, 44f, confirm);
-            var yrt = (RectTransform)yesBtn.transform;
+            var yrt = red ? GameButton(box, yesText, confirm, true) : (RectTransform)OnlineWindow.MakeGameButton(box, yesText, 200f, 44f, confirm).transform;
             yrt.anchorMin = yrt.anchorMax = new Vector2(0.5f, 0f);
             yrt.pivot = new Vector2(0.5f, 0f);
             yrt.sizeDelta = new Vector2(200f, 44f);

@@ -250,7 +250,7 @@ namespace NewAgeQoL
             if (skill.ManaCost > 0) parts.Add(Lang.F("мана {0}", skill.ManaCost));
             if (skill.StaminaCost > 0) parts.Add(Lang.F("энергия {0}", skill.StaminaCost));
             if (skill.ExpowerCost > 0) parts.Add(Lang.F("стоимость {0}", skill.ExpowerCost));
-            if (skill.Count > 0) parts.Add(Lang.F("зарядов {0}", skill.Count));
+            if (skill.Count > 0) parts.Add(_things ? Lang.F("количество {0}", skill.Count) : Lang.F("зарядов {0}", skill.Count));
             if (skill.Recharge > 0 && skill.Recharge < 100 && !Summon(skill)) parts.Add(Lang.F("перезарядка {0}", skill.Recharge));
             return string.Join(", ", parts.ToArray());
         }

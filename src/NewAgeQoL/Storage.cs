@@ -11,6 +11,7 @@ namespace NewAgeQoL
         private static long _at;
         private static bool _near;
         private static float _askAt;
+        private static bool _held;
 
         internal static void Forget()
         {
@@ -64,8 +65,29 @@ namespace NewAgeQoL
             if (_askAt <= 0f || Time.unscaledTime < _askAt) return;
             if (!near) { _askAt = 0f; return; }
             if (Artifacts.Busy) { _askAt = Time.unscaledTime + 1f; return; }
+            if (Browsing())
+            {
+                if (!_held) Plugin.Trace("[storage] storage window open, reading contents after it closes");
+                _held = true;
+                _askAt = Time.unscaledTime + 1f;
+                return;
+            }
+            _held = false;
             _askAt = 0f;
             Artifacts.RequestStorage();
+        }
+
+        internal static void Later() => _askAt = Time.unscaledTime + 1f;
+
+        internal static bool Browsing()
+        {
+            try
+            {
+                if (StoragePick.Showing) return true;
+                var ctrl = Controllers.Get<StorageGetThingController>();
+                return ctrl != null && ctrl.IsWindowOpened;
+            }
+            catch (Exception e) { Plugin.Caught("[storage] window check: " + e.Message); return false; }
         }
 
         internal static Dictionary<int, int> Worn()
@@ -120,10 +142,12 @@ namespace NewAgeQoL
                     long at;
                     if (part.StartsWith("t=") && long.TryParse(part.Substring(2).Trim(), out at)) { _at = at; continue; }
                     var pair = part.Split(':');
-                    if (pair.Length != 2) continue;
-                    int thing, qty;
+                    if (pair.Length != 2 && pair.Length != 3) continue;
+                    int thing, qty, mask;
                     if (!int.TryParse(pair[0].Trim(), out thing) || !int.TryParse(pair[1].Trim(), out qty)) continue;
-                    if (thing > 0 && qty > 0) Kept[thing] = qty;
+                    if (thing <= 0 || qty <= 0) continue;
+                    Kept[thing] = qty;
+                    if (pair.Length == 3 && int.TryParse(pair[2].Trim(), out mask)) Flasks.RecallUse(thing, mask);
                 }
             }
         }
@@ -138,6 +162,8 @@ namespace NewAgeQoL
                 {
                     if (text.Length > 0) text.Append(',');
                     text.Append(pair.Key).Append(':').Append(pair.Value);
+                    int mask;
+                    if (Flasks.UseOf(pair.Key, out mask)) text.Append(':').Append(mask);
                 }
             Plugin.CfgStorageCache.Value = text.ToString();
         }

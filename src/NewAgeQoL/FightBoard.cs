@@ -100,7 +100,7 @@ namespace NewAgeQoL
             try
             {
                 bool want = SideButtons.InWorld() && !SideButtons.InCombat() && ChatDock.Active;
-                if (!want) { Drop(); if (Chaotic.Showing) Poll(); return; }
+                if (!want) { Drop(); if (Chaotic.Showing || NuarmarRush.Watching && (SideButtons.InWorld() || SideButtons.InCombat())) Poll(); return; }
                 bool hide = Roster.Shopping();
                 if (_canvasGo == null) Build();
                 if (_canvasGo.activeSelf == hide) _canvasGo.SetActive(!hide);
@@ -138,7 +138,7 @@ namespace NewAgeQoL
             try { Take(code, body); }
             catch (Exception e) { _error = Lang.T("ответ не разобран"); _items = null; Plugin.Caught("[fights] answer: " + e.Message); }
             _busy = false;
-            _askAt = Time.unscaledTime + (_kept ? Retry : Chaotic.Showing ? ClaimEvery : _fold != null && _fold.Folded ? FoldedEvery : Claims() ? ClaimEvery : OpenEvery);
+            _askAt = Time.unscaledTime + (_kept ? Retry : Chaotic.Showing ? ClaimEvery : _fold != null && _fold.Folded && !NuarmarRush.Watching ? FoldedEvery : Claims() ? ClaimEvery : OpenEvery);
         }
 
         private static void Take(long code, string body)
@@ -186,6 +186,11 @@ namespace NewAgeQoL
             }
             items.Sort((a, b) => a.Fight != b.Fight ? (a.Fight ? 1 : -1) : a.Seconds.CompareTo(b.Seconds));
             _items = items;
+            foreach (var it in items)
+            {
+                try { NuarmarRush.Seen(it.Room, it.Id, it.Fight, it.Text); }
+                catch (Exception e) { Plugin.Caught("[fights] nuarmar: " + e.Message); }
+            }
             _error = down.Count == 3 ? Lang.T("наблюдатели не в сети") : null;
         }
 

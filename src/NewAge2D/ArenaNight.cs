@@ -13,6 +13,7 @@ internal sealed class ArenaNight : MonoBehaviour
 
     private readonly List<(Renderer View, LightProbeUsage Was)> _mobs = new();
     private readonly HashSet<Renderer> _known = new();
+    private readonly HashSet<GameObject> _models = new();
     private readonly List<Light> _lamps = new();
     private MaterialPropertyBlock _block;
     private Mesh _quad;
@@ -46,6 +47,7 @@ internal sealed class ArenaNight : MonoBehaviour
             if (light.name.StartsWith("NewAge2D.")) continue;
             if (light.renderMode != LightRenderMode.ForceVertex) light.renderMode = LightRenderMode.ForcePixel;
             if (!Flood(light)) light.intensity *= Mathf.Lerp(1f, _cfg.lampBoost, _night);
+            else light.intensity *= Mathf.Max(0f, _cfg.floodScale);
             own.Add(light.transform.position);
             _lamps.Add(light);
         }
@@ -156,20 +158,19 @@ internal sealed class ArenaNight : MonoBehaviour
     private void Update()
     {
         if (_night < 0.01f || _cfg.mobGlow <= 0f) return;
-        if (Time.unscaledTime >= _scan)
-        {
-            _scan = Time.unscaledTime + 1f;
-            var combat = Fighters.Combat();
-            if (combat?.Characters != null)
-                foreach (var who in combat.Characters.Values)
-                {
-                    var model = who != null ? Fighters.Model(who) : null;
-                    if (model == null) continue;
-                    foreach (var view in model.GetComponentsInChildren<Renderer>(true))
-                        if ((view is MeshRenderer || view is SkinnedMeshRenderer) && _known.Add(view))
-                            _mobs.Add((view, view.lightProbeUsage));
-                }
-        }
+        bool full = Time.unscaledTime >= _scan;
+        if (full) _scan = Time.unscaledTime + 1f;
+        var combat = Fighters.Combat();
+        if (combat?.Characters != null)
+            foreach (var who in combat.Characters.Values)
+            {
+                var model = who != null ? Fighters.Model(who) : null;
+                if (model == null) continue;
+                if (!_models.Add(model) && !full) continue;
+                foreach (var view in model.GetComponentsInChildren<Renderer>(true))
+                    if ((view is MeshRenderer || view is SkinnedMeshRenderer) && _known.Add(view))
+                        _mobs.Add((view, view.lightProbeUsage));
+            }
         float gain = Mathf.Max(0.3f, ArenaPost.Gain);
         var sh = RenderSettings.ambientProbe;
         var toward = _eye != null ? -_eye.transform.forward : Vector3.back;
@@ -194,6 +195,7 @@ internal sealed class ArenaNight : MonoBehaviour
             if (view != null) view.lightProbeUsage = was;
         _mobs.Clear();
         _known.Clear();
+        _models.Clear();
         if (_quad != null) Destroy(_quad);
         if (_glow != null) Destroy(_glow);
     }

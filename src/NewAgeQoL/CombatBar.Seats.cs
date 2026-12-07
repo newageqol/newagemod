@@ -63,6 +63,8 @@ namespace NewAgeQoL
 
         private static Sprite InfoFace()
         {
+            var drawn = Icons.Flash("info");
+            if (drawn != null) return drawn;
             try
             {
                 var holder = VisualPrefabsHolder.Instance;
@@ -93,7 +95,7 @@ namespace NewAgeQoL
 
                 var beast = Controllers.Get<MonsterInfoWindowController>();
                 if (beast == null) return;
-                beast.ShowMonsterInfoDialog(who.Race);
+                MonsterCard.Show(beast, who.UserId, who.Race);
                 Plugin.Trace("[bar] info on mob, race " + who.Race);
             }
             catch (Exception e) { Plugin.Caught("[bar] info: " + e.Message); }
@@ -417,10 +419,12 @@ namespace NewAgeQoL
 
         private static void Effects()
         {
-            Make(0, "chase", ChaseFace, Chase);
-            Make(1, "effects", () => Icons.Flash("effects"), EffectsWindow.Toggle);
-            Make(2, "team", () => Icons.Flash("team"), ChatDock.TeamAim);
-            Make(3, "info", InfoFace, Card);
+            Make(0, "chase", ChaseFace, Chase, ChaseTip);
+            Make(1, "effects", () => Icons.Flash("effects"), EffectsWindow.Toggle, () => Lang.T("Эффекты в бою"));
+            Make(2, "team", () => Icons.Flash("team"), ChatDock.TeamAim, () => Lang.T("Написать команде"));
+            Make(3, "info", InfoFace, Card, () => Lang.T("Информация о выбранном бойце"));
+            Make(BlockSlot, "block", BlockFace, Block, () => Lang.T("Блок: голова и случайная точка"));
+            BlockState();
             Lay(Spectate.Peeking);
         }
 
@@ -433,20 +437,34 @@ namespace NewAgeQoL
                 chase.SetActive(!peeking);
                 Plugin.Trace("[bar] pursuit button " + (peeking ? "hidden while spectating" : "shown"));
             }
+            int blockAt = 2 + BlockSlot;
+            var block = Seats.Count > blockAt ? Seats[blockAt] : null;
+            bool blockOn = !peeking && Plugin.CfgBlockButton != null && Plugin.CfgBlockButton.Value;
+            if (block != null && block.gameObject.activeSelf != blockOn) block.gameObject.SetActive(blockOn);
             float x = Wide(2);
+            if (block != null) Put(block, ref x);
             for (int i = 2; i < Seats.Count; i++)
-            {
-                var seat = Seats[i];
-                if (seat == null || !seat.gameObject.activeSelf) continue;
-                var spot = new Vector2(x, seat.anchoredPosition.y);
-                if (seat.anchoredPosition != spot) seat.anchoredPosition = spot;
-                x += SmallSide + Space;
-            }
+                if (i != blockAt) Put(Seats[i], ref x);
             var size = new Vector2(Mathf.Max(0f, x - Space), High);
             if (_mid.sizeDelta != size) _mid.sizeDelta = size;
         }
 
-        private static void Make(int slot, string name, Func<Sprite> face, UnityEngine.Events.UnityAction act)
+        private static void Put(RectTransform seat, ref float x)
+        {
+            if (seat == null || !seat.gameObject.activeSelf) return;
+            var spot = new Vector2(x, seat.anchoredPosition.y);
+            if (seat.anchoredPosition != spot) seat.anchoredPosition = spot;
+            x += SmallSide + Space;
+        }
+
+        private static string ChaseTip()
+        {
+            var one = ChaseButton();
+            string name = one != null ? SkillList.Spoken(one.Name) : null;
+            return string.IsNullOrEmpty(name) ? Lang.T("Преследование") : name;
+        }
+
+        private static void Make(int slot, string name, Func<Sprite> face, UnityEngine.Events.UnityAction act, Func<string> tip)
         {
             if (_mid == null) return;
             if (Extra[slot] != null)
@@ -466,8 +484,9 @@ namespace NewAgeQoL
             if (frame == null) return;
             var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(frame, false);
+            float pad = slot == BlockSlot ? 5f : 3f;
             OnlineWindow.Place((RectTransform)go.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f),
-                new Vector2(3f, 3f), new Vector2(-3f, -3f));
+                new Vector2(pad, pad), new Vector2(-pad, -pad));
             var icon = go.GetComponent<Image>();
             icon.sprite = face();
             icon.enabled = !Quickslots.Faded(icon.sprite);
@@ -475,6 +494,7 @@ namespace NewAgeQoL
             var press = go.GetComponent<Button>();
             press.targetGraphic = icon;
             press.onClick.AddListener(act);
+            ChatDock.SlowTip(go, tip);
             Extra[slot] = go;
             Plugin.Trace("[bar] button \"" + name + "\" placed right of the combat buttons");
         }

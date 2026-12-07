@@ -60,18 +60,16 @@ namespace NewAgeQoL
                 new Header { Title = Lang.T("Кнопки") },
                 B(Lang.T(NuarmarRush.Title), NuarmarRush.Enabled()),
                 B(Lang.T(DozenRush.Title), DozenRush.Enabled()),
-                B(Lang.T("Кнопка запасного набора"), Plugin.CfgArtifactButtons),
                 Artifacts.Pending > 0
                     ? A(Lang.F("Ждут возврата: {0}", Artifacts.Pending), Lang.T("Забыть"), Artifacts.ForgetStash)
                     : null,
 
                 new Header { Title = Lang.T("Банки") },
-                B(Lang.T("После боя пополнять жизнь, ману и энергию"), Plugin.CfgFlaskAfterFight),
-                B(Lang.T("После боя пополнять заряды"), Plugin.CfgChargesAfterFight),
                 Sl(Lang.T("Размер панели банок в бою"), Plugin.CfgPotionScale, 0.7f, 1.6f),
 
                 new Header { Title = Lang.T("Бой") },
                 B(Lang.T("Контрприём на себя в первой фазе"), Plugin.CfgCounterAuto),
+                B(Lang.T("Кнопка блока рядом с ударом"), Plugin.CfgBlockButton),
 
 
                 new Header { Title = Lang.T("Звуки и уведомления") },

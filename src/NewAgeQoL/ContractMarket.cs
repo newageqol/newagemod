@@ -73,7 +73,7 @@ namespace NewAgeQoL
             try
             {
                 var d = r.Data;
-                int thing = d != null ? Good(d.ThingId) : 0;
+                int thing = d != null && d.InventoryId > 0 ? Good(d.ThingId) : 0;
                 var button = r.transform.Find(ButtonName);
                 if (button == null)
                 {

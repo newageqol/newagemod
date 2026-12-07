@@ -304,26 +304,6 @@ namespace NewAgeQoL
             Named();
         }
 
-        private static void CopyActive()
-        {
-            if (WardrobeStore.OwnCount >= WardrobeStore.MaxOwn)
-            {
-                Notice.Show(Lang.F("Своих манекенов может быть не больше {0}. Удали ненужный.", WardrobeStore.MaxOwn), 5f);
-                return;
-            }
-            Keep();
-            var active = WardrobeStore.Active;
-            string title = Lang.F("{0} копия", active != null ? active.Title : Lang.T("Манекен"));
-            var manikin = WardrobeStore.Add(title, S.Pack(), active);
-            if (manikin == null) return;
-            WardrobePicker.Close();
-            Load(manikin);
-            Changed(true);
-            Tabs();
-            Named();
-            Notice.Show(Lang.F("Манекен скопирован в «{0}»", manikin.Title), 4f);
-        }
-
         private static void DeleteActive()
         {
             var active = WardrobeStore.Active;
@@ -345,7 +325,7 @@ namespace NewAgeQoL
                 Changed(true);
                 Tabs();
                 Named();
-            }, Lang.T("Удалить"));
+            }, Lang.T("Удалить"), true);
         }
 
         private static void Rename(string text)

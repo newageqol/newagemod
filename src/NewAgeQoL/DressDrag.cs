@@ -17,6 +17,8 @@ namespace NewAgeQoL
         private const float Twice = 0.3f;
         private const float Patience = 4f;
         private const float RefreshDelay = 0.25f;
+        private const float Fresh = 60f;
+        private const float Echo = 1.2f;
 
         private static readonly Color Fits = new Color(0.35f, 0.9f, 0.4f, 0.28f);
         private static readonly Color FitsHere = new Color(0.45f, 1f, 0.5f, 0.55f);
@@ -43,6 +45,8 @@ namespace NewAgeQoL
 
         private static UserMenuCharacterSlotsPanelContent _panel;
         private static readonly Dictionary<ESlots.SlotType, Worn> Slots = new Dictionary<ESlots.SlotType, Worn>();
+        private static readonly Dictionary<int, float> DressedAt = new Dictionary<int, float>();
+        private static readonly Dictionary<int, float> TakenOffAt = new Dictionary<int, float>();
         private static readonly HashSet<InteractiveIcon> Hooked = new HashSet<InteractiveIcon>();
         private static readonly Dictionary<InteractiveIcon, Image> Glows = new Dictionary<InteractiveIcon, Image>();
 
@@ -148,6 +152,11 @@ namespace NewAgeQoL
             if (Second(cell))
             {
                 var data = cell.Data;
+                if (data != null && data.InventoryId > 0 && TakenOffAt.TryGetValue(data.InventoryId, out var off) && Time.unscaledTime - off < Echo)
+                {
+                    Plugin.Trace("[items] double click on item " + data.InventoryId + " ignored: it was taken off " + (Time.unscaledTime - off).ToString("0.00") + " s ago and slid under the cursor");
+                    return;
+                }
                 if (data != null && data.InventoryId > 0)
                     Run(Rotates(data.SubType) ? Relic(data.InventoryId, data.ThingId, (int)data.SubType) : Dress(data.InventoryId, (int)data.SubType, null));
                 return;
@@ -296,8 +305,18 @@ namespace NewAgeQoL
             {
                 if (change == null) continue;
                 var slot = (ESlots.SlotType)change.SlotId;
-                if (change.IsDressed) Slots[slot] = new Worn { Id = change.InventoryId.GetValueOrDefault(), ThingId = change.ThingId.GetValueOrDefault(), Kind = change.SubType.GetValueOrDefault() };
-                else Slots.Remove(slot);
+                float now = Time.unscaledTime;
+                if (change.IsDressed)
+                {
+                    int id = change.InventoryId.GetValueOrDefault();
+                    Slots[slot] = new Worn { Id = id, ThingId = change.ThingId.GetValueOrDefault(), Kind = change.SubType.GetValueOrDefault() };
+                    if (id > 0) { Remember(DressedAt, id, now); TakenOffAt.Remove(id); }
+                }
+                else
+                {
+                    if (Slots.TryGetValue(slot, out var was) && was != null && was.Id > 0) { Remember(TakenOffAt, was.Id, now); DressedAt.Remove(was.Id); }
+                    Slots.Remove(slot);
+                }
             }
         }
 
@@ -318,16 +337,19 @@ namespace NewAgeQoL
             if (!RelicAt.TryGetValue(kind, out var at) || Time.unscaledTime - at > 60f) RelicTurn[kind] = 0;
             RelicTurn.TryGetValue(kind, out var turn);
             var target = order[turn % order.Count];
-            for (int i = 0; i < order.Count; i++)
-            {
-                var slot = order[(turn + i) % order.Count];
-                if (Slots.TryGetValue(slot, out var worn) && worn != null && worn.ThingId != thingId)
+            bool found = false;
+            for (int pass = 0; pass < 2 && !found; pass++)
+                for (int i = 0; i < order.Count; i++)
                 {
-                    target = slot;
-                    turn += i;
-                    break;
+                    var slot = order[(turn + i) % order.Count];
+                    if (Slots.TryGetValue(slot, out var worn) && worn != null && worn.ThingId != thingId && (pass == 1 || !JustDressed(worn)))
+                    {
+                        target = slot;
+                        turn += i;
+                        found = true;
+                        break;
+                    }
                 }
-            }
             RelicTurn[kind] = turn + 1;
             RelicAt[kind] = Time.unscaledTime;
             if (!Slots.TryGetValue(target, out var there) || there == null || there.Id <= 0)
@@ -338,6 +360,19 @@ namespace NewAgeQoL
             Plugin.Trace("[items] all slots of kind " + kind + " are taken, item " + id + " replaces the one in " + target);
             yield return Dress(id, kind, target);
         }
+
+        private static void Remember(Dictionary<int, float> times, int id, float now)
+        {
+            if (times.Count > 64)
+            {
+                var old = new List<int>();
+                foreach (var pair in times) if (now - pair.Value > Fresh) old.Add(pair.Key);
+                foreach (var key in old) times.Remove(key);
+            }
+            times[id] = now;
+        }
+
+        private static bool JustDressed(Worn worn) => DressedAt.TryGetValue(worn.Id, out var at) && Time.unscaledTime - at < Fresh;
 
         private static IEnumerator Undress(int id)
         {

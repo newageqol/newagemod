@@ -309,8 +309,8 @@ namespace NewAgeQoL
         {
             var sorted = new List<UserEnchantmentsResponseItem>(items.Count);
             foreach (var it in items) if (it.Highlighting == (int)EHighlightingType.Positive) sorted.Add(it);
-            foreach (var it in items) if (it.Highlighting != (int)EHighlightingType.Positive && it.Highlighting != (int)EHighlightingType.Negative) sorted.Add(it);
             foreach (var it in items) if (it.Highlighting == (int)EHighlightingType.Negative) sorted.Add(it);
+            foreach (var it in items) if (it.Highlighting != (int)EHighlightingType.Positive && it.Highlighting != (int)EHighlightingType.Negative) sorted.Add(it);
             return sorted;
         }
 

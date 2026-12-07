@@ -447,7 +447,7 @@ namespace NewAgeQoL
         private static bool _clockWired;
         private static readonly List<RectTransform> Parts = new List<RectTransform>();
 
-        private static readonly GameObject[] Extra = new GameObject[4];
+        private static readonly GameObject[] Extra = new GameObject[5];
 
         private static int _chaseId = int.MinValue;
         private static int _chaseAtlas;

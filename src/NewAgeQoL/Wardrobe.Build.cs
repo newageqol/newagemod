@@ -123,13 +123,11 @@ namespace NewAgeQoL
         private static void BuildSide()
         {
             float y = 12f;
-            _nameInput = OnlineWindow.MakeInput(_side, 194f, Lang.T("название манекена"));
-            At((RectTransform)_nameInput.transform, 12f, y, 194f, 34f);
+            _nameInput = OnlineWindow.MakeInput(_side, 328f, Lang.T("название манекена"));
+            At((RectTransform)_nameInput.transform, 12f, y, 328f, 34f);
             _nameInput.characterLimit = WardrobeStore.MaxTitle;
             WardrobeLook.Style(_nameInput);
             _nameInput.onEndEdit.AddListener(Rename);
-            var copy = GameButton(_side, Lang.T("Копировать"), CopyActive, false);
-            At(copy, 212f, y, 128f, 34f);
             var delete = GameButton(_side, Lang.T("Удалить"), DeleteActive, true);
             At(delete, 346f, y, 82f, 34f);
             Named();

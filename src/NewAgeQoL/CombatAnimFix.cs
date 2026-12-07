@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using UnityEngine;
 using UnityEngine.UI;
@@ -61,6 +63,50 @@ namespace NewAgeQoL
                 }
             }
             catch (System.Exception slip) { Plugin.Slip("[CombatAnimFix]", slip); }
+        }
+    }
+
+    [HarmonyPatch(typeof(KickAnimationItem), "Done", MethodType.Getter)]
+    public static class SilentStrikePatch
+    {
+        private const float Limit = 1.5f;
+        private const int Playing = 3;
+
+        private sealed class Watch
+        {
+            public float Since = -1f;
+            public bool Swung;
+        }
+
+        private static readonly ConditionalWeakTable<KickAnimationItem, Watch> Items = new ConditionalWeakTable<KickAnimationItem, Watch>();
+        private static readonly FieldInfo StateField = AccessTools.Field(typeof(KickAnimationItem), "_state");
+
+        private static void Prefix(KickAnimationItem __instance)
+        {
+            try
+            {
+                if (StateField == null || __instance == null) return;
+                if (Convert.ToInt32(StateField.GetValue(__instance)) != Playing) return;
+                var group = __instance.Group;
+                var wounds = group?.wounds;
+                if (wounds == null || wounds.Count == 0) return;
+                var source = __instance.Source;
+                if (source == null || !source.Initialized) return;
+                var watch = Items.GetOrCreateValue(__instance);
+                float now = Time.unscaledTime;
+                if (watch.Since < 0f) watch.Since = now;
+                if (watch.Swung) return;
+                if (!__instance.IsIdle(source)) { watch.Swung = true; return; }
+                if (now - watch.Since < Limit) return;
+                var list = new List<AnimationItem>(wounds);
+                wounds.Clear();
+                foreach (var item in list)
+                    if (item != null && !item.Done) group.Items.Insert(0, item);
+                string target = __instance.Target != null ? __instance.Target.UserId + " '" + __instance.Target.Login + "'" : "-";
+                Plugin.Warn("[combat] " + source.GetType().Name + " id " + source.UserId + " '" + source.Login + "' race " + (int)source.Race
+                            + " never started '" + __instance.GetAnimationName() + "' on " + target + " - played the wound without waiting");
+            }
+            catch (Exception slip) { Plugin.Slip("[CombatAnimFix] strike", slip); }
         }
     }
 }

@@ -84,7 +84,7 @@ namespace NewAgeQoL
             try
             {
                 var m = message as Unity3DMonsterInfoResponseMessage;
-                if (m == null || m.Id <= 0) return;
+                if (m == null || m.Id <= 0 || MonsterCard.Waiting) return;
                 bool had = Beasts.ContainsKey(m.Id);
                 Beasts[m.Id] = m.Armor;
                 Version++;

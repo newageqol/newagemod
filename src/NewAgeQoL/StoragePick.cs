@@ -26,6 +26,8 @@ namespace NewAgeQoL
         private static readonly Vector3[] Corners = new Vector3[4];
 
         private static BasePanelContentWindow _window;
+
+        internal static bool Showing => _window != null && _window.gameObject.activeInHierarchy;
         private static StandardContentWindowPanel _panel;
         private static RectTransform _content;
         private static Text _title;
@@ -337,7 +339,7 @@ namespace NewAgeQoL
                 int tab = Tab();
                 if (tab > 0) Artifacts.Reload(tab, toBox);
             }
-            Artifacts.RequestStorage();
+            Storage.Later();
         }
     }
 

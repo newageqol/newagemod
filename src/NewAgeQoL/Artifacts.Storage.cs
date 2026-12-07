@@ -64,6 +64,7 @@ namespace NewAgeQoL
         internal static void RequestStorage()
         {
             if (Busy || Plugin.Instance == null || !NearStorage()) return;
+            if (Storage.Browsing()) { Storage.Later(); return; }
             Plugin.Instance.StartCoroutine(StorageRoutine());
         }
 
@@ -73,7 +74,8 @@ namespace NewAgeQoL
             try
             {
                 yield return Plugin.Instance.StartCoroutine(Scan(WinByLocation, 381));
-                KeepStorage();
+                if (_scanOk) KeepStorage();
+                else Plugin.Trace("[art] storage read incomplete, keeping previous memory");
             }
             finally { Busy = false; }
         }

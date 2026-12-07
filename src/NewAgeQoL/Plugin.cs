@@ -9,12 +9,10 @@ namespace NewAgeQoL
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "newage.qol";
-        public const string Version = "0.67.0";
+        public const string Version = "0.68.0";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
-
-        internal static ConfigEntry<bool> CfgArtifactButtons;
         internal static ConfigEntry<int> CfgTownArenaId;
         internal static ConfigEntry<string> CfgTownArenaWords;
         internal static ConfigEntry<string> CfgSeenVersion;
@@ -45,6 +43,7 @@ namespace NewAgeQoL
         internal static ConfigEntry<string> CfgFlaskEnergyName;
         internal static ConfigEntry<string> CfgFlaskMushroomName;
         internal static ConfigEntry<bool> CfgCounterAuto;
+        internal static ConfigEntry<bool> CfgBlockButton;
         internal static ConfigEntry<int> CfgCounterId;
         internal static ConfigEntry<bool> CfgVerbose;
         internal static ConfigEntry<string> CfgManikin;
@@ -132,9 +131,6 @@ namespace NewAgeQoL
             Chars.Own("Town", "ArenaDoorWords", "aren",
                 "Части служебных имён двери арены среди дверей города: имени объекта, ключа подписи или имени картинки (через запятую, регистр не важен). Подпись на языке игры сюда не попадает. Если дверь не нашлась, полный список дверей с их id пишется в лог.", e => CfgTownArenaWords = e);
 
-            Chars.Own("Town", "ArtifactButtons", true,
-                "Показывать над кнопкой города кнопку хранилища. Пока вещи на руках, она сдаёт их в хранилище и переодевает в запасной набор, после этого меняет картинку и возвращает всё обратно. Мод сам доходит до банка и хранилища, пропуская пройденные шаги.", e => CfgArtifactButtons = e);
-
             Chars.Own("Inventory", "ContractsTabNumber", 40,
                 "Номер вкладки «Контракты». Должен быть свободным: сервер шлёт номера 1…23.", e => CfgContractsTabId = e);
             Chars.Own("Inventory", "ContractsTabIcon", 16,
@@ -174,6 +170,8 @@ namespace NewAgeQoL
                 "Один раз за бой, в первой же фазе, ставить контрприём на себя, если среди врагов есть живой ИГРОК (хаотические бои, арена, нападение в мире): мобов это не касается, приёмами бьют только игроки. Дальше мод контрприём не обновляет — следующие ставишь сам. Заряды проверяются ОДИН раз, в начале боя: не хватало их на старте — в этом бою мод больше не лезет, даже если заряды потом пополнить.", e => CfgCounterAuto = e);
             Chars.Own("Combat", "CounterDodgeId", 4,
                 "id приёма «Контрприем» среди приёмов. Менять не нужно: 4 — его номер в игре.", e => CfgCounterId = e);
+            CfgBlockButton = Config.Bind("Combat", "BlockButton", true,
+                "Кнопка блока на панели боя рядом с ударом: блок на голову и, если хватает очков действия, на одну случайную точку.");
 
             Chars.Own("Travel", "ShowButton", true,
                 "Кнопка похода со списком точек: мод сам вернётся в город, выйдет во внешний мир и доведёт до выбранной точки. Дорогу видно строкой рядом с кнопкой, повторное нажатие пункта останавливает поход.", e => CfgTravelButton = e);
@@ -259,9 +257,9 @@ namespace NewAgeQoL
                 "Порядок заклинаний на панели в бою, номера через запятую. Заполняется само, когда переставляешь заклинания мышью после галочки слева от панели. Заклинания, которых тут нет, идут в конце в обычном порядке. Пусто — обычный порядок.", e => CfgSpellOrder = e);
             Chars.Own("Help", "Folded", false,
                 "Столбец «Помощь» справа свёрнут. Меняется кнопкой со стрелкой над столбцом, состояние сохраняется между боями и входами в игру.", e => CfgHelpFolded = e);
-            Chars.Own("Sounds", "FlashVolume", 1f,
+            Chars.Own("Sounds", "FlashVolume", 0.4f,
                 "Громкость звуков боя из старого клиента (начало боя, конец раунда, рог приглашения), от 0 (тишина) до 1. Звук личных сообщений настраивается отдельно. Не зависит от громкости в настройках игры: та остаётся для звуков самой игры. Заменённые звуки игры молчат, пока этот звук мода включён.", e => CfgSoundVolume = e);
-            Chars.Own("Sounds", "PrivateVolume", 1f,
+            Chars.Own("Sounds", "PrivateVolume", 0.4f,
                 "Громкость звука личных сообщений и сообщений команды, от 0 (тишина) до 1. Не зависит от громкости звуков боя: можно выключить звуки боя и слышать приват. Свой звук привата игры молчит всегда, поэтому 0 — полная тишина.", e => CfgPmVolume = e);
             Chars.Own("Sounds", "TaskbarBlink", true,
                 "Мигать значком игры на панели задач, когда игра свёрнута или не в фокусе, а начался твой бой, пришло личное сообщение, к тебе обратились в общем, клановом, альянсовом или командном чате, пришло объявление администрации или приглашение на ивент (кроме турниров). Вход друзей, созданные хаотические бои, контракты и журнал боя не в счёт. Мигание кончается, когда переключишься на игру.", e => CfgTaskbarBlink = e);
@@ -578,6 +576,7 @@ namespace NewAgeQoL
                 new Part { Name = "ContractNumbers.Tick", Do = ContractNumbers.Tick },
                 new Part { Name = "Counter.Tick", Do = Counter.Tick },
                 new Part { Name = "AnimAck.Tick", Do = AnimAck.Tick },
+                new Part { Name = "StartNudge.Tick", Do = StartNudge.Tick },
                 new Part { Name = "Market.Tick", Do = Market.Tick },
                 new Part { Name = "Storage.Tick", Do = Storage.Tick },
                 new Part { Name = "SkillList.Tick", Do = SkillList.Tick },

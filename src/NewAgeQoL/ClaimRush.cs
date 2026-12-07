@@ -128,12 +128,47 @@ namespace NewAgeQoL
 
         internal static readonly ClaimRush Rush = new ClaimRush("nuarmar rush", "Нуармар", "Нуармара", "⚓", "нуармар", 90f, Enabled, Board.Pick, null);
 
+        private static readonly HashSet<int> Listed = new HashSet<int>();
+
         internal static ConfigEntry<bool> Enabled() => _cfg;
+
+        internal static bool Watching => _cfg != null && _cfg.Value;
+
+        internal static void Seen(int room, int id, bool fight, string text)
+        {
+            if (fight || room != ClaimRush.Tournaments || id <= 0 || string.IsNullOrEmpty(text)) return;
+            if (text.IndexOf("нуармар", StringComparison.OrdinalIgnoreCase) < 0) return;
+            if (Listed.Count > 500) Listed.Clear();
+            if (!Listed.Add(id)) return;
+            if (AgainstAdmiral())
+            {
+                Rush.Info("claim " + id + " showed up on the fights list, but this fight is already against Nuarmar, staying");
+                return;
+            }
+            Rush.Spotted(id);
+        }
+
+        private static bool AgainstAdmiral()
+        {
+            if (!SideButtons.InCombat()) return false;
+            try
+            {
+                var cd = FighterHint.Cd();
+                if (cd == null || cd.Characters == null) return false;
+                foreach (var pair in cd.Characters)
+                {
+                    var login = pair.Value != null ? pair.Value.Login : null;
+                    if (!string.IsNullOrEmpty(login) && login.IndexOf("нуармар", StringComparison.OrdinalIgnoreCase) >= 0) return true;
+                }
+            }
+            catch (Exception e) { Plugin.Caught("[nuarmar rush] fight roster: " + e.Message); }
+            return false;
+        }
 
         internal static void Bind()
         {
             Chars.Own("Town", "NuarmarRush", false,
-                "По системному объявлению о Нуармаре сразу идёт в турниры и входит в заявку. Если в этот момент ты в бою или в другой заявке — объявление пропускается. Каждый шаг — уведомлением Windows.",
+                "По системному объявлению о Нуармаре или когда в списке «Бои» появилась новая заявка с Нуармаром сразу идёт в турниры и входит в заявку. Если в этот момент ты в бою или в другой заявке — объявление пропускается. Каждый шаг — уведомлением Windows.",
                 e => _cfg = e);
         }
 
@@ -284,6 +319,18 @@ namespace NewAgeQoL
             Info("announcement: " + text);
             if (!On() || Plugin.Instance == null) return;
             if (_fits != null && !_fits(text)) { Info("not for my level, staying"); return; }
+            Start();
+        }
+
+        internal void Spotted(int id)
+        {
+            Info("claim " + id + " showed up on the fights list");
+            Start();
+        }
+
+        private void Start()
+        {
+            if (!On() || Plugin.Instance == null) return;
             float now = Time.realtimeSinceStartup;
             if (_busy || now - _lastAt < Again) return;
             if (now - _inAt < Rest) { Info("already joined this event, not going back"); return; }

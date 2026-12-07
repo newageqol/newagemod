@@ -198,7 +198,7 @@ namespace NewAgeQoL
                 worn++;
             }
             bag = Flasks.QtyOf(thingId, seen);
-            store = Artifacts.NearStorage() ? Storage.QtyOf(thingId) : 0;
+            store = Storage.QtyOf(thingId);
         }
 
         internal static List<Choice> Candidates(int slot)
@@ -222,14 +222,13 @@ namespace NewAgeQoL
                 if (!seen.Add(thing)) continue;
                 Offer(list, slot, thing, Lang.T("инвентарь"));
             }
-            if (Artifacts.NearStorage())
-                foreach (var thing in Storage.Things())
-                {
-                    if (!Flasks.Known(thing.Key)) { Flasks.AskName(thing.Key); continue; }
-                    if (!Suits(slot, thing.Key)) continue;
-                    if (!seen.Add(thing.Key)) continue;
-                    Offer(list, slot, thing.Key, Lang.T("хранилище"));
-                }
+            foreach (var thing in Storage.Things())
+            {
+                if (!Flasks.Known(thing.Key)) { Flasks.AskName(thing.Key); continue; }
+                if (!Suits(slot, thing.Key)) continue;
+                if (!seen.Add(thing.Key)) continue;
+                Offer(list, slot, thing.Key, Lang.T("хранилище"));
+            }
             return list;
         }
 
@@ -454,6 +453,9 @@ namespace NewAgeQoL
             _sub = OnlineWindow.Label(panelGo.transform, "", 12, FontStyle.Normal, WardrobeLook.Faint);
             OnlineWindow.Place(_sub.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f), new Vector2(22f, -60f), new Vector2(-70f, -42f));
             _sub.alignment = TextAnchor.MiddleLeft;
+            _sub.resizeTextForBestFit = true;
+            _sub.resizeTextMinSize = 8;
+            _sub.resizeTextMaxSize = 12;
 
             OnlineWindow.MakeCloseButton(panelGo.transform, Close);
 

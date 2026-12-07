@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
 using UnityEngine;
@@ -17,7 +17,7 @@ namespace NewAgeQoL
         private const int CombatUsed = 54;
         private const float NearW = 320f;
         private const float NearRow = 44f;
-        private const float NearHead = 52f;
+        private const float NearHead = 76f;
         private const int NearRows = 7;
         private const float Gap = 8f;
 
@@ -53,9 +53,10 @@ namespace NewAgeQoL
         private static int _rowsShown = -1;
         private static int _bornFrame = -1;
         private static CanvasGroup _veil;
-        private static float _bornAt;
+        private static ConfigEntry<bool> _auto;
+        private static Image _autoBack;
+        private static Text _autoText;
         private const float FreshScan = 30f;
-        private const float ReadyWait = 1.5f;
 
         internal static void Open(ConfigEntry<string> byName, ConfigEntry<int> byId, string title, Action onPicked)
         {
@@ -72,7 +73,6 @@ namespace NewAgeQoL
             _near = true;
             _anchor = anchor;
             _bornFrame = Time.frameCount;
-            _bornAt = RealTime.Now;
             string title = Flasks.Title(row);
             Show(Flasks.NameEntry(row), byId, title, () => Plugin.Trace("[flasks] slot '" + title + "' changed from the button list"));
         }
@@ -108,6 +108,9 @@ namespace NewAgeQoL
             _empty = null;
             _panel = null;
             _veil = null;
+            _auto = null;
+            _autoBack = null;
+            _autoText = null;
             _rowsShown = -1;
             _cells.Clear();
             _shown.Clear();
@@ -237,6 +240,7 @@ namespace NewAgeQoL
             nrt.anchorMin = new Vector2(0f, 1f); nrt.anchorMax = new Vector2(1f, 1f); nrt.pivot = new Vector2(0.5f, 1f);
             nrt.offsetMin = new Vector2(12f, _near ? -50f : -74f); nrt.offsetMax = new Vector2(-12f, _near ? -32f : -48f);
             _note.alignment = TextAnchor.MiddleCenter;
+            if (_near) { _note.gameObject.SetActive(false); Toggle(panelGo.transform); }
 
             var closeGo = new GameObject("close", typeof(RectTransform), typeof(Image), typeof(Button));
             closeGo.transform.SetParent(panelGo.transform, false);
@@ -290,7 +294,55 @@ namespace NewAgeQoL
             if (_near) Place();
         }
 
-        private static bool Ready => !Flasks.Scanning && _waiting <= 0;
+        private static ConfigEntry<bool> Auto(int row)
+        {
+            if (row < 0 || row >= Flasks.Rows) return null;
+            return row < 3 ? Plugin.CfgFlaskAfterFight : Plugin.CfgChargesAfterFight;
+        }
+
+        private static void Toggle(Transform host)
+        {
+            _auto = Auto(_row);
+            if (_auto == null) return;
+            var go = new GameObject("auto", typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(host, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = new Vector2(0f, 1f); rt.anchorMax = new Vector2(1f, 1f); rt.pivot = new Vector2(0.5f, 1f);
+            rt.offsetMin = new Vector2(12f, -68f); rt.offsetMax = new Vector2(-12f, -38f);
+            _autoBack = go.GetComponent<Image>();
+            _autoBack.sprite = OnlineWindow.Rounded(8);
+            _autoBack.type = Image.Type.Sliced;
+            var button = go.GetComponent<Button>();
+            button.targetGraphic = _autoBack;
+            var colors = button.colors;
+            colors.highlightedColor = new Color(1.2f, 1.2f, 1.2f, 1f);
+            colors.pressedColor = new Color(0.8f, 0.8f, 0.8f, 1f);
+            button.colors = colors;
+            button.onClick.AddListener(Flip);
+            _autoText = Line(go.transform, "", 14, FontStyle.Bold, WardrobeLook.Bright);
+            var trt = (RectTransform)_autoText.transform;
+            trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one; trt.offsetMin = new Vector2(6f, 0f); trt.offsetMax = new Vector2(-6f, 0f);
+            Paint();
+        }
+
+        private static void Flip()
+        {
+            if (_auto == null) return;
+            _auto.Value = !_auto.Value;
+            Settings.Keep(_auto);
+            Plugin.Trace("[flasks] " + _auto.Definition.Key + " set to " + _auto.Value + " from the button list");
+            Paint();
+        }
+
+        private static void Paint()
+        {
+            if (_auto == null || _autoBack == null || _autoText == null) return;
+            bool on = _auto.Value;
+            string what = _row < 3 ? Lang.T("Пить после боя") : Lang.T("Заряды после боя");
+            _autoText.text = what + ": " + (on ? Lang.T("вкл") : Lang.T("выкл"));
+            _autoText.color = on ? WardrobeLook.OnAccent : WardrobeLook.Label;
+            _autoBack.color = on ? WardrobeLook.Accent : WardrobeLook.Button;
+        }
 
         private static void Reveal()
         {
@@ -298,7 +350,6 @@ namespace NewAgeQoL
             var root = (RectTransform)_canvas.transform;
             if (root.rect.width < 2f || root.rect.height < 2f) return;
             Look();
-            if (!Ready && RealTime.Now - _bornAt < ReadyWait) return;
             Apply(Filtered());
             if (_grid != null) LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)_grid);
             Place();

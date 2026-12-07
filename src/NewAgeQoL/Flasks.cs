@@ -254,6 +254,17 @@ namespace NewAgeQoL
             lock (Uses) return Uses.TryGetValue(thingId, out mask) && mask == 0;
         }
 
+        internal static bool UseOf(int thingId, out int mask)
+        {
+            lock (Uses) return Uses.TryGetValue(thingId, out mask);
+        }
+
+        internal static void RecallUse(int thingId, int mask)
+        {
+            if (thingId <= 0) return;
+            lock (Uses) if (!Uses.ContainsKey(thingId)) Uses[thingId] = mask;
+        }
+
         internal static void NoteUse(int thingId, int canUse)
         {
             if (thingId <= 0) return;

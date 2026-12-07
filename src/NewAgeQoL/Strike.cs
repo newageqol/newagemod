@@ -402,7 +402,7 @@ namespace NewAgeQoL
             catch (Exception e) { Plugin.Caught("[strike] plain strike: " + e.Message); return false; }
         }
 
-        private static void Quiet()
+        internal static void Quiet()
         {
             try
             {

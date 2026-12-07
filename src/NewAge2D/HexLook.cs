@@ -141,6 +141,8 @@ internal static class HexLook
     private static float _countAt;
     private static readonly Dictionary<Cell, int> Where = new();
     private static readonly HashSet<int> Set = new();
+    private static readonly HashSet<int> Outer = new();
+    private static readonly Queue<int> Flood = new();
     private static readonly HashSet<int> Other = new();
     private static readonly HashSet<int> Walk = new();
     private static readonly HashSet<long> Edges = new();
@@ -311,10 +313,38 @@ internal static class HexLook
             }
         }
         if (_ring)
+        {
+            Outside();
             foreach (int key in Set)
-                _faint.Fan(Middle(key), blocked);
+                if (Outer.Contains(key)) _faint.Fan(Middle(key), blocked);
+        }
         _faint.End();
         Plugin.Say($"[hexes] field grid: {Where.Count} cells, {Edges.Count} edges, {Set.Count} blocked cells along the edge, brightness {bright:0.##}");
+    }
+
+    private static void Outside()
+    {
+        Outer.Clear();
+        Flood.Clear();
+        int w = _indexed.GetLength(0), h = _indexed.GetLength(1);
+        for (int x = -1; x <= w; x++)
+        {
+            Flood.Enqueue(Key(x, -1));
+            Flood.Enqueue(Key(x, h));
+        }
+        for (int y = 0; y < h; y++)
+        {
+            Flood.Enqueue(Key(-1, y));
+            Flood.Enqueue(Key(w, y));
+        }
+        while (Flood.Count > 0)
+        {
+            int key = Flood.Dequeue();
+            int x = KeyX(key), y = KeyY(key);
+            if (x < -1 || y < -1 || x > w || y > h || Open(key) || !Outer.Add(key)) continue;
+            for (int k = 0; k < 6; k++)
+                Flood.Enqueue(Neighbor(key, k));
+        }
     }
 
     private static Vector3 Center(int x, int y) => new(Step * (x + 0.5f * (y & 1)), 0f, -Size * 1.5f * y);

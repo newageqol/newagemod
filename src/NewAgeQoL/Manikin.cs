@@ -11,7 +11,7 @@ namespace NewAgeQoL
     internal static partial class Manikin
     {
         private const float PanelW = 460f;
-        private const float PanelH = 716f;
+        private const float PanelH = 760f;
         private const float GridTop = 132f;
         private const int MaxKits = 6;
         private const float Cell = 58f;
@@ -93,6 +93,11 @@ namespace NewAgeQoL
                 }
                 for (int i = 0; i < things.Count; i++) map[group[i]] = things[i];
             }
+            Tidy(map);
+        }
+
+        private static void Tidy(Dictionary<int, int> map)
+        {
             Hands(map, 11, 12);
             Hands(map, 19, 20);
         }
@@ -232,31 +237,37 @@ namespace NewAgeQoL
             if (Time.unscaledTime >= _noteAt)
             {
                 _noteAt = Time.unscaledTime + 0.3f;
-                int store = Artifacts.NearStorage() ? 1 : 0;
+                var seen = Storage.Updated;
+                long store = seen.HasValue ? seen.Value.Ticks : 0;
                 if (store != _noteStore)
                 {
                     _noteStore = store;
-                    if (_status != null) _status.text = Note(store == 1);
+                    if (_status != null) _status.text = Note();
                 }
             }
         }
 
-        private static int _noteStore = -1;
+        private static long _noteStore = -1;
         private static float _noteAt;
 
-        private static string Note() => Note(Artifacts.NearStorage());
-
-        private static string Note(bool near)
+        private static string Note()
         {
-            string source = near
-                ? Lang.T("Нажми на слот и выбери вещь: сумка, хранилище, надетое.")
-                : Lang.T("Нажми на слот и выбери вещь: сумка и надетое. За вещами из хранилища зайди в него.");
             string dot = "<color=#E2B85C>•</color>  ";
             string br = System.Environment.NewLine;
-            return dot + source + br
+            return "<color=#FF9A3C><b>" + Remembered() + "</b></color>" + br
+                   + dot + Lang.T("Нажми на слот и выбери вещь: сумка, хранилище, надетое.") + br
                    + dot + Lang.T("Правая кнопка мыши по слоту — снять вещь из набора.") + br
                    + dot + Lang.T("Наденется само после сдачи вещей, снимется при возврате.") + br
                    + dot + Lang.T("Наборов несколько — кнопка хранилища спросит, какой надеть.");
+        }
+
+        private static string Remembered()
+        {
+            var at = Storage.Updated;
+            if (!at.HasValue)
+                return Lang.T("Хранилище ещё не запомнено: зайди в него один раз, и вещи оттуда появятся в выборе.");
+            return Lang.F("Хранилище запомнено {0} (Киев). Если вещи туда клали или забирали без мода, зайди в хранилище один раз, чтобы обновить.",
+                Kyiv.From(at.Value).ToString("dd.MM HH:mm", System.Globalization.CultureInfo.InvariantCulture));
         }
 
         private static void Hook()
@@ -500,7 +511,7 @@ namespace NewAgeQoL
             int thing;
             if (!Wear.TryGetValue(slot, out thing) || thing <= 0) return;
             Wear.Remove(slot);
-            Pack(Wear);
+            Tidy(Wear);
             Keep();
             _shownSeen = -1;
             Paint();
@@ -515,7 +526,7 @@ namespace NewAgeQoL
             {
                 if (thing > 0) Pick(slot, thing);
                 else Wear.Remove(slot);
-                Pack(Wear);
+                Tidy(Wear);
                 Keep();
                 _shownSeen = -1;
                 Paint();

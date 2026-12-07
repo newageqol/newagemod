@@ -97,6 +97,13 @@ namespace NewAgeQoL
             if (Busy || Plugin.Instance == null) return;
             if (SideButtons.InCombat()) { Plugin.Trace("[art] no storage trips from combat"); return; }
             if (SideButtons.ClaimLocked()) { Plugin.Trace("[art] no storage trips from a fight claim"); return; }
+            if (Manikin.Filled().Count == 0)
+            {
+                Plugin.Trace("[art] spare kit is empty, nothing to change into");
+                Notice.Show(Lang.T("Запасной набор пуст — выбери в нём вещи, тогда кнопка переоденет."), 5f);
+                Manikin.Toggle();
+                return;
+            }
             Plugin.Instance.StartCoroutine(StashRoutine());
         }
 

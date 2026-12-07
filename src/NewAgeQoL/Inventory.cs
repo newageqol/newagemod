@@ -399,6 +399,7 @@ namespace NewAgeQoL
     internal static class Contracts
     {
         internal const int AllTab = 18;
+        private const string DefaultImage = "Daylik6";
 
         internal static int TabId => Plugin.CfgContractsTabId != null ? Plugin.CfgContractsTabId.Value : 40;
         internal static int IconTabId => Plugin.CfgContractsIcon != null ? Plugin.CfgContractsIcon.Value : 16;
@@ -472,7 +473,7 @@ namespace NewAgeQoL
             try
             {
                 string img = Plugin.CfgContractsIconImage != null ? Plugin.CfgContractsIconImage.Value : null;
-                if (string.IsNullOrEmpty(img)) return null;
+                if (string.IsNullOrEmpty(img)) img = DefaultImage;
 
                 var s = AtlasUtils.GetThingSprite(img);
                 if (s != null && s.name != "unknown") return s;
