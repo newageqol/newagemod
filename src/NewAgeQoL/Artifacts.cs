@@ -89,6 +89,7 @@ namespace NewAgeQoL
             Forget();
             ManikinOn = false;
             KeepTaken(new Dictionary<int, int>());
+            KeepSpare(new Dictionary<int, int>());
             Say(Lang.T("список возврата очищен"));
         }
 

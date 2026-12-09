@@ -57,6 +57,7 @@ namespace NewAgeQoL
                     : null,
                 B(Lang.T("Новые локации и экран загрузки мода"), Plugin.CfgNewPlaces),
                 B(Lang.T("Новые 3D-арены в боях"), Plugin.CfgNewArenas),
+                B(Lang.T("Отправлять разработчику настройки мода"), Plugin.CfgSharePrefs),
                 new Header { Title = Lang.T("Кнопки") },
                 B(Lang.T(NuarmarRush.Title), NuarmarRush.Enabled()),
                 B(Lang.T(DozenRush.Title), DozenRush.Enabled()),

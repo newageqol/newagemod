@@ -103,13 +103,13 @@ namespace NewAgeQoL
 
         internal static void Wake() => _askAt = 0f;
 
-        private static string Where()
+        internal static string Where(string tail = "/mail")
         {
             string url = Report.Address;
             if (!url.StartsWith("http", StringComparison.OrdinalIgnoreCase)) return "";
             int at = url.LastIndexOf("/report", StringComparison.OrdinalIgnoreCase);
             if (at < 0 || at + 7 != url.TrimEnd('/').Length) return "";
-            return url.Substring(0, at) + "/mail";
+            return url.Substring(0, at) + tail;
         }
 
         private static int Unread()

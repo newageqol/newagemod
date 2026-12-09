@@ -161,6 +161,7 @@ internal sealed partial class FighterDoll : MonoBehaviour
     private readonly List<string> _warm = new();
 
     private bool _fallbackLogged;
+    private bool _onSpare;
     private string _shownLabel;
     private int _shownFrame = -1;
     private bool _glideNoted;

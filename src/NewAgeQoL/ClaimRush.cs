@@ -190,7 +190,7 @@ namespace NewAgeQoL
         private static ConfigEntry<bool> _cfg;
         private static readonly ClaimBoard Board = new ClaimBoard("dozen rush", Kind, 0f, true);
 
-        internal static readonly ClaimRush Rush = new ClaimRush("dozen rush", "Дюжина клинков", "Дюжины клинков", "⚔️", "дюжина клинк", 600f, Enabled, Pick, Fits);
+        internal static readonly ClaimRush Rush = new ClaimRush("dozen rush", "Дюжина клинков", "Дюжины клинков", "⚔️", "дюжина клинк", 300f, Enabled, Pick, Fits);
 
         internal static ConfigEntry<bool> Enabled() => _cfg;
 

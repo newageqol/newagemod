@@ -34,7 +34,8 @@ namespace NewAgeQoL
 
                 var memory = worn.Select(w => new Slot { ThingId = w.ThingId, SlotId = w.SlotId }).ToList();
                 var fresh = new List<Slot>(memory);
-                foreach (var o in Recall())
+                var earlier = Recall();
+                foreach (var o in earlier)
                 {
                     int at = fresh.FindIndex(m => m.ThingId == o.ThingId && m.SlotId == o.SlotId);
                     if (at >= 0) fresh.RemoveAt(at);
@@ -76,6 +77,7 @@ namespace NewAgeQoL
                 foreach (var pair in kit)
                     if (store.TryGetValue(pair.Key, out int n))
                         store[pair.Key] = n > pair.Value ? n - pair.Value : 0;
+                if (earlier.Count == 0) KeepSpare(SpareInBag(worn));
                 var bagArt = new Dictionary<int, int>();
                 foreach (var it in Scanned)
                 {
@@ -211,9 +213,16 @@ namespace NewAgeQoL
                     need.TryGetValue(m.ThingId, out int n);
                     need[m.ThingId] = n + 1;
                 }
+                var usable = new Dictionary<int, int>(have);
+                foreach (var pair in BagSpare())
+                {
+                    if (!usable.TryGetValue(pair.Key, out int all)) continue;
+                    usable[pair.Key] = all > pair.Value ? all - pair.Value : 0;
+                    Plugin.Trace("[return] " + Name(pair.Key) + ": " + pair.Value + " lay in the bag before the spare set, not counted as part of the main set");
+                }
                 foreach (int thing in new List<int>(need.Keys))
                 {
-                    if (!have.TryGetValue(thing, out int mine) || mine <= 0) continue;
+                    if (!usable.TryGetValue(thing, out int mine) || mine <= 0) continue;
                     need[thing] = need[thing] > mine ? need[thing] - mine : 0;
                 }
 
@@ -337,6 +346,7 @@ namespace NewAgeQoL
                 {
                     ManikinOn = false;
                     Forget();
+                    KeepSpare(new Dictionary<int, int>());
                     Say(Lang.F("вернул {0}, надел {1}", memory.Count, back)
                         + (gone > 0 ? Lang.F(", нет нигде: {0}", gone) : ""));
                 }
@@ -647,6 +657,54 @@ namespace NewAgeQoL
                 text.Append(pair.Key).Append(':').Append(pair.Value);
             }
             Plugin.CfgManikinTaken.Value = text.ToString();
+        }
+
+        private static Dictionary<int, int> SpareInBag(List<InventoryWearResponseMessageItem> takenOff)
+        {
+            var off = new Dictionary<int, int>();
+            foreach (var w in takenOff)
+            {
+                off.TryGetValue(w.ThingId, out int n);
+                off[w.ThingId] = n + 1;
+            }
+            var spare = new Dictionary<int, int>();
+            foreach (var it in Scanned)
+            {
+                if (it.ThingId <= 0 || it.Qty <= 0 || Guarded(it.Rarity) || !off.ContainsKey(it.ThingId)) continue;
+                spare.TryGetValue(it.ThingId, out int n);
+                spare[it.ThingId] = n + it.Qty;
+            }
+            foreach (var pair in off)
+                if (spare.TryGetValue(pair.Key, out int all)) spare[pair.Key] = all - pair.Value;
+            return spare;
+        }
+
+        private static Dictionary<int, int> BagSpare()
+        {
+            var map = new Dictionary<int, int>();
+            string raw = Plugin.CfgManikinSpare != null ? Plugin.CfgManikinSpare.Value ?? "" : "";
+            foreach (var part in raw.Split(','))
+            {
+                var pair = part.Split(':');
+                if (pair.Length != 2) continue;
+                if (!int.TryParse(pair[0].Trim(), out int thing) || !int.TryParse(pair[1].Trim(), out int qty)) continue;
+                if (thing > 0 && qty > 0) map[thing] = qty;
+            }
+            return map;
+        }
+
+        private static void KeepSpare(Dictionary<int, int> map)
+        {
+            if (Plugin.CfgManikinSpare == null) return;
+            var text = new System.Text.StringBuilder();
+            foreach (var pair in map)
+            {
+                if (pair.Value <= 0) continue;
+                if (text.Length > 0) text.Append(',');
+                text.Append(pair.Key).Append(':').Append(pair.Value);
+            }
+            Plugin.CfgManikinSpare.Value = text.ToString();
+            if (text.Length > 0) Plugin.Trace("[art] lying in the bag besides the main set: " + text);
         }
 
         private static IEnumerator ReturnTaken(List<Slot> memory)

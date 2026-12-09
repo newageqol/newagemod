@@ -86,6 +86,12 @@ namespace NewAgeQoL
                     if (_canvasGo != null && _canvasGo.activeSelf) _canvasGo.SetActive(false);
                     return;
                 }
+                if (Covered())
+                {
+                    if (_canvasGo != null && _canvasGo.activeSelf) _canvasGo.SetActive(false);
+                    Drive();
+                    return;
+                }
                 if (_canvasGo == null) Build();
                 if (!_canvasGo.activeSelf) _canvasGo.SetActive(true);
                 Place();
@@ -94,6 +100,17 @@ namespace NewAgeQoL
                 Clamp();
             }
             catch (Exception e) { Plugin.Caught("[ingots] " + e.Message); Stop("ошибка: " + e.Message); }
+        }
+
+        private static bool Covered()
+        {
+            try
+            {
+                if (Storage.Browsing()) return true;
+                var put = Controllers.Get<StoragePutThingController>();
+                return put != null && put.IsWindowOpened;
+            }
+            catch (Exception e) { Plugin.Seldom("[ingots] window check: " + e.Message); return false; }
         }
 
         private static bool Here()

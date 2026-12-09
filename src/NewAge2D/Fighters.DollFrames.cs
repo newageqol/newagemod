@@ -371,11 +371,13 @@ internal sealed partial class FighterDoll
             Jumped(label, frame);
             _view.sprite = sprite;
             _viewLook = _look;
+            _onSpare = false;
             _shownKey = key;
             if (!_modelHidden) HideModel();
             return;
         }
         Miss(label, frame);
+        if (!_onSpare && _viewLook == _look && _view.sprite != null) return;
         string spare = Spare(label) ?? _viewLook;
         if (spare == null || spare == _look) return;
         string stale = FrameCache.FrameKey(spare, label, FrameCache.Source(FrameCache.SequenceKey(spare, label), frame));
@@ -387,6 +389,7 @@ internal sealed partial class FighterDoll
                 Trace.Write($"'{Who}' frame {label}:{frame} of look {Trace.Look(_look)} not ready, showing frame of look {Trace.Look(spare)}");
             }
             _view.sprite = old;
+            _onSpare = true;
             _shownKey = stale;
         }
     }

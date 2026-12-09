@@ -260,11 +260,8 @@ namespace NewAgeQoL
                     Do = () => DependencyContainer.GetContainer()?.Resolve<DailyTasksWindowController>()?.OpenByButton() },
                 new Act { Key = "win:quests", Group = "Окна", Title = Lang.T("Задания списком"), Do = QuestWindow.Toggle },
                 new Act { Key = "win:online", Group = "Окна", Title = Lang.T("Кто в игре"), Fallback = "F9", Do = OnlineWindow.Toggle },
-                new Act { Key = "win:set", Group = "Окна", Title = Lang.T("Запасной набор"), Do = Manikin.Toggle },
 
                 new Act { Key = "world:town", Group = "Мир", Title = Lang.T("Вернуться в город"), Do = SideButtons.GoHome },
-                new Act { Key = "world:stash", Group = "Мир", Title = Lang.T("Хранилище: сдать или забрать вещи"),
-                    Do = () => { if (ManikinChoice.Offer()) return; if (Artifacts.HasStash) Artifacts.Restore(); else Artifacts.Stash(); } },
 
                 new Act { Key = "fight:phase", Group = "Бой", Title = Lang.T("Завершить фазу"), Fallback = "Tab", Do = Phase },
                 new Act { Key = "fight:strike", Group = "Бой", Title = Lang.T("Удар"), Fallback = "Space", Do = Strike.Key },

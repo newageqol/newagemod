@@ -9,7 +9,7 @@ namespace NewAgeQoL
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "newage.qol";
-        public const string Version = "0.68.0";
+        public const string Version = "0.69.0";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
@@ -51,12 +51,14 @@ namespace NewAgeQoL
         internal static ConfigEntry<string> CfgStorageCache;
         internal static ConfigEntry<bool> CfgManikinOn;
         internal static ConfigEntry<string> CfgManikinTaken;
+        internal static ConfigEntry<string> CfgManikinSpare;
         internal static ConfigEntry<float> CfgCamPanExtra;
         internal static ConfigEntry<float> CfgCamRoomExtra;
         internal static ConfigEntry<string> CfgOnlineClanCache;
         internal static ConfigEntry<string> CfgOnlineClanNames;
         internal static ConfigEntry<bool> CfgOnlineByClan;
         internal static ConfigEntry<int> CfgLastCharacter;
+        internal static ConfigEntry<bool> CfgSharePrefs;
         internal static ConfigEntry<string> CfgOnlineWindow;
         internal static ConfigEntry<string> CfgQuestWindow;
         internal static ConfigEntry<string> CfgQuestTracked;
@@ -172,6 +174,8 @@ namespace NewAgeQoL
                 "id приёма «Контрприем» среди приёмов. Менять не нужно: 4 — его номер в игре.", e => CfgCounterId = e);
             CfgBlockButton = Config.Bind("Combat", "BlockButton", true,
                 "Кнопка блока на панели боя рядом с ударом: блок на голову и, если хватает очков действия, на одну случайную точку.");
+            CfgSharePrefs = Config.Bind("Report", "SharePrefs", true,
+                "Раз за запуск игры отправлять разработчику настройки мода: только переключатели и числа, номер персонажа и версию мода. Пароли, ники, тексты и переписка не отправляются. Выключено — мод ничего не отправляет.");
 
             Chars.Own("Travel", "ShowButton", true,
                 "Кнопка похода со списком точек: мод сам вернётся в город, выйдет во внешний мир и доведёт до выбранной точки. Дорогу видно строкой рядом с кнопкой, повторное нажатие пункта останавливает поход.", e => CfgTravelButton = e);
@@ -232,6 +236,8 @@ namespace NewAgeQoL
                 "Сейчас надет запасной набор, а прежние вещи ждут возврата. Ставится и снимается сам кнопками сдачи и возврата.", e => CfgManikinOn = e);
             Chars.Fresh("Artifacts", "SpareSetTaken", "",
                 "Что запасной набор взял из хранилища, пары «номер вещи:количество». При возврате эти вещи уезжают обратно в хранилище, остальные остаются в сумке. Заполняется само.", e => CfgManikinTaken = e);
+            Chars.Fresh("Artifacts", "SpareSetBag", "",
+                "Сколько вещей из основного набора лежало в сумке до запасного набора, пары «номер вещи:количество». При возврате они не считаются частью основного набора, поэтому весь набор забирается из хранилища. Заполняется само.", e => CfgManikinSpare = e);
             Chars.Fresh("Artifacts", "StorageCache", "",
                 "Что мод в последний раз видел в хранилище, пары «номер вещи:количество». Нужно, чтобы окно запасного набора показывало вещи из хранилища, когда ты не в нём. Заполняется само.", e => CfgStorageCache = e);
             CfgQuickExit = Config.Bind("Mod", "QuickExit", true,
@@ -586,6 +592,7 @@ namespace NewAgeQoL
                 new Part { Name = "Roster.Tick", Do = Roster.Tick },
                 new Part { Name = "FightBoard.Tick", Do = FightBoard.Tick },
                 new Part { Name = "Mail.Tick", Do = Mail.Tick },
+                new Part { Name = "Prefs.Tick", Do = Prefs.Tick },
                 new Part { Name = "UiScale.Tick", Do = UiScale.Tick },
                 new Part { Name = "Dialogs.Tick", Do = Dialogs.Tick },
                 new Part { Name = "Claims.Tick", Do = Claims.Tick },

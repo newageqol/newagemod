@@ -82,7 +82,7 @@ namespace NewAgeQoL
             return false;
         }
 
-        private static HashSet<int> Races()
+        internal static HashSet<int> Races()
         {
             if (_racesRead) return SummonRaces;
             _racesRead = true;
@@ -186,7 +186,8 @@ namespace NewAgeQoL
                 try { cd = Controllers.User?.CombatData; }
                 catch (System.Exception slip) { Plugin.Slip("[DistanceTag]", slip); }
                 if (!DistanceTag.Players(cd, one.Team)) return;
-                if (DistanceTag.Skip.Add(one.UserId)) Plugin.Trace("[distance] no distance over creature " + one.UserId + " summoned by a player");
+                if (!one.Bot || !DistanceTag.Races().Contains(one.Race)) return;
+                if (DistanceTag.Skip.Add(one.UserId)) Plugin.Trace("[distance] no distance over creature " + one.UserId + " (pet race " + one.Race + ") summoned by a player");
             }
             catch (Exception e) { Plugin.Caught("[distance] summon: " + e.Message); }
         }

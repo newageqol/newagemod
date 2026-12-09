@@ -71,6 +71,15 @@ namespace NewAgeQoL
 
         internal static int Who => _who;
 
+        internal static ConfigFile Current => _file;
+
+        internal static bool Marked(string section, string key)
+        {
+            foreach (var slot in Slots)
+                if (slot is Mark mark && mark.Section == section && mark.Key == key) return true;
+            return false;
+        }
+
         internal static void Home(ConfigFile file)
         {
             _home = file;

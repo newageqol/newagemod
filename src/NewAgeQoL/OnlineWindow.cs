@@ -13,10 +13,10 @@ namespace NewAgeQoL
     internal static partial class OnlineWindow
     {
         private const float BarH = 42f;
-        private const float PanelW = 420f;
+        private const float PanelW = 444f;
         private const float PanelH = 580f;
         private const float MinH = 260f;
-        private const float MinW = 404f;
+        private const float MinW = 440f;
         private const float TopH = 56f;
         private const float GripH = 14f;
 
