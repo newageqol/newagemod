@@ -113,7 +113,7 @@ namespace NewAgeQoL
             if (!_keysMode) return 3;
             int rows = 0;
             foreach (var row in all) rows += row is Header ? 2 : 1;
-            return Mathf.Clamp(Mathf.CeilToInt(rows / 26f), 3, 5);
+            return Mathf.Clamp(Mathf.CeilToInt(rows / 26f), 3, 6);
         }
 
         private static void Spread(List<RowDef> all, List<Transform> place)
@@ -127,12 +127,16 @@ namespace NewAgeQoL
             int count = _columns.Length;
             if (_keysMode)
             {
+                sections = Slice(sections, count);
                 var weights = new List<float>();
                 foreach (var section in sections) weights.Add(Blank(section) ? 0f : Weight(section));
                 var at = Partition(weights, count);
+                Transform last = null;
                 for (int s = 0; s < sections.Count; s++)
                 {
-                    Transform whole = Blank(sections[s]) ? (Transform)_columns[at[s]] : Card(_columns[at[s]]);
+                    bool more = s > 0 && last != null && at[s] == at[s - 1] && !(sections[s][0] is Header);
+                    Transform whole = Blank(sections[s]) ? (Transform)_columns[at[s]] : more ? last : Card(_columns[at[s]]);
+                    if (!Blank(sections[s])) last = whole;
                     foreach (var row in sections[s]) place.Add(whole);
                 }
                 return;
@@ -150,6 +154,23 @@ namespace NewAgeQoL
                 Transform whole = Blank(section) ? (Transform)_columns[column] : Card(_columns[column]);
                 foreach (var row in section) place.Add(whole);
             }
+        }
+
+        private static List<List<RowDef>> Slice(List<List<RowDef>> sections, int count)
+        {
+            int total = 0;
+            foreach (var section in sections) if (!Blank(section)) total += section.Count + 1;
+            int most = Mathf.Max(8, Mathf.CeilToInt(total / (float)Mathf.Max(1, count)));
+            var cut = new List<List<RowDef>>();
+            foreach (var section in sections)
+            {
+                if (Blank(section) || section.Count <= most) { cut.Add(section); continue; }
+                int pieces = Mathf.CeilToInt(section.Count / (float)most);
+                int each = Mathf.CeilToInt(section.Count / (float)pieces);
+                for (int from = 0; from < section.Count; from += each)
+                    cut.Add(section.GetRange(from, Mathf.Min(each, section.Count - from)));
+            }
+            return cut;
         }
 
         private static bool Blank(List<RowDef> section) =>

@@ -9,7 +9,7 @@ namespace NewAgeQoL
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "newage.qol";
-        public const string Version = "0.69.0";
+        public const string Version = "0.70.0";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
