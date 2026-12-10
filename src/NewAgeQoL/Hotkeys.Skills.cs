@@ -150,6 +150,18 @@ namespace NewAgeQoL
             catch { return null; }
         }
 
+        private static string Pursuit()
+        {
+            try
+            {
+                string key = "combat.gui.combatbutton.hanting_on.name";
+                string text = ResourceStrings.GetString(key);
+                if (string.IsNullOrEmpty(text) || text == key) return null;
+                return SkillList.Spoken(text);
+            }
+            catch { return null; }
+        }
+
         private static bool Active(int id)
         {
             try
@@ -303,6 +315,12 @@ namespace NewAgeQoL
 
             foreach (var pair in Learned)
                 if (!live.ContainsKey(pair.Key)) live[pair.Key] = SkillList.Spoken(pair.Value);
+            string chase = "trick:" + DodgesButtonStateHolder.HantingOnButtonId;
+            if (!live.ContainsKey(chase))
+            {
+                string title = Pursuit();
+                if (title != null) live[chase] = title;
+            }
 
             foreach (var pair in live)
             {

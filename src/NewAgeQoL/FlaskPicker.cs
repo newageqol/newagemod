@@ -297,7 +297,7 @@ namespace NewAgeQoL
         private static ConfigEntry<bool> Auto(int row)
         {
             if (row < 0 || row >= Flasks.Rows) return null;
-            return row < 3 ? Plugin.CfgFlaskAfterFight : Plugin.CfgChargesAfterFight;
+            return row < 3 ? Plugin.CfgVitalAfterFight[row] : Plugin.CfgChargesAfterFight;
         }
 
         private static void Toggle(Transform host)

@@ -114,7 +114,7 @@ namespace NewAgeQoL
 
             var look = Wardrobe.Arrow(rt, "", () => MarketLook.Show(id, global::NewAgeQoL.Lang.Game(RecipeData.ThingName(id))));
             Wardrobe.At((RectTransform)look.transform, w - 150f, 4f, 22f, 22f);
-            look.GetComponent<Image>().color = MarketLook.Here ? WardrobeLook.Field : WardrobeLook.Mix(WardrobeLook.Field, WardrobeLook.Tab, 0.5f);
+            look.GetComponent<Image>().color = MarketLook.Any ? WardrobeLook.Field : WardrobeLook.Mix(WardrobeLook.Field, WardrobeLook.Tab, 0.5f);
             var lookEdge = look.gameObject.AddComponent<Outline>();
             lookEdge.effectColor = WardrobeLook.FieldEdge;
             lookEdge.effectDistance = new Vector2(1f, -1f);
@@ -125,10 +125,12 @@ namespace NewAgeQoL
             bag.sprite = global::NewAgeQoL.Icons.Bag();
             bag.preserveAspect = true;
             bag.raycastTarget = false;
-            bag.color = MarketLook.Here ? WardrobeLook.Accent : WardrobeLook.Faint;
+            bag.color = MarketLook.Any ? WardrobeLook.Accent : WardrobeLook.Faint;
             look.gameObject.AddComponent<CraftNote>().Text = () => MarketLook.Here
                 ? global::NewAgeQoL.Lang.T("Предложения на рынке")
-                : global::NewAgeQoL.Lang.T("Предложения на рынке: только когда стоите на рынке");
+                : MarketLook.ShopHere
+                    ? global::NewAgeQoL.Lang.T("Купить в магазине, у которого стоите")
+                    : global::NewAgeQoL.Lang.T("Купить: когда стоите на рынке или в магазине, где её продают");
 
             var amount = Say(rt, mine.ToString(CultureInfo.InvariantCulture) + " / " + count.ToString(CultureInfo.InvariantCulture), 13, FontStyle.Bold,
                 enough ? WardrobeLook.Good : WardrobeLook.Bright, TextAnchor.MiddleRight);

@@ -27,7 +27,7 @@ namespace NewAgeQoL
             if (_wasCombat && !combat)
             {
                 Forget();
-                _refillAt = On(Plugin.CfgFlaskAfterFight) || On(Plugin.CfgChargesAfterFight) ? RealTime.Now + RefillDelay : 0f;
+                _refillAt = AnyVital() || On(Plugin.CfgChargesAfterFight) ? RealTime.Now + RefillDelay : 0f;
             }
             if (combat) _refillAt = 0f;
             _wasCombat = combat;
@@ -203,16 +203,20 @@ namespace NewAgeQoL
 
         private static bool On(ConfigEntry<bool> cfg) => cfg != null && cfg.Value;
 
+        internal static bool AnyVital()
+        {
+            foreach (var one in Plugin.CfgVitalAfterFight) if (On(one)) return true;
+            return false;
+        }
+
         private static void Refill()
         {
             if (Plugin.Instance == null || _refilling) return;
-            bool vitals = On(Plugin.CfgFlaskAfterFight);
-            bool charges = On(Plugin.CfgChargesAfterFight);
-            if (!vitals && !charges) return;
-            Plugin.Instance.StartCoroutine(RefillRoutine(vitals, charges));
+            if (!AnyVital() && !On(Plugin.CfgChargesAfterFight)) return;
+            Plugin.Instance.StartCoroutine(RefillRoutine());
         }
 
-        private static IEnumerator RefillRoutine(bool vitals, bool charges)
+        private static IEnumerator RefillRoutine()
         {
             _refilling = true;
             var lines = new List<string>();
@@ -220,7 +224,7 @@ namespace NewAgeQoL
             {
                 for (int row = 0; row < Rows; row++)
                 {
-                    if (row < 3 ? !vitals : !charges) continue;
+                    if (!On(row < 3 ? Plugin.CfgVitalAfterFight[row] : Plugin.CfgChargesAfterFight)) continue;
                     if (SideButtons.InCombat()) yield break;
                     if (!Gauge(row, out int cur, out int max) || cur >= max) continue;
                     string title = Lang.T(Titles[row]);

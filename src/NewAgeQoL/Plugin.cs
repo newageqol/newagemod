@@ -9,7 +9,7 @@ namespace NewAgeQoL
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "newage.qol";
-        public const string Version = "0.70.0";
+        public const string Version = "0.71.0";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
@@ -32,6 +32,7 @@ namespace NewAgeQoL
         internal static ConfigEntry<string> CfgRecipeIconTabs;
         internal static ConfigEntry<bool> CfgFlaskFillToMax;
         internal static ConfigEntry<bool> CfgFlaskAfterFight;
+        internal static readonly ConfigEntry<bool>[] CfgVitalAfterFight = new ConfigEntry<bool>[3];
         internal static ConfigEntry<bool> CfgChargesAfterFight;
         internal static ConfigEntry<string> CfgPortalForwards;
         internal static ConfigEntry<int> CfgFlaskHpId;
@@ -145,7 +146,20 @@ namespace NewAgeQoL
             Chars.Own("Flasks", "FillToMax", true,
                 "ВКЛ: жизнь/мана/энергия — пить до ПОЛНОГО (после каждого глотка мод ждёт обновления полосы и останавливается, как только она заполнилась); грибы — пока сервер даёт, но не больше 20 штук за нажатие. ВЫКЛ: любая кнопка использует ровно ОДНУ штуку за нажатие.", e => CfgFlaskFillToMax = e);
             Chars.Own("Flasks", "RefillAfterFight", false,
-                "ВКЛ: после выхода из любого боя мод сам пьёт выбранные банки жизни, маны и энергии до полного. Если банка не выбрана или кончилась — пишет об этом на экране.", e => CfgFlaskAfterFight = e);
+                "Старая общая настройка «Пить после боя» для жизни, маны и энергии сразу. Больше не используется: при обновлении мод перенёс её в RefillLifeAfterFight, RefillManaAfterFight и RefillEnergyAfterFight.", e => CfgFlaskAfterFight = e);
+            Chars.Own("Flasks", "RefillLifeAfterFight", false,
+                "ВКЛ: после выхода из любого боя мод сам пьёт выбранную банку жизни до полного. Если банка не выбрана или кончилась — пишет об этом на экране.", e => CfgVitalAfterFight[0] = e);
+            Chars.Own("Flasks", "RefillManaAfterFight", false,
+                "ВКЛ: после выхода из любого боя мод сам пьёт выбранную банку маны до полного. Если банка не выбрана или кончилась — пишет об этом на экране.", e => CfgVitalAfterFight[1] = e);
+            Chars.Own("Flasks", "RefillEnergyAfterFight", false,
+                "ВКЛ: после выхода из любого боя мод сам пьёт выбранную банку энергии до полного. Если банка не выбрана или кончилась — пишет об этом на экране.", e => CfgVitalAfterFight[2] = e);
+            Chars.Once("Flasks", "RefillSplit",
+                "Служебная отметка: общая настройка «Пить после боя» уже разнесена на жизнь, ману и энергию по отдельности.", () =>
+                {
+                    if (CfgFlaskAfterFight == null || !CfgFlaskAfterFight.Value) return;
+                    foreach (var one in CfgVitalAfterFight) if (one != null) one.Value = true;
+                    CfgFlaskAfterFight.Value = false;
+                });
             Chars.Own("Flasks", "RefillChargesAfterFight", false,
                 "ВКЛ: после выхода из любого боя мод сам восполняет заряды выбранными грибами до полного. Если грибы не выбраны или кончились — пишет об этом на экране.", e => CfgChargesAfterFight = e);
             CfgPortalForwards = Config.Bind("Portals", "RuneOptions", "",

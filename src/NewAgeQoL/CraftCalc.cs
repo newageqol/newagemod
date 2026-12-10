@@ -226,7 +226,7 @@ namespace NewAgeQoL
         internal static bool EscapeClose()
         {
             if (_canvasGo == null) return false;
-            if (MarketLook.Open) return false;
+            if (MarketLook.Open || ShopLook.Open) return false;
             Close();
             return true;
         }

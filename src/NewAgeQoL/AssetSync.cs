@@ -130,7 +130,9 @@ namespace NewAgeQoL
             AssetGate.Close();
             try { Settings.Close(); }
             catch (Exception e) { Plugin.Caught("[assets] closing settings: " + e.Message); }
-            Notice.Show(Lang.T("Локации мода скачаны. Они появятся при следующем входе в локацию."), 6f);
+            Notice.Show(Plugin.NewPlaces
+                ? Lang.T("Локации мода скачаны. Они появятся при следующем входе в локацию.")
+                : Lang.T("Локации мода скачаны, но выключены. Чтобы они появились, включи в «Настройках мода» строку «Новые локации и экран загрузки мода»."), 8f);
         }
 
         private static IEnumerator Get(Action<bool> done)

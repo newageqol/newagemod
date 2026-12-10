@@ -23,28 +23,41 @@ namespace NewAgeQoL
         private static bool _shown;
         private static bool _calc;
 
+        private static bool _shop;
+
         internal static bool Here => _here;
+
+        internal static bool ShopHere => _shop;
+
+        internal static bool Any => _here || _shop;
 
         internal static bool Open => _shown;
 
         internal static void Seen(StaticLocationLoadController controller)
         {
-            bool here = false;
+            bool here = false, shop = false;
             try
             {
                 var infos = controller != null ? SceneObjects(controller) : null;
                 if (infos != null)
                     foreach (var info in infos)
-                        if (info != null && info.ObjectType == EObjectType.MarketBuy) { here = true; break; }
+                    {
+                        if (info == null) continue;
+                        if (info.ObjectType == EObjectType.MarketBuy) here = true;
+                        else if (info.ObjectType == EObjectType.Shop) shop = true;
+                    }
             }
             catch (Exception e) { Plugin.Caught("[market look] location objects: " + e.Message); }
             if (here != _here) Plugin.Trace("[market look] " + (here ? "on market" : "not on market"));
+            if (shop != _shop) Plugin.Trace("[market look] " + (shop ? "at a shop" : "not at a shop"));
             _here = here;
+            _shop = shop;
         }
 
         internal static void Left()
         {
             _here = false;
+            _shop = false;
         }
 
         internal static void Show(int thing, string name, bool calc = true)
@@ -52,7 +65,8 @@ namespace NewAgeQoL
             if (thing <= 0) return;
             if (!_here)
             {
-                Notice.Show(Lang.T("Вы не на рынке. Предложения видны, только когда стоите на рынке"), 5f);
+                if (_shop) { ShopLook.Show(thing, name, calc); return; }
+                Notice.Show(Lang.T("Вы не на рынке и не в магазине. Купить вещь можно, когда стоите на рынке или в магазине, где её продают"), 5f);
                 return;
             }
             if (_shown || (_asking != 0 && Time.unscaledTime < _askedAt + 8f)) return;
@@ -146,12 +160,14 @@ namespace NewAgeQoL
 
         internal static void Tick()
         {
+            ShopLook.Tick();
             if (!_shown) return;
             if (_dialog == null || !_dialog.gameObject.activeInHierarchy) Release();
         }
 
         internal static void Drop()
         {
+            ShopLook.Drop();
             if (_dialog != null)
             {
                 try { _dialog.Close(); }
