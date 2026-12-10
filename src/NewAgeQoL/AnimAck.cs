@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 using HarmonyLib;
 using Transport.Messages.Responses.Combat;
 
@@ -51,22 +50,6 @@ namespace NewAgeQoL
         private static int _quick;
         private static bool _final;
         private static readonly Dictionary<int, int> Pending = new Dictionary<int, int>();
-
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        internal static bool Waits() => false;
-
-        internal static bool Final
-        {
-            get
-            {
-                try
-                {
-                    var cd = FighterHint.Cd();
-                    return _final && cd != null && ReferenceEquals(cd, _fight) && cd.RoundNum == _round;
-                }
-                catch { return false; }
-            }
-        }
 
         private static ICombatData Mine()
         {
@@ -198,7 +181,6 @@ namespace NewAgeQoL
             float due = _tries == 0 ? _idleAt + FirstWait : _triedAt + NextWait;
             if (now < due) return;
             if (!Rivals(cd)) return;
-            if (Waits()) return;
             var conn = NetworkConnection.Instance;
             if (conn == null || !conn.IsConnected()) return;
             int times = Math.Max(1, _heard - _answered);
@@ -219,7 +201,7 @@ namespace NewAgeQoL
         {
             if (_final || _quick >= MostQuick || _heard <= _answered) return false;
             if (now < _overAt + QuickWait || now < _heardAt + QuietWait) return false;
-            if (!Rivals(cd) || Waits()) return false;
+            if (!Rivals(cd)) return false;
             var conn = NetworkConnection.Instance;
             if (conn == null || !conn.IsConnected()) return false;
             int times = _heard - _answered;

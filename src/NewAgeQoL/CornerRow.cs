@@ -13,10 +13,10 @@ namespace NewAgeQoL
         {
             int n = 0;
             if (slot > 0 && Relog.Shown) n++;
-            if (slot > 2 && CombatMusic.ButtonShown) n++;
+            if (slot > 1 && CombatMusic.ButtonShown) n++;
             return n;
         }
 
-        public static int Taken => Before(3);
+        public static int Taken => Before(2);
     }
 }

@@ -180,13 +180,14 @@ namespace NewAgeQoL
 
         private static readonly string[] Locked = { ".env", ".cfg", ".pem", ".key", ".ppk" };
 
-        private static readonly string[] LockedNames = { "account.local.json", "password.txt", "id_rsa", "device.id" };
+        private static readonly string[] LockedNames = { "password.txt", "id_rsa", "device.id" };
 
         private static bool Secret(string name)
         {
             if (string.IsNullOrEmpty(name)) return false;
             string low = name.ToLowerInvariant();
             foreach (var one in LockedNames) if (low == one) return true;
+            if (low.EndsWith(".local.json", StringComparison.Ordinal)) return true;
             foreach (var one in Locked) if (low.EndsWith(one, StringComparison.Ordinal)) return true;
             return low.Contains("password") || low.Contains("passwd") || low.Contains("secret")
                 || low.Contains("token") || low.Contains("пароль");

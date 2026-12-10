@@ -32,6 +32,30 @@ namespace NewAgeQoL
         }
     }
 
+    [HarmonyPatch(typeof(SessionController), "ChangeCharacter")]
+    public static class TravelLockRelogPatch
+    {
+        private static bool Prefix()
+        {
+            if (!Artifacts.Busy) return true;
+            Plugin.Trace("[art] blocking character change, storage operation in progress");
+            TravelLockPatch.Refuse();
+            return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(SessionController), "Logout")]
+    public static class TravelLockLogoutPatch
+    {
+        private static bool Prefix()
+        {
+            if (!Artifacts.Busy) return true;
+            Plugin.Trace("[art] blocking logout, storage operation in progress");
+            TravelLockPatch.Refuse();
+            return false;
+        }
+    }
+
     [HarmonyPatch(typeof(StaticLocationLoadController), "CheckChangeLocationEvent")]
     public static class TravelLockLinkPatch
     {

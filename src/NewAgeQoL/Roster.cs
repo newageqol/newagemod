@@ -343,6 +343,7 @@ namespace NewAgeQoL
             try
             {
                 if (SideButtons.InCombat()) { Plugin.Trace("[characters] not switching character in combat"); return; }
+                if (Artifacts.Busy) { Plugin.Trace("[characters] not switching character, storage operation in progress"); TravelLockPatch.Refuse(); return; }
                 var session = DependencyContainer.GetContainer()?.Resolve<SessionController>();
                 if (session == null) { Plugin.Trace("[characters] game session not found"); return; }
                 CharacterPick.Target = one.UserId;

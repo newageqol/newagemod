@@ -302,7 +302,7 @@ namespace NewAgeQoL
                 var area = ChatDock.Area;
                 if (area != null && _buttonRect.parent != area) { _buttonRect.SetParent(area, false); _buttonRect.localScale = Vector3.one; }
                 if (area != null) _buttonRect.SetAsLastSibling();
-                var spot = CornerRow.Spot(CornerRow.Before(2));
+                var spot = CornerRow.Spot(CornerRow.Before(1));
                 if (_buttonRect.anchoredPosition != spot) _buttonRect.anchoredPosition = spot;
             }
             _note.color = _muted ? new Color(Gold.r, Gold.g, Gold.b, 0.45f) : Gold;

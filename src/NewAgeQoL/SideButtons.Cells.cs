@@ -321,7 +321,6 @@ namespace NewAgeQoL
             catch (System.Exception e) { Plugin.Fault("[buttons] " + e.Message); }
         }
 
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         internal static bool ClaimLocked()
         {
             try { return IsScene(EUnityScene.ChaoticWait) || IsScene(EUnityScene.QuestCombatWait) || TeamFights.Here() == TournamentWait; }
