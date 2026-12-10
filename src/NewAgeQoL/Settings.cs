@@ -13,7 +13,7 @@ namespace NewAgeQoL
         private static GameObject _win;
         private static readonly Dictionary<object, Action> _undo = new Dictionary<object, Action>();
 
-        private abstract class RowDef { internal string Title; }
+        private abstract class RowDef { internal string Title; internal ConfigEntryBase Entry; }
 
         private sealed class Header : RowDef { }
 
@@ -41,6 +41,21 @@ namespace NewAgeQoL
             internal Action<string> Set;
             internal Action Reset;
             internal Action Remember;
+        }
+
+        internal static List<KeyValuePair<string, ConfigEntryBase>> Shared()
+        {
+            var list = new List<KeyValuePair<string, ConfigEntryBase>>();
+            bool keys = _keysMode;
+            _keysMode = false;
+            try
+            {
+                foreach (var row in Rows())
+                    if (row != null && row.Entry != null && !string.IsNullOrEmpty(row.Title))
+                        list.Add(new KeyValuePair<string, ConfigEntryBase>(row.Title, row.Entry));
+            }
+            finally { _keysMode = keys; }
+            return list;
         }
 
         private static List<RowDef> Rows()
@@ -169,10 +184,10 @@ namespace NewAgeQoL
         }
 
         private static RowDef B(string title, ConfigEntry<bool> cfg) =>
-            cfg == null ? null : new BoolRow { Title = title, Cfg = cfg };
+            cfg == null ? null : new BoolRow { Title = title, Cfg = cfg, Entry = cfg };
 
         private static RowDef Sl(string title, ConfigEntry<float> cfg, float min, float max, Action<float> onChange = null) =>
-            cfg == null ? null : new SliderRow { Title = title, Cfg = cfg, Min = min, Max = max, OnChange = onChange };
+            cfg == null ? null : new SliderRow { Title = title, Cfg = cfg, Entry = cfg, Min = min, Max = max, OnChange = onChange };
 
         private static RowDef S(string title, ConfigEntry<string> cfg) =>
             cfg == null ? null : new ValueRow
@@ -221,6 +236,7 @@ namespace NewAgeQoL
             cfg == null ? null : new ValueRow
             {
                 Title = title,
+                Entry = cfg,
                 Get = () => cfg.Value.ToString(),
                 Set = v => { if (int.TryParse(v.Trim(), out int n)) cfg.Value = Mathf.Clamp(n, min, max); },
                 Remember = () => Remember(cfg),
@@ -231,6 +247,7 @@ namespace NewAgeQoL
             cfg == null ? null : new ValueRow
             {
                 Title = title,
+                Entry = cfg,
                 Get = () => cfg.Value.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 Set = v =>
                 {

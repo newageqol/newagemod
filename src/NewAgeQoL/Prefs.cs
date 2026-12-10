@@ -13,10 +13,26 @@ namespace NewAgeQoL
     {
         private const int Most = 400;
 
-        private static readonly HashSet<string> Skip = new HashSet<string>(StringComparer.Ordinal)
+        private static readonly List<KeyValuePair<string, Func<ConfigEntryBase>>> Extra = new List<KeyValuePair<string, Func<ConfigEntryBase>>>
         {
-            "Mod/Enabled", "Interface/LanguageAsked", "Hotkeys/SharedReady", "Hotkeys/SkillKeysTaken", "Artifacts/ManikinWorn",
+            new KeyValuePair<string, Func<ConfigEntryBase>>("Пить банку жизни после боя", () => Plugin.CfgVitalAfterFight[0]),
+            new KeyValuePair<string, Func<ConfigEntryBase>>("Пить банку маны после боя", () => Plugin.CfgVitalAfterFight[1]),
+            new KeyValuePair<string, Func<ConfigEntryBase>>("Пить банку энергии после боя", () => Plugin.CfgVitalAfterFight[2]),
+            new KeyValuePair<string, Func<ConfigEntryBase>>("Пополнять заряды после боя", () => Plugin.CfgChargesAfterFight),
+            new KeyValuePair<string, Func<ConfigEntryBase>>("«Кто в игре»: по кланам", () => Plugin.CfgOnlineByClan),
         };
+
+        private static readonly List<string> Sections = new List<string>();
+
+        internal static void Also(string title, Func<ConfigEntryBase> entry)
+        {
+            if (!string.IsNullOrEmpty(title) && entry != null) Extra.Add(new KeyValuePair<string, Func<ConfigEntryBase>>(title, entry));
+        }
+
+        internal static void AlsoSection(string section)
+        {
+            if (!string.IsNullOrEmpty(section) && !Sections.Contains(section)) Sections.Add(section);
+        }
 
         private static ConfigEntry<string> _last;
         private static bool _done;
@@ -38,11 +54,13 @@ namespace NewAgeQoL
                 string url = Mail.Where("/prefs");
                 string box = Mail.Box;
                 if (url.Length == 0 || box.Length == 0) return;
-                string data = Snapshot();
+                var names = new SortedDictionary<string, string>(StringComparer.Ordinal);
+                string data = Snapshot(names);
                 if (data.Length == 0) return;
-                string mark = Mark(data);
+                string named = Lines(names);
+                string mark = Mark(data + "\n" + named);
                 if (mark == (_last.Value ?? "")) return;
-                Plugin.Instance.StartCoroutine(Send(url, box, Chars.Who, data, mark));
+                Plugin.Instance.StartCoroutine(Send(url, box, Chars.Who, data, named, mark));
             }
             catch (Exception e) { Plugin.Caught("[prefs] " + e.Message); }
         }
@@ -58,30 +76,57 @@ namespace NewAgeQoL
             }
         }
 
-        private static string Snapshot()
+        private static string Snapshot(SortedDictionary<string, string> names)
         {
             var all = new SortedDictionary<string, string>(StringComparer.Ordinal);
-            Take(all, Plugin.Instance.Config);
-            if (Chars.Current != null) Take(all, Chars.Current);
+            foreach (var pair in Settings.Shared()) Put(all, names, pair.Key, pair.Value);
+            foreach (var pair in Extra)
+            {
+                ConfigEntryBase entry = null;
+                try { entry = pair.Value(); }
+                catch { entry = null; }
+                Put(all, names, pair.Key, entry);
+            }
+            if (Chars.Current != null)
+                foreach (var pair in Chars.Current)
+                    if (pair.Value != null && Sections.Contains(pair.Key.Section)) Put(all, names, Title(pair.Value), pair.Value);
+            return Lines(all);
+        }
+
+        private static string Lines(SortedDictionary<string, string> map)
+        {
             var text = new StringBuilder();
-            foreach (var pair in all) text.Append(pair.Key).Append('=').Append(pair.Value).Append('\n');
+            foreach (var pair in map) text.Append(pair.Key).Append('=').Append(pair.Value).Append('\n');
             return text.ToString();
         }
 
-        private static void Take(SortedDictionary<string, string> all, ConfigFile file)
+        private static string Title(ConfigEntryBase entry)
         {
-            foreach (var pair in file)
-            {
-                if (all.Count >= Most) return;
-                var def = pair.Key;
-                if (!Plain(def.Section) || !Plain(def.Key)) continue;
-                string key = def.Section + "/" + def.Key;
-                if (Skip.Contains(key) || Chars.Marked(def.Section, def.Key)) continue;
-                object value = pair.Value != null ? pair.Value.BoxedValue : null;
-                if (value is bool on) all[key] = on ? "on" : "off";
-                else if (value is float f && !float.IsNaN(f) && !float.IsInfinity(f) && Math.Abs(f) < 1000000f)
-                    all[key] = f.ToString("0.##", CultureInfo.InvariantCulture);
-            }
+            string text = entry.Description != null ? entry.Description.Description ?? "" : "";
+            int end = text.IndexOfAny(new[] { '.', '\n' });
+            if (end > 0) text = text.Substring(0, end);
+            text = text.Trim();
+            return text.Length > 90 ? text.Substring(0, 90).TrimEnd() + "…" : text;
+        }
+
+        private static void Put(SortedDictionary<string, string> all, SortedDictionary<string, string> names, string title, ConfigEntryBase entry)
+        {
+            if (entry == null || all.Count >= Most) return;
+            var def = entry.Definition;
+            if (!Plain(def.Section) || !Plain(def.Key) || Chars.Marked(def.Section, def.Key)) return;
+            string key = def.Section + "/" + def.Key;
+            if (all.ContainsKey(key)) return;
+            object value = entry.BoxedValue;
+            string text = null;
+            if (value is bool on) text = on ? "on" : "off";
+            else if (value is int n && Math.Abs(n) < 10000000) text = n.ToString(CultureInfo.InvariantCulture);
+            else if (value is float f && !float.IsNaN(f) && !float.IsInfinity(f) && Math.Abs(f) < 1000000f)
+                text = f.ToString("0.##", CultureInfo.InvariantCulture);
+            if (text == null) return;
+            all[key] = text;
+            string label = (title ?? "").Replace('\n', ' ').Replace('\r', ' ').Replace('=', '-').Trim();
+            if (label.Length > 120) label = label.Substring(0, 120);
+            if (label.Length > 0) names[key] = label;
         }
 
         private static bool Plain(string name)
@@ -92,13 +137,14 @@ namespace NewAgeQoL
             return true;
         }
 
-        private static IEnumerator Send(string url, string box, int who, string data, string mark)
+        private static IEnumerator Send(string url, string box, int who, string data, string named, string mark)
         {
             var form = new WWWForm();
             form.AddField("box", box);
             form.AddField("v", Mail.Version);
             form.AddField("id", who.ToString(CultureInfo.InvariantCulture));
             form.AddField("data", data);
+            form.AddField("names", named);
             var req = UnityWebRequest.Post(url, form);
             req.timeout = 15;
             req.redirectLimit = 0;

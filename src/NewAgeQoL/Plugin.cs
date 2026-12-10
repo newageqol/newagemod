@@ -9,7 +9,7 @@ namespace NewAgeQoL
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "newage.qol";
-        public const string Version = "0.72.0";
+        public const string Version = "0.73.0";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
@@ -30,7 +30,6 @@ namespace NewAgeQoL
         internal static ConfigEntry<string> CfgContractsIconImage;
         internal static ConfigEntry<string> CfgContractCache;
         internal static ConfigEntry<string> CfgRecipeIconTabs;
-        internal static ConfigEntry<bool> CfgFlaskFillToMax;
         internal static ConfigEntry<bool> CfgFlaskAfterFight;
         internal static readonly ConfigEntry<bool>[] CfgVitalAfterFight = new ConfigEntry<bool>[3];
         internal static ConfigEntry<bool> CfgChargesAfterFight;
@@ -87,7 +86,6 @@ namespace NewAgeQoL
 
         internal static ConfigEntry<string> CfgEffectsWindow;
         internal static ConfigEntry<bool> CfgHelpFolded;
-        internal static ConfigEntry<bool> CfgTravelButton;
         internal static ConfigEntry<string> CfgTravelSpots;
         internal static ConfigEntry<string> CfgTravelGates;
         internal static ConfigEntry<int> CfgTravelTown;
@@ -143,8 +141,6 @@ namespace NewAgeQoL
             CfgContractCache = Config.Bind("Inventory", "ContractNumberCache", "",
                 "Узнанные номера контрактов в виде «id:номер» через запятую. Заполняется сама и нужна, чтобы вкладка «Контракты» сразу открывалась по порядку, не дожидаясь названий с сервера.");
 
-            Chars.Own("Flasks", "FillToMax", true,
-                "ВКЛ: жизнь/мана/энергия — пить до ПОЛНОГО (после каждого глотка мод ждёт обновления полосы и останавливается, как только она заполнилась); грибы — пока сервер даёт, но не больше 20 штук за нажатие. ВЫКЛ: любая кнопка использует ровно ОДНУ штуку за нажатие.", e => CfgFlaskFillToMax = e);
             Chars.Own("Flasks", "RefillAfterFight", false,
                 "Старая общая настройка «Пить после боя» для жизни, маны и энергии сразу. Больше не используется: при обновлении мод перенёс её в RefillLifeAfterFight, RefillManaAfterFight и RefillEnergyAfterFight.", e => CfgFlaskAfterFight = e);
             Chars.Own("Flasks", "RefillLifeAfterFight", false,
@@ -189,10 +185,8 @@ namespace NewAgeQoL
             CfgBlockButton = Config.Bind("Combat", "BlockButton", true,
                 "Кнопка блока на панели боя рядом с ударом: блок на голову и, если хватает очков действия, на одну случайную точку.");
             CfgSharePrefs = Config.Bind("Report", "SharePrefs", true,
-                "Раз за запуск игры отправлять разработчику настройки мода: только переключатели и числа, номер персонажа и версию мода. Пароли, ники, тексты и переписка не отправляются. Выключено — мод ничего не отправляет.");
+                "Раз за запуск игры отправлять разработчику настройки мода: только то, что игрок выбирает сам (строки окна «Настройки мода» и переключатели в окнах мода) с их названиями, номер персонажа и версию мода. Служебные значения не отправляются. Пароли, ники, тексты и переписка не отправляются. Выключено — мод ничего не отправляет.");
 
-            Chars.Own("Travel", "ShowButton", true,
-                "Кнопка похода со списком точек: мод сам вернётся в город, выйдет во внешний мир и доведёт до выбранной точки. Дорогу видно строкой рядом с кнопкой, повторное нажатие пункта останавливает поход.", e => CfgTravelButton = e);
             Chars.Own("Travel", "Spots",
                 "Скорпионы@1002:19, Баньши@1002:52, Сокрушители@1002:38, Тигры@1002:21, Зомби@1002:51, Ифриты@1002:34, "
                 + "Рыцари смерти@1003:47, Наги@1003:63, Сатиры@1003:31, "
