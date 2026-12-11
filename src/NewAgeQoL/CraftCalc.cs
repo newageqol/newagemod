@@ -105,6 +105,11 @@ namespace NewAgeQoL
         private static Text _note;
         private static int _seenData;
         private static float _iconsAt;
+        private static readonly List<DropView> Shown = new List<DropView>();
+        private static readonly Dictionary<int, long> BagSnap = new Dictionary<int, long>();
+        private static CanvasGroup _veil;
+        private static float _openedAt;
+        private static int _veilUntil;
 
         internal static void Show()
         {
@@ -135,6 +140,8 @@ namespace NewAgeQoL
                 Recount();
                 Flasks.RequestScan();
                 Artifacts.RequestStorage();
+                Trades.AskCraft();
+                _openedAt = Time.unscaledTime;
                 Plugin.Trace("[craft] window opened: items " + Things.Count + ", in cart " + Cart.Count + ", at storage " + Artifacts.NearStorage());
             }
             catch (Exception e) { Plugin.Fault("[craft] window: " + e); Close(); }
@@ -244,6 +251,7 @@ namespace NewAgeQoL
         {
             if (_canvasGo == null) return;
             Shrink();
+            if (_veil != null && _veil.alpha < 1f && Time.frameCount >= _veilUntil) _veil.alpha = 1f;
             if (_seenData != RecipeData.Version) Reload();
             if (_filterAt > 0f && Time.unscaledTime >= _filterAt)
             {

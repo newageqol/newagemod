@@ -96,21 +96,38 @@ namespace NewAgeQoL
             Recount();
         }
 
-        private static void DropRow(int id, long count)
+        private sealed class DropView
         {
+            internal int Id;
+            internal int Depth;
+            internal bool Part;
+            internal float Gap;
+            internal float NameW;
+            internal Image Back;
+            internal Text Name;
+            internal Text Sub;
+            internal Text Amount;
+            internal Text Rest;
+        }
+
+        private static DropView BuildDrop(Spec spec)
+        {
+            int id = spec.Id;
             var info = RecipeData.Thing(id);
             int rarity = info != null ? info.Rarity : 0;
-            long mine = Mine(id);
-            bool enough = mine >= count;
+            var view = new DropView { Id = id, Depth = spec.Depth, Part = spec.Tree != null, Gap = spec.Depth * 18f };
             var rt = Plain(_drops, "drop" + id, 30f);
-            if (enough) rt.GetComponent<Image>().color = WardrobeLook.Mix(WardrobeLook.Tab, WardrobeLook.Good, 0.32f);
+            view.Back = rt.GetComponent<Image>();
             float w = CartW - 16f;
+            view.NameW = w - 34f - 156f - view.Gap;
 
-            Icon(rt, info != null ? info.Image : null, 4f, 3f, 24f, rarity, id);
-            var name = Say(rt, global::NewAgeQoL.Lang.Game(RecipeData.ThingName(id)), 13, FontStyle.Normal, WardrobeData.RarityColor(rarity), TextAnchor.MiddleLeft);
-            Wardrobe.At(name.rectTransform, 34f, 0f, w - 34f - 156f, 30f);
-            name.horizontalOverflow = HorizontalWrapMode.Wrap;
-            Fit(name, 9, 13);
+            Icon(rt, info != null ? info.Image : null, 4f + view.Gap, 3f, 24f, rarity, id);
+            view.Name = Say(rt, global::NewAgeQoL.Lang.Game(RecipeData.ThingName(id)), 13, view.Part ? FontStyle.Bold : FontStyle.Normal, WardrobeData.RarityColor(rarity), TextAnchor.MiddleLeft);
+            view.Name.horizontalOverflow = HorizontalWrapMode.Wrap;
+            Fit(view.Name, 9, 13);
+            view.Sub = Say(rt, "", 10, FontStyle.Normal, WardrobeLook.Label, TextAnchor.MiddleLeft);
+            Wardrobe.At(view.Sub.rectTransform, 34f + view.Gap, 16f, view.NameW, 13f);
+            Fit(view.Sub, 8, 10);
 
             var look = Wardrobe.Arrow(rt, "", () => MarketLook.Show(id, global::NewAgeQoL.Lang.Game(RecipeData.ThingName(id))));
             Wardrobe.At((RectTransform)look.transform, w - 150f, 4f, 22f, 22f);
@@ -132,18 +149,49 @@ namespace NewAgeQoL
                     ? global::NewAgeQoL.Lang.T("Купить в магазине, у которого стоите")
                     : global::NewAgeQoL.Lang.T("Купить: когда стоите на рынке или в магазине, где её продают");
 
-            var amount = Say(rt, mine.ToString(CultureInfo.InvariantCulture) + " / " + count.ToString(CultureInfo.InvariantCulture), 13, FontStyle.Bold,
-                enough ? WardrobeLook.Good : WardrobeLook.Bright, TextAnchor.MiddleRight);
-            Wardrobe.At(amount.rectTransform, w - 124f, 1f, 118f, 16f);
-            Fit(amount, 9, 13);
-            string left = enough ? global::NewAgeQoL.Lang.T("хватает")
-                : global::NewAgeQoL.Lang.F("не хватает {0}", count - mine);
-            var rest = Say(rt, left, 10, FontStyle.Bold, enough ? WardrobeLook.Good : WardrobeLook.Accent, TextAnchor.MiddleRight);
-            Wardrobe.At(rest.rectTransform, w - 124f, 16f, 118f, 13f);
-            Fit(rest, 8, 10);
+            view.Amount = Say(rt, "", 13, FontStyle.Bold, WardrobeLook.Bright, TextAnchor.MiddleRight);
+            Wardrobe.At(view.Amount.rectTransform, w - 124f, 1f, 118f, 16f);
+            Fit(view.Amount, 9, 13);
+            view.Rest = Say(rt, "", 10, FontStyle.Bold, WardrobeLook.Accent, TextAnchor.MiddleRight);
+            Wardrobe.At(view.Rest.rectTransform, w - 124f, 16f, 118f, 13f);
+            Fit(view.Rest, 8, 10);
+            return view;
         }
 
-        private static long Mine(int id) => (long)Flasks.QtyOf(id) + Storage.QtyOf(id);
+        private static void PaintDrop(DropView view, Spec spec)
+        {
+            if (view.Back == null) return;
+            long count = spec.Total;
+            long mine = Mine(spec.Id);
+            bool enough = mine >= count;
+            view.Back.color = enough ? WardrobeLook.Mix(WardrobeLook.Tab, WardrobeLook.Good, 0.32f)
+                : spec.Depth > 0 ? WardrobeLook.Mix(WardrobeLook.Tab, WardrobeLook.Field, 0.5f)
+                : WardrobeLook.Tab;
+            bool warn;
+            string note = PartNote(spec.Id, count, spec.Here, spec.Tree, out warn);
+            bool noted = note.Length > 0;
+            Wardrobe.At(view.Name.rectTransform, 34f + view.Gap, 0f, view.NameW, noted ? 17f : 30f);
+            if (view.Sub.gameObject.activeSelf != noted) view.Sub.gameObject.SetActive(noted);
+            view.Sub.text = note;
+            view.Sub.color = warn ? WardrobeLook.Accent : WardrobeLook.Label;
+            view.Amount.text = mine.ToString(CultureInfo.InvariantCulture) + " / " + count.ToString(CultureInfo.InvariantCulture);
+            view.Amount.color = enough ? WardrobeLook.Good : WardrobeLook.Bright;
+            view.Rest.text = enough ? global::NewAgeQoL.Lang.T("хватает")
+                : view.Part ? global::NewAgeQoL.Lang.F("скрафтить {0}", count - mine)
+                : global::NewAgeQoL.Lang.F("не хватает {0}", count - mine);
+            view.Rest.color = enough ? WardrobeLook.Good : WardrobeLook.Accent;
+        }
+
+        private static long Mine(int id) => Bag(id) + Storage.QtyOf(id);
+
+        private static long Bag(int id)
+        {
+            long had;
+            if (Flasks.Scanning && BagSnap.TryGetValue(id, out had)) return had;
+            long now = Flasks.QtyOf(id);
+            if (!Flasks.Scanning) BagSnap[id] = now;
+            return now;
+        }
 
         private static string OwnedKey()
         {
@@ -152,6 +200,8 @@ namespace NewAgeQoL
             foreach (int id in DropIds) key.Append(',').Append(Mine(id));
             foreach (int id in RecipeIds) key.Append(',').Append(Mine(id));
             key.Append(Artifacts.NearStorage() ? ",box" : ",far");
+            key.Append(",c").Append(Trades.Craft.ToString(CultureInfo.InvariantCulture));
+            key.Append(BagWait() ? ",wait" : ",bag");
             return key.ToString();
         }
 

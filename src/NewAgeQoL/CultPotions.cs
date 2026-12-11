@@ -204,6 +204,7 @@ namespace NewAgeQoL
         {
             var list = msg as UserProfessionListResponseMessage;
             if (list == null || list.Items == null) return;
+            Trades.Learn(list);
             _mine = 0;
             double favor = 0d;
             foreach (var item in list.Items)

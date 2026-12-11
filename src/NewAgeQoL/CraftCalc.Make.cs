@@ -32,50 +32,100 @@ namespace NewAgeQoL
         {
             Save();
             if (_cart == null || _drops == null) return;
-            Clear(_cart);
-            Clear(_drops);
+            int who = Friends.Mine();
+            if (who != _snapWho)
+            {
+                BagSnap.Clear();
+                _snapWho = who;
+            }
             Prune();
-            BinTabs();
-            foreach (var line in Cart) CartRow(line);
-            if (Cart.Count == 0) Note(_cart, global::NewAgeQoL.Lang.T("Пусто — выбери вещь и нажми «В корзину»"));
-            FitCart();
+            string cartShape = CartShape();
+            if (!ReferenceEquals(_cart, _cartBuilt) || cartShape != _cartShape)
+            {
+                Clear(_cart);
+                BinTabs();
+                foreach (var line in Cart) CartRow(line);
+                if (Cart.Count == 0) Note(_cart, global::NewAgeQoL.Lang.T("Пусто — выбери вещь и нажми «В корзину»"));
+                FitCart();
+                _cartBuilt = _cart;
+                _cartShape = cartShape;
+            }
 
             var drops = new Dictionary<int, long>();
-            Sum(drops, new Dictionary<int, long>(), null);
+            var tree = new Plot();
+            Sum(drops, new Dictionary<int, long>(), null, tree);
             var order = new List<int>(drops.Keys);
-            var full = new HashSet<int>();
-            foreach (int id in order)
-                if (Mine(id) >= drops[id]) full.Add(id);
-            order.Sort((a, b) =>
-            {
-                int byFull = full.Contains(a).CompareTo(full.Contains(b));
-                return byFull != 0 ? byFull : string.Compare(RecipeData.ThingName(a), RecipeData.ThingName(b), StringComparison.CurrentCultureIgnoreCase);
-            });
             int ready = 0;
-            DropIds.Clear();
             foreach (int id in order)
-            {
-                DropIds.Add(id);
                 if (Mine(id) >= drops[id]) ready++;
-                DropRow(id, drops[id]);
+            DropIds.Clear();
+            var specs = new List<Spec>();
+            bool wait = Cart.Count > 0 && BagWait();
+            if (!wait) Branch(tree, drops, specs);
+            bool none = !wait && Cart.Count > 0 && drops.Count == 0;
+            bool remark = !wait && order.Count > 0;
+            string dropShape = (wait ? "w" : "") + DropShape(specs, none, remark);
+            if (!ReferenceEquals(_drops, _dropsBuilt) || dropShape != _dropShape)
+            {
+                Clear(_drops);
+                Shown.Clear();
+                _remark = null;
+                foreach (var spec in specs) Shown.Add(BuildDrop(spec));
+                if (wait) Note(_drops, global::NewAgeQoL.Lang.T("Читаю инвентарь…"));
+                if (none) Note(_drops, global::NewAgeQoL.Lang.T("Дропа не нужно"));
+                if (remark)
+                {
+                    Remark(_drops, "");
+                    _remark = _drops.GetChild(_drops.childCount - 1).GetComponentInChildren<Text>(true);
+                }
+                _dropsBuilt = _drops;
+                _dropShape = dropShape;
             }
-            if (Cart.Count > 0 && drops.Count == 0) Note(_drops, global::NewAgeQoL.Lang.T("Дропа не нужно"));
-            if (order.Count > 0) Remark(_drops, StorageNote());
-            _ownedSaid = OwnedKey();
+            for (int i = 0; i < specs.Count && i < Shown.Count; i++) PaintDrop(Shown[i], specs[i]);
+            if (_remark != null) _remark.text = StorageNote();
             if (_dropTitle != null)
-                _dropTitle.text = order.Count > 0
+                _dropTitle.text = !wait && order.Count > 0
                     ? global::NewAgeQoL.Lang.F("Всего дропа · собрано {0} из {1}", ready, order.Count)
                     : global::NewAgeQoL.Lang.T("Всего дропа");
             MakeLook();
+            _ownedSaid = OwnedKey();
             Icons();
         }
 
-        private static float Sum(Dictionary<int, long> drops, Dictionary<int, long> made, List<int> order)
+        private static RectTransform _cartBuilt;
+        private static RectTransform _dropsBuilt;
+        private static string _cartShape;
+        private static string _dropShape;
+        private static Text _remark;
+        private static int _snapWho;
+
+        private static bool BagWait() => !Flasks.HasBag && Time.unscaledTime - _openedAt < 6f;
+
+        private static string CartShape()
+        {
+            var key = new StringBuilder(Dump());
+            foreach (var line in Cart)
+            {
+                int index;
+                key.Append('|').Append(line.Id).Append(':').Append(Variants.TryGetValue(line.Id, out index) ? index : -1);
+            }
+            return key.ToString();
+        }
+
+        private static string DropShape(List<Spec> specs, bool none, bool remark)
+        {
+            var key = new StringBuilder(none ? "n" : "-").Append(remark ? "r" : "-");
+            foreach (var spec in specs)
+                key.Append('|').Append(spec.Id).Append(':').Append(spec.Depth).Append(spec.Tree != null ? "p" : "");
+            return key.ToString();
+        }
+
+        private static float Sum(Dictionary<int, long> drops, Dictionary<int, long> made, List<int> order, Plot tree = null)
         {
             var demand = new Dictionary<int, long>();
             foreach (var line in Cart)
             {
-                var recipe = Variant(line.Id);
+                var recipe = Owned(line.Id);
                 Add(demand, line.Id, (long)line.Count * Math.Max(1, recipe != null ? recipe.ResultCount : 1));
             }
             var edges = new Dictionary<int, List<int>>();
@@ -83,11 +133,12 @@ namespace NewAgeQoL
             var reach = new List<int>(demand.Keys);
             var seen = new HashSet<int>(reach);
             var roots = new HashSet<int>(reach);
+            if (tree != null) tree.Roots.UnionWith(roots);
             for (int i = 0; i < reach.Count; i++)
             {
                 int thing = reach[i];
                 if (!roots.Contains(thing) && !Crafted(thing)) continue;
-                var recipe = Variant(thing);
+                var recipe = Owned(thing);
                 if (recipe == null) continue;
                 var next = new List<int>();
                 foreach (var part in recipe.Parts)
@@ -124,16 +175,28 @@ namespace NewAgeQoL
                     if (need > 0) Add(drops, one, need);
                     continue;
                 }
-                var recipe = Variant(one);
+                if (tree != null && !roots.Contains(one)) tree.Want[one] = need;
+                if (need > 0 && !roots.Contains(one))
+                {
+                    long stock = Math.Min(need, Mine(one));
+                    if (stock > 0)
+                    {
+                        Add(drops, one, stock);
+                        need -= stock;
+                    }
+                }
+                var recipe = Owned(one);
                 long runs = need <= 0 ? 0 : (need + Math.Max(1, recipe.ResultCount) - 1) / Math.Max(1, recipe.ResultCount);
                 if (runs > 0)
                 {
                     Add(made, one, runs);
+                    if (tree != null) tree.Made[one] = runs;
                     if (order != null && !order.Contains(one)) order.Add(one);
                     price += runs * Price(recipe);
                     foreach (var part in recipe.Parts)
                     {
                         long more = part.Count * runs;
+                        if (tree != null && part.Id != one) tree.Kid(one, part.Id, more);
                         if (part.Id == one || done.Contains(part.Id)) Add(drops, part.Id, more);
                         else Add(demand, part.Id, more);
                     }
@@ -161,7 +224,7 @@ namespace NewAgeQoL
             var steps = new List<Stage>();
             for (int i = order.Count - 1; i >= 0; i--)
             {
-                var recipe = Variant(order[i]);
+                var recipe = Owned(order[i]);
                 long runs;
                 if (recipe == null || !made.TryGetValue(order[i], out runs) || runs <= 0) continue;
                 steps.Add(new Stage { Recipe = recipe, Runs = runs });
@@ -175,7 +238,27 @@ namespace NewAgeQoL
             return steps;
         }
 
-        private static long Reach(int id, bool box) => (long)Flasks.QtyOf(id) + (box ? Storage.QtyOf(id) : 0);
+        private static Recipe Owned(int thing)
+        {
+            var chosen = Variant(thing);
+            if (chosen == null || Bag(chosen.Id) > 0) return chosen;
+            var list = RecipeData.Making(thing);
+            var kept = default(Recipe);
+            foreach (var one in list)
+            {
+                if (Bag(one.Id) > 0) return one;
+                if (kept == null && Storage.QtyOf(one.Id) > 0) kept = one;
+            }
+            if (Storage.QtyOf(chosen.Id) > 0) return chosen;
+            if (kept != null) return kept;
+            int craft = Trades.Craft;
+            if (craft != 0 && chosen.Profession != craft)
+                foreach (var one in list)
+                    if (one.Profession == craft) return one;
+            return chosen;
+        }
+
+        private static long Reach(int id, bool box) => Bag(id) + (box ? Storage.QtyOf(id) : 0);
 
         private static List<string> Lacks(Dictionary<int, long> need, Func<int, long> have)
         {
@@ -212,6 +295,7 @@ namespace NewAgeQoL
         {
             if (_making) { why = _makeState; return false; }
             if (Cart.Count == 0) { why = global::NewAgeQoL.Lang.T("Корзина пуста"); return false; }
+            if (BagWait()) { why = global::NewAgeQoL.Lang.T("Читаю инвентарь…"); return false; }
             var need = new Dictionary<int, long>();
             var steps = Plan(need);
             if (steps.Count == 0) { why = global::NewAgeQoL.Lang.T("В корзине нечего крафтить"); return false; }

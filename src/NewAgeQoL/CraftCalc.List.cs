@@ -15,7 +15,10 @@ namespace NewAgeQoL
         private static void Build()
         {
             Close();
-            var go = new GameObject("QoLCraftCalc", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            var go = new GameObject("QoLCraftCalc", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(CanvasGroup));
+            _veil = go.GetComponent<CanvasGroup>();
+            _veil.alpha = 0f;
+            _veilUntil = Time.frameCount + 2;
             _canvasGo = go;
             var canvas = go.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;

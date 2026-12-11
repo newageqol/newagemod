@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using BepInEx.Configuration;
@@ -303,6 +303,8 @@ namespace NewAgeQoL
         }
 
         internal static bool Scanning => _scanBusy;
+
+        internal static bool HasBag => Fresh;
 
         internal static bool Refilling => _refillAt > 0f || _refilling;
 

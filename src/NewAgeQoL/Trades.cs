@@ -16,9 +16,45 @@ namespace NewAgeQoL
             get { return Plugin.CfgTradeTotal == null || Plugin.CfgTradeTotal.Value; }
         }
 
+        private static readonly Dictionary<int, int> Levels = new Dictionary<int, int>();
+        private static float _askedAt = -999f;
+
+        internal static bool CraftKnown => Levels.Count > 0;
+
+        internal static int Craft
+        {
+            get
+            {
+                int best = 0, top = 0;
+                foreach (var pair in Levels)
+                    if (pair.Value > top) { top = pair.Value; best = pair.Key; }
+                return best;
+            }
+        }
+
+        internal static void Learn(UserProfessionListResponseMessage list)
+        {
+            if (list == null || list.Items == null) return;
+            Levels.Clear();
+            foreach (var item in list.Items)
+            {
+                if (item == null || item.ProfessionId < 8 || item.ProfessionId > 10) continue;
+                Levels[item.ProfessionId] = Math.Max(0, item.CurrentLevel);
+            }
+        }
+
+        internal static void AskCraft()
+        {
+            if (CraftKnown || UnityEngine.Time.unscaledTime - _askedAt < 60f) return;
+            _askedAt = UnityEngine.Time.unscaledTime;
+            try { NetworkConnection.Instance.SendRequest(new UserProfessionListRequest()); }
+            catch (Exception e) { Plugin.Caught("[professions] request: " + e.Message); }
+        }
+
         internal static void Keep(UserProfessionListResponseMessageItem item, bool whole)
         {
             if (item == null) return;
+            if (item.ProfessionId >= 8 && item.ProfessionId <= 10) Levels[item.ProfessionId] = Math.Max(0, item.CurrentLevel);
             Whole[item.ProfessionId] = item.CurrentValue.GetValueOrDefault();
             Round[item.ProfessionId] = whole;
         }
