@@ -9,7 +9,7 @@ namespace NewAgeQoL
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "newage.qol";
-        public const string Version = "0.73.0";
+        public const string Version = "0.74.0";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
@@ -70,7 +70,6 @@ namespace NewAgeQoL
         internal static ConfigEntry<float> CfgPmVolume;
         internal static ConfigEntry<bool> CfgTaskbarBlink;
         internal static ConfigEntry<bool> CfgDesktopToasts;
-        internal static ConfigEntry<bool> CfgQuickExit;
         internal static ConfigEntry<string> CfgSpellOrder;
         internal static ConfigEntry<float> CfgMusicVolume;
         internal static ConfigEntry<float> CfgSmallScreen;
@@ -120,7 +119,6 @@ namespace NewAgeQoL
             }
             Health.Listen();
             UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnScene;
-            QuickExit.Arm();
             Chars.Home(Config);
             Lang.Bind(Config);
             AssetSync.Boot();
@@ -248,8 +246,6 @@ namespace NewAgeQoL
                 "Сколько вещей из основного набора лежало в сумке до запасного набора, пары «номер вещи:количество». При возврате они не считаются частью основного набора, поэтому весь набор забирается из хранилища. Заполняется само.", e => CfgManikinSpare = e);
             Chars.Fresh("Artifacts", "StorageCache", "",
                 "Что мод в последний раз видел в хранилище, пары «номер вещи:количество». Нужно, чтобы окно запасного набора показывало вещи из хранилища, когда ты не в нём. Заполняется само.", e => CfgStorageCache = e);
-            CfgQuickExit = Config.Bind("Mod", "QuickExit", true,
-                "Быстрый выход: когда игра всё сохранила и Unity дописала лог, процесс завершается сразу, а не освобождает память ещё 10–20 секунд. Иначе повторный запуск пишет, что игра ещё запущена.");
             CfgOnlineClanCache = Config.Bind("Online", "ClanIconCache", "",
                 "Узнанные коды значков кланов для окна «Кто в игре» в виде «значок:код» через запятую. Заполняется само, чтобы значки появлялись сразу.");
             CfgOnlineClanNames = Config.Bind("Online", "ClanNameCache", "",

@@ -39,7 +39,10 @@ namespace NewAge2D
         readonly RenderTexture[] _mips = new RenderTexture[6];
         RenderTexture _probe;
         Color _grade = Color.white;
-        float _night, _target, _gain = 1f, _goal = 1f, _next;
+        const int Readings = 4;
+
+        float _night, _target, _gain = 1f, _goal = 1f, _next, _sum;
+        int _count;
         bool _asked, _seen;
 
         internal static float Gain = 1f;
@@ -71,7 +74,7 @@ namespace NewAge2D
 
         void Measure(RenderTexture src)
         {
-            if (_night < 0.01f || _target <= 0f || _asked || Time.unscaledTime < _next || !SystemInfo.supportsAsyncGPUReadback) return;
+            if (_night < 0.01f || _target <= 0f || _asked || _count >= Readings || Time.unscaledTime < _next || !SystemInfo.supportsAsyncGPUReadback) return;
             if (_probe == null) _probe = new RenderTexture(32, 18, 0, RenderTextureFormat.ARGBFloat) { name = "NewAge2D.Exposure" };
             Graphics.Blit(src, _probe);
             _asked = true;
@@ -86,9 +89,12 @@ namespace NewAge2D
             var px = req.GetData<Color>();
             double sum = 0;
             for (int i = 0; i < px.Length; i++) sum += Mathf.Min(4f, 0.2126f * px[i].r + 0.7152f * px[i].g + 0.0722f * px[i].b);
-            float mean = (float)(sum / Mathf.Max(1, px.Length));
+            _sum += (float)(sum / Mathf.Max(1, px.Length));
+            _count++;
+            float mean = _sum / _count;
             _goal = Mathf.Lerp(1f, Mathf.Clamp(Mathf.Sqrt(_target / Mathf.Max(mean, 1e-3f)), 0.65f, 1.5f), _night);
-            if (!_seen) { _gain = _goal; _seen = true; Plugin.Say($"[arena3d] night exposure: frame brightness {mean:0.000}, target {_target:0.000}, gain {_goal:0.00}"); }
+            if (!_seen) { _gain = _goal; _seen = true; }
+            if (_count >= Readings) Plugin.Say($"[arena3d] night exposure fixed: frame brightness {mean:0.000}, target {_target:0.000}, gain {_goal:0.00}");
         }
 
         void Update()

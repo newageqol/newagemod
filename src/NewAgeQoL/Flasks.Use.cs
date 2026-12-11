@@ -220,12 +220,14 @@ namespace NewAgeQoL
         {
             _refilling = true;
             var lines = new List<string>();
+            var found = new string[Rows];
+            int pending = 0;
             try
             {
                 for (int row = 0; row < Rows; row++)
                 {
                     if (!On(row < 3 ? Plugin.CfgVitalAfterFight[row] : Plugin.CfgChargesAfterFight)) continue;
-                    if (SideButtons.InCombat()) yield break;
+                    if (SideButtons.InCombat()) break;
                     if (!Gauge(row, out int cur, out int max) || cur >= max) continue;
                     string title = Lang.T(Titles[row]);
                     if (!Shown(row))
@@ -239,22 +241,27 @@ namespace NewAgeQoL
                     }
                     if (RowBusy[row]) continue;
                     Tell("after fight: refilling " + Titles[row] + " from " + cur + " / " + max);
-                    int drunk = 0;
-                    bool empty = false;
-                    yield return Plugin.Instance.StartCoroutine(UseRoutine(row, 0, (used, ranOut) => { drunk = used; empty = ranOut; }));
-                    if (empty)
-                        lines.Add(row < 3
+                    int at = row;
+                    pending++;
+                    Plugin.Instance.StartCoroutine(UseRoutine(row, 0, (drunk, empty) =>
+                    {
+                        pending--;
+                        if (!empty) return;
+                        found[at] = at < 3
                             ? (drunk > 0
                                 ? Lang.F("{0}: банки кончились — выпито {1} шт.", title, drunk)
                                 : Lang.F("{0}: банок в сумке нет.", title))
                             : (drunk > 0
                                 ? Lang.F("{0}: заряды кончились — использовано {1} шт.", title, drunk)
-                                : Lang.F("{0}: зарядов в сумке нет.", title)));
+                                : Lang.F("{0}: зарядов в сумке нет.", title));
+                    }));
                 }
+                while (pending > 0) yield return null;
             }
             finally
             {
                 _refilling = false;
+                foreach (var one in found) if (one != null) lines.Add(one);
                 if (lines.Count > 0) Notice.Show(Lang.T("Пополнение после боя") + System.Environment.NewLine + string.Join(System.Environment.NewLine, lines), 7f);
             }
         }
