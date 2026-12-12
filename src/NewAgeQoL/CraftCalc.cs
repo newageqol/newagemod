@@ -140,7 +140,7 @@ namespace NewAgeQoL
                 Recount();
                 Flasks.RequestScan();
                 Artifacts.RequestStorage();
-                Trades.AskCraft();
+                Trades.AskCraft(true);
                 _openedAt = Time.unscaledTime;
                 Plugin.Trace("[craft] window opened: items " + Things.Count + ", in cart " + Cart.Count + ", at storage " + Artifacts.NearStorage());
             }
@@ -180,6 +180,20 @@ namespace NewAgeQoL
         }
 
         internal static bool IsOpen => _canvasGo != null;
+
+        private static int _results;
+
+        internal static void Result(CraftResultDialog dialog)
+        {
+            if (_canvasGo == null || dialog == null) return;
+            _results++;
+            Under(true);
+            dialog.OnDialogDestroy += () =>
+            {
+                _results = Math.Max(0, _results - 1);
+                if (_results == 0) Under(false);
+            };
+        }
 
         internal static void Under(bool low)
         {
@@ -373,5 +387,15 @@ namespace NewAgeQoL
         private static float _ownedAt;
 
         private static Func<string> _hoverNote;
+    }
+
+    [HarmonyLib.HarmonyPatch(typeof(CraftResultDialog), "InitializeDialog")]
+    internal static class CraftResultUnderPatch
+    {
+        private static void Postfix(CraftResultDialog __instance)
+        {
+            try { CraftCalc.Result(__instance); }
+            catch (Exception slip) { Plugin.Slip("[CraftCalc.Result]", slip); }
+        }
     }
 }

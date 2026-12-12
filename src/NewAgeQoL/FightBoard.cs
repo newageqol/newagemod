@@ -88,7 +88,7 @@ namespace NewAgeQoL
                 if (item.Fight || item.Id != id || item.Room != room || Time.unscaledTime - item.At > 60f) continue;
                 players = item.Players;
                 max = item.Max;
-                return players > 0 && max > 0;
+                return players >= 0 && max > 0;
             }
             return false;
         }

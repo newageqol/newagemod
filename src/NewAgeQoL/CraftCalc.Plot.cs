@@ -34,6 +34,7 @@ namespace NewAgeQoL
             internal long Total;
             internal long Here;
             internal int Depth;
+            internal bool Apart;
             internal Plot Tree;
         }
 
@@ -62,10 +63,10 @@ namespace NewAgeQoL
             var order = new List<int>(here.Keys);
             order.Sort((a, b) =>
             {
+                int byPart = tree.Part(a).CompareTo(tree.Part(b));
+                if (byPart != 0) return byPart;
                 int byFull = (Mine(a) >= Total(tree, drops, a)).CompareTo(Mine(b) >= Total(tree, drops, b));
-                if (byFull != 0) return byFull;
-                int byPart = tree.Part(b).CompareTo(tree.Part(a));
-                return byPart != 0 ? byPart : string.Compare(RecipeData.ThingName(a), RecipeData.ThingName(b), StringComparison.CurrentCultureIgnoreCase);
+                return byFull != 0 ? byFull : string.Compare(RecipeData.ThingName(a), RecipeData.ThingName(b), StringComparison.CurrentCultureIgnoreCase);
             });
             foreach (int id in order)
             {
@@ -73,7 +74,7 @@ namespace NewAgeQoL
                 if (total <= 0) continue;
                 bool part = tree.Part(id);
                 if (!DropIds.Contains(id)) DropIds.Add(id);
-                specs.Add(new Spec { Id = id, Total = total, Here = here[id], Depth = depth, Tree = part ? tree : null });
+                specs.Add(new Spec { Id = id, Total = total, Here = here[id], Depth = depth, Apart = part && depth == 0 && specs.Count > 0, Tree = part ? tree : null });
                 Dictionary<int, long> kids;
                 if (part && depth < 5 && shown.Add(id) && tree.Kids.TryGetValue(id, out kids) && kids.Count > 0)
                     Level(tree, drops, kids, depth + 1, shown, specs);
@@ -101,6 +102,12 @@ namespace NewAgeQoL
                     {
                         warn = true;
                         notes.Add(global::NewAgeQoL.Lang.T("нет рецепта"));
+                    }
+                    int level = Trades.PointsOf(recipe.Profession);
+                    if (tree.Runs(id) > 0 && level >= 0 && level < recipe.Skill)
+                    {
+                        warn = true;
+                        notes.Add(global::NewAgeQoL.Lang.F("нужно {0}, у тебя {1}", recipe.Skill, level));
                     }
                 }
             }

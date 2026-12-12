@@ -32,6 +32,26 @@ namespace NewAgeQoL
             }
         }
 
+        private static readonly Dictionary<int, int> Points = new Dictionary<int, int>();
+
+        internal static int Changes;
+
+        internal static int PointsOf(int profession)
+        {
+            int points;
+            return Points.TryGetValue(profession, out points) ? points : -1;
+        }
+
+        private static void Score(UserProfessionListResponseMessageItem item)
+        {
+            if (item.ProfessionId < 8 || item.ProfessionId > 10 || !item.CurrentValue.HasValue) return;
+            int points = Math.Max(0, (int)Math.Floor(item.CurrentValue.Value + 1e-6));
+            int had;
+            if (Points.TryGetValue(item.ProfessionId, out had) && had == points) return;
+            Points[item.ProfessionId] = points;
+            Changes++;
+        }
+
         internal static void Learn(UserProfessionListResponseMessage list)
         {
             if (list == null || list.Items == null) return;
@@ -40,12 +60,13 @@ namespace NewAgeQoL
             {
                 if (item == null || item.ProfessionId < 8 || item.ProfessionId > 10) continue;
                 Levels[item.ProfessionId] = Math.Max(0, item.CurrentLevel);
+                Score(item);
             }
         }
 
-        internal static void AskCraft()
+        internal static void AskCraft(bool fresh = false)
         {
-            if (CraftKnown || UnityEngine.Time.unscaledTime - _askedAt < 60f) return;
+            if ((CraftKnown && !fresh) || UnityEngine.Time.unscaledTime - _askedAt < (fresh ? 3f : 60f)) return;
             _askedAt = UnityEngine.Time.unscaledTime;
             try { NetworkConnection.Instance.SendRequest(new UserProfessionListRequest()); }
             catch (Exception e) { Plugin.Caught("[professions] request: " + e.Message); }
@@ -55,6 +76,7 @@ namespace NewAgeQoL
         {
             if (item == null) return;
             if (item.ProfessionId >= 8 && item.ProfessionId <= 10) Levels[item.ProfessionId] = Math.Max(0, item.CurrentLevel);
+            Score(item);
             Whole[item.ProfessionId] = item.CurrentValue.GetValueOrDefault();
             Round[item.ProfessionId] = whole;
         }

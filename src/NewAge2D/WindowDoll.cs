@@ -293,5 +293,43 @@ internal sealed class DollBillboard : MonoBehaviour
             _baseFront = front;
         }
         _view.flipX = front != _baseFront;
+        Fit();
+    }
+
+    private const float Edge = 0.03f;
+
+    private void Fit()
+    {
+        var sprite = _view.sprite;
+        transform.localScale = Vector3.one;
+        transform.localPosition = new Vector3(0f, Lift, 0f);
+        if (sprite == null) return;
+        var box = sprite.bounds;
+        float left = _view.flipX ? -box.max.x : box.min.x;
+        float right = _view.flipX ? -box.min.x : box.max.x;
+        var eye = Eye.transform;
+        Vector3 worldLow = transform.TransformPoint(new Vector3(left, box.min.y, 0f));
+        Vector3 worldHigh = transform.TransformPoint(new Vector3(right, box.max.y, 0f));
+        Vector3 low = Eye.WorldToViewportPoint(worldLow);
+        Vector3 high = Eye.WorldToViewportPoint(worldHigh);
+        Vector3 pivot = Eye.WorldToViewportPoint(transform.position);
+        if (low.z <= 0f || high.z <= 0f) return;
+        float wide = high.x - low.x;
+        float tall = high.y - low.y;
+        if (wide <= 1e-4f || tall <= 1e-4f) return;
+        float room = 1f - 2f * Edge;
+        float shrink = Mathf.Min(1f, room / wide, room / tall);
+        if (shrink < 1f) transform.localScale = new Vector3(shrink, shrink, 1f);
+        float lowX = pivot.x + (low.x - pivot.x) * shrink;
+        float highX = pivot.x + (high.x - pivot.x) * shrink;
+        float lowY = pivot.y + (low.y - pivot.y) * shrink;
+        float highY = pivot.y + (high.y - pivot.y) * shrink;
+        float dx = lowX < Edge ? Edge - lowX : highX > 1f - Edge ? 1f - Edge - highX : 0f;
+        float dy = lowY < Edge ? Edge - lowY : highY > 1f - Edge ? 1f - Edge - highY : 0f;
+        if (dx == 0f && dy == 0f) return;
+        Vector3 span = worldHigh - worldLow;
+        float perX = Vector3.Dot(span, eye.right) / wide;
+        float perY = Vector3.Dot(span, eye.up) / tall;
+        transform.position += eye.right * (dx * perX) + eye.up * (dy * perY);
     }
 }

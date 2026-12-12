@@ -48,6 +48,13 @@ namespace NewAgeQoL
             return (RectTransform)go.transform;
         }
 
+        private static void Spacer(RectTransform host, float high)
+        {
+            var go = new GameObject("gap", typeof(RectTransform), typeof(LayoutElement));
+            go.transform.SetParent(host, false);
+            go.GetComponent<LayoutElement>().preferredHeight = high;
+        }
+
         private static void Note(RectTransform host, string text)
         {
             var label = Say(host, text, 14, FontStyle.Normal, WardrobeLook.Faint, TextAnchor.MiddleCenter);

@@ -70,7 +70,11 @@ namespace NewAgeQoL
                 Clear(_drops);
                 Shown.Clear();
                 _remark = null;
-                foreach (var spec in specs) Shown.Add(BuildDrop(spec));
+                foreach (var spec in specs)
+                {
+                    if (spec.Apart) Spacer(_drops, 8f);
+                    Shown.Add(BuildDrop(spec));
+                }
                 if (wait) Note(_drops, global::NewAgeQoL.Lang.T("Читаю инвентарь…"));
                 if (none) Note(_drops, global::NewAgeQoL.Lang.T("Дропа не нужно"));
                 if (remark)
@@ -116,7 +120,7 @@ namespace NewAgeQoL
         {
             var key = new StringBuilder(none ? "n" : "-").Append(remark ? "r" : "-");
             foreach (var spec in specs)
-                key.Append('|').Append(spec.Id).Append(':').Append(spec.Depth).Append(spec.Tree != null ? "p" : "");
+                key.Append('|').Append(spec.Id).Append(':').Append(spec.Depth).Append(spec.Tree != null ? "p" : "").Append(spec.Apart ? "g" : "");
             return key.ToString();
         }
 
@@ -275,6 +279,38 @@ namespace NewAgeQoL
             return list;
         }
 
+        private static List<string> Skills(List<Stage> steps)
+        {
+            var want = new Dictionary<int, int>();
+            foreach (var step in steps)
+            {
+                int had;
+                if (!want.TryGetValue(step.Recipe.Profession, out had) || had < step.Recipe.Skill) want[step.Recipe.Profession] = step.Recipe.Skill;
+            }
+            var list = new List<string>();
+            foreach (var pair in want)
+            {
+                int level = Trades.PointsOf(pair.Key);
+                if (level < 0 || level >= pair.Value) continue;
+                list.Add(global::NewAgeQoL.Lang.F("{0}: нужно {1}, у вас {2}", RecipeData.Profession(pair.Key), pair.Value, level));
+            }
+            return list;
+        }
+
+        private static List<string> Kept(Dictionary<int, long> need)
+        {
+            var list = new List<string>();
+            foreach (var pair in need)
+            {
+                long bag = Bag(pair.Key);
+                if (bag >= pair.Value) continue;
+                long take = Math.Min(pair.Value - bag, Storage.QtyOf(pair.Key));
+                if (take <= 0) continue;
+                list.Add(global::NewAgeQoL.Lang.F("{0} — {1}", Called(pair.Key), take));
+            }
+            return list;
+        }
+
         private static Recipe RecipeOf(int id) => RecipeData.Thing(id) != null ? null : RecipeData.Recipes.Find(r => r.Id == id);
 
         private static string Called(int id)
@@ -300,12 +336,22 @@ namespace NewAgeQoL
             var steps = Plan(need);
             if (steps.Count == 0) { why = global::NewAgeQoL.Lang.T("В корзине нечего крафтить"); return false; }
             bool box = Artifacts.NearStorage();
-            var lacks = Lacks(need, id => Reach(id, box));
-            if (lacks.Count > 0)
+            var lacks = Skills(steps);
+            lacks.AddRange(Lacks(need, id => Reach(id, true)));
+            var kept = box ? new List<string>() : Kept(need);
+            if (lacks.Count > 0 || kept.Count > 0)
             {
-                why = global::NewAgeQoL.Lang.T("Не хватает:") + "\n" + Lines(lacks, 12, "\n");
-                if (!box && Lacks(need, id => Reach(id, true)).Count == 0)
-                    why += "\n" + global::NewAgeQoL.Lang.T("Остальное лежит в хранилище: подойдите к нему, и мод сам достанет недостающее.");
+                var text = new StringBuilder();
+                if (lacks.Count > 0) text.Append(global::NewAgeQoL.Lang.T("Не хватает:")).Append('\n').Append(Lines(lacks, 12, "\n"));
+                if (kept.Count > 0)
+                {
+                    if (text.Length > 0) text.Append("\n\n");
+                    text.Append(global::NewAgeQoL.Lang.T("Не хватает в сумке (лежит в хранилище):")).Append('\n').Append(Lines(kept, 12, "\n"));
+                    text.Append('\n').Append(lacks.Count == 0
+                        ? global::NewAgeQoL.Lang.T("Подойдите к хранилищу: мод сам достанет и скрафтит.")
+                        : global::NewAgeQoL.Lang.T("Подойдите к хранилищу: мод сам достанет это из него."));
+                }
+                why = text.ToString();
                 return false;
             }
             why = global::NewAgeQoL.Lang.F("Всё есть, шагов крафта: {0}", steps.Count);
@@ -463,6 +509,7 @@ namespace NewAgeQoL
                     }
                     int runs = (int)Math.Min(step.Runs, int.MaxValue);
                     State(global::NewAgeQoL.Lang.F("Крафт {0} из {1}: {2} ×{3}", i + 1, steps.Count, name, runs));
+                    Listen();
                     yield return Plugin.Instance.StartCoroutine(Artifacts.Craft(scroll.Inv, scroll.Tab, runs));
                     if (!Artifacts.Moved)
                     {
@@ -479,9 +526,16 @@ namespace NewAgeQoL
                 _makeState = "";
                 Artifacts.Busy = false;
                 Flasks.RequestScanNow();
+                Trades.AskCraft(true);
                 if (box) Artifacts.RequestStorage();
                 Recount();
             }
+        }
+
+        private static void Listen()
+        {
+            try { DependencyContainer.GetContainer()?.Resolve<ThingHintController>(); }
+            catch (Exception slip) { Plugin.Slip("[CraftCalc.Listen]", slip); }
         }
 
         private static string Talls(string amount)

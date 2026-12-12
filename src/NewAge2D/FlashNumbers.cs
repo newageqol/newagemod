@@ -206,9 +206,10 @@ internal static class FlashNumbers
     private static Font Typeface()
     {
         if (_typeface != null) return _typeface;
-        try { _typeface = Font.CreateDynamicFontFromOSFont(new[] { "Arial" }, FontBase); }
-        catch { }
+        foreach (var font in Resources.FindObjectsOfTypeAll<Font>())
+            if (font != null && font.name == "arial") { _typeface = font; break; }
         if (_typeface == null) _typeface = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        Plugin.Log?.LogInfo("[numbers] font for combat numbers: " + (_typeface != null ? _typeface.name : "none"));
         return _typeface;
     }
 

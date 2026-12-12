@@ -200,7 +200,7 @@ namespace NewAgeQoL
             foreach (int id in DropIds) key.Append(',').Append(Mine(id));
             foreach (int id in RecipeIds) key.Append(',').Append(Mine(id));
             key.Append(Artifacts.NearStorage() ? ",box" : ",far");
-            key.Append(",c").Append(Trades.Craft.ToString(CultureInfo.InvariantCulture));
+            key.Append(",c").Append(Trades.Craft.ToString(CultureInfo.InvariantCulture)).Append(",p").Append(Trades.Changes.ToString(CultureInfo.InvariantCulture));
             key.Append(BagWait() ? ",wait" : ",bag");
             return key.ToString();
         }

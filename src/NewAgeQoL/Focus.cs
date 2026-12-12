@@ -1,4 +1,5 @@
 ﻿using System;
+using BepInEx.Configuration;
 using HarmonyLib;
 using Transport.Messages.Responses.Combat.Buttons;
 using UnityEngine;
@@ -35,6 +36,7 @@ namespace NewAgeQoL
         private static int _spentAt = -1;
         private static ICombatData _spentFight;
         private static Sprite _glow;
+        internal static ConfigEntry<bool> Cfg;
 
         internal static bool On => _on;
 
@@ -64,9 +66,11 @@ namespace NewAgeQoL
             }
             if (_on)
             {
+                Keep(false);
                 Stop("cleared by Shift");
                 return true;
             }
+            Keep(true);
             var cd = FighterHint.Cd();
             if (cd == null) return true;
             if (!ReferenceEquals(cd, _fight)) { _fight = cd; _last = cd.RoundNum; }
@@ -136,8 +140,13 @@ namespace NewAgeQoL
         {
             _fight = cd;
             _last = cd.RoundNum;
-            _on = true;
-            Plugin.Seldom("[combo] new fight, combo enabled right away");
+            _on = Cfg == null || Cfg.Value;
+            Plugin.Seldom(_on ? "[combo] new fight, combo enabled right away" : "[combo] new fight, combo stays off as chosen by Shift");
+        }
+
+        private static void Keep(bool on)
+        {
+            if (Cfg != null && Cfg.Value != on) Cfg.Value = on;
         }
 
         internal static void Before(CombatButtonsController ctrl, IQuickButton button)

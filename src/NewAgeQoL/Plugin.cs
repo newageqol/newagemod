@@ -9,7 +9,7 @@ namespace NewAgeQoL
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "newage.qol";
-        public const string Version = "0.75.0";
+        public const string Version = "0.76.0";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
@@ -138,6 +138,9 @@ namespace NewAgeQoL
                 "Картинка предмета-контракта для вкладки. Заполняется сама при первом увиденном контракте.");
             CfgContractCache = Config.Bind("Inventory", "ContractNumberCache", "",
                 "Узнанные номера контрактов в виде «id:номер» через запятую. Заполняется сама и нужна, чтобы вкладка «Контракты» сразу открывалась по порядку, не дожидаясь названий с сервера.");
+
+            Focus.Cfg = Config.Bind("Combat", "FocusCombo", true,
+                "ВКЛ: в начале боя связка «Сосредоточенность + приём» включена. Shift+клик по «Сосредоточенности» включает и снимает её, и выбор запоминается на следующие бои для всех персонажей.");
 
             Chars.Own("Flasks", "RefillAfterFight", false,
                 "Старая общая настройка «Пить после боя» для жизни, маны и энергии сразу. Больше не используется: при обновлении мод перенёс её в RefillLifeAfterFight, RefillManaAfterFight и RefillEnergyAfterFight.", e => CfgFlaskAfterFight = e);
