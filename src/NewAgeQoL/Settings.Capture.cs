@@ -95,6 +95,7 @@ namespace NewAgeQoL
             if (_win == null) return;
             Fit();
             Relive();
+            Sample();
         }
 
         private static void SetSwitch(Text value, bool on)

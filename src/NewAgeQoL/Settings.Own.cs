@@ -252,6 +252,11 @@ namespace NewAgeQoL
                 head.raycastTarget = false;
                 return;
             }
+            if (def is ChatSampleRow)
+            {
+                ChatSample(go, le);
+                return;
+            }
             le.minHeight = le.preferredHeight = RowH;
 
             var label = OnlineWindow.Label(go.transform, def.Title, 13, FontStyle.Normal, WardrobeLook.Body);
@@ -419,6 +424,7 @@ namespace NewAgeQoL
                 if (button != null) UnityEngine.Object.DestroyImmediate(button);
                 var ci = System.Globalization.CultureInfo.InvariantCulture;
                 var slider = MakeSlider(background, sl.Min, sl.Max, sl.Cfg.Value);
+                if (slider != null && sl.Mark.HasValue) Notch(slider, Mathf.InverseLerp(sl.Min, sl.Max, sl.Mark.Value));
                 value.gameObject.SetActive(false);
                 if (slider != null)
                 {
@@ -634,6 +640,23 @@ namespace NewAgeQoL
             slider.SetValueWithoutNotify(current);
             slider.interactable = true;
             return slider;
+        }
+
+        private static void Notch(Slider slider, float at)
+        {
+            var track = slider.transform.Find("track");
+            if (track == null) return;
+            var go = new GameObject("notch", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(track, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = new Vector2(at, 0.5f);
+            rt.anchorMax = new Vector2(at, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(2f, 16f);
+            rt.anchoredPosition = Vector2.zero;
+            var line = go.GetComponent<Image>();
+            line.color = WardrobeLook.Bright;
+            line.raycastTarget = false;
         }
     }
 }

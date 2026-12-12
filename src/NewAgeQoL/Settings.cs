@@ -19,7 +19,7 @@ namespace NewAgeQoL
 
         private sealed class BoolRow : RowDef { internal ConfigEntry<bool> Cfg; }
 
-        private sealed class SliderRow : RowDef { internal ConfigEntry<float> Cfg; internal float Min; internal float Max; internal Action<float> OnChange; }
+        private sealed class SliderRow : RowDef { internal ConfigEntry<float> Cfg; internal float Min; internal float Max; internal Action<float> OnChange; internal float? Mark; }
 
         private sealed class KeyRow : RowDef { internal ConfigEntry<string> Cfg; }
 
@@ -107,7 +107,9 @@ namespace NewAgeQoL
                 });
             }
             int sounds = rows.FindIndex(r => r is Header && r.Title == Lang.T("Звуки и уведомления"));
-            rows.InsertRange(sounds >= 0 ? sounds : rows.Count - 1, Tints());
+            var chat = ChatSize();
+            chat.AddRange(Tints());
+            rows.InsertRange(sounds >= 0 ? sounds : rows.Count - 1, chat);
             rows.RemoveAll(r => r == null);
             return rows;
         }
@@ -299,6 +301,8 @@ namespace NewAgeQoL
             _undo.Clear();
             Lives.Clear();
             TintRows.Clear();
+            _sample = null;
+            _sampleRow = null;
         }
 
         private static void Remember<T>(ConfigEntry<T> cfg)

@@ -64,9 +64,36 @@ namespace NewAgeQoL
                 var size = AccessTools.Property(body.GetType(), "fontSize");
                 if (size == null) return;
                 float now = (float)size.GetValue(body, null);
-                if (now > 1f) size.SetValue(body, Mathf.Max(9f, now * 0.6f), null);
+                if (now <= 1f) return;
+                _textBase = Mathf.Max(9f, now * 0.6f);
+                size.SetValue(body, TextSize, null);
+                Plugin.Trace("[dock] chat font " + _textBase.ToString("0.0") + " × " + TextScale.ToString("0.00"));
             }
             catch (Exception e) { Plugin.Caught("[dock] chat font: " + e.Message); }
+        }
+
+        internal const float LeastScale = 0.8f;
+        internal const float MostScale = 2f;
+        private static float _textBase = -1f;
+
+        internal static TMP_Text ChatInk => _ink;
+
+        internal static float TextScale =>
+            Plugin.CfgChatTextScale != null ? Mathf.Clamp(Plugin.CfgChatTextScale.Value, LeastScale, MostScale) : 1f;
+
+        internal static float TextSize => (_textBase > 0f ? _textBase : 11f) * TextScale;
+
+        internal static void Rescale()
+        {
+            try
+            {
+                if (_ink == null || _textBase <= 0f) return;
+                float want = TextSize;
+                if (Mathf.Abs(_ink.fontSize - want) < 0.01f) return;
+                _ink.fontSize = want;
+                Redraw();
+            }
+            catch (Exception e) { Plugin.Caught("[dock] chat font resize: " + e.Message); }
         }
 
         private static void Clicked(IChatLinkData data)
