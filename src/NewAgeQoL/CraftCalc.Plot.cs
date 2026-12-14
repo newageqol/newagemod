@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
 
 namespace NewAgeQoL
 {
@@ -36,6 +38,76 @@ namespace NewAgeQoL
             internal int Depth;
             internal bool Apart;
             internal Plot Tree;
+        }
+
+        private const float FlatW = 112f;
+
+        private static RectTransform FlatBox(RectTransform host)
+        {
+            var go = new GameObject("flat", typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(host, false);
+            var rt = (RectTransform)go.transform;
+            var catcher = go.GetComponent<Image>();
+            catcher.color = new Color(0f, 0f, 0f, 0f);
+            var button = go.GetComponent<Button>();
+            button.targetGraphic = catcher;
+            button.onClick.AddListener(() =>
+            {
+                try
+                {
+                    _flat = !_flat;
+                    Plugin.Trace("[craft] drops " + (_flat ? "as one list" : "by crafted parts"));
+                    Recount();
+                }
+                catch (Exception e) { Plugin.Warn("[craft] flat toggle: " + e.Message); }
+            });
+            go.AddComponent<CraftNote>().Text = () => global::NewAgeQoL.Lang.T("Списком: весь дроп одним списком, как раньше. Без галочки: по вещам, которые нужно скрафтить, и дроп под каждой");
+
+            var label = Say(rt, global::NewAgeQoL.Lang.T("Списком"), 13, FontStyle.Normal, WardrobeLook.Label, TextAnchor.MiddleRight);
+            Wardrobe.At(label.rectTransform, 24f, 0f, FlatW - 24f, 24f);
+            Fit(label, 9, 13);
+            label.raycastTarget = false;
+            float textW = Mathf.Min(FlatW - 24f, Mathf.Ceil(label.preferredWidth));
+
+            var plateGo = new GameObject("box", typeof(RectTransform), typeof(Image), typeof(Outline));
+            plateGo.transform.SetParent(rt, false);
+            Wardrobe.At((RectTransform)plateGo.transform, FlatW - textW - 24f, 3f, 18f, 18f);
+            _flatPlate = plateGo.GetComponent<Image>();
+            _flatPlate.sprite = OnlineWindow.Rounded(3);
+            _flatPlate.type = Image.Type.Sliced;
+            _flatPlate.raycastTarget = false;
+            var edge = plateGo.GetComponent<Outline>();
+            edge.effectColor = WardrobeLook.FieldEdge;
+            edge.effectDistance = new Vector2(1f, -1f);
+            _flatTick = OnlineWindow.Label((RectTransform)plateGo.transform, "✓", 14, FontStyle.Bold, WardrobeLook.OnAccent);
+            OnlineWindow.Place(_flatTick.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            _flatTick.alignment = TextAnchor.MiddleCenter;
+            _flatTick.raycastTarget = false;
+            PaintFlat();
+            return rt;
+        }
+
+        private static void PaintFlat()
+        {
+            if (_flatPlate == null || _flatTick == null) return;
+            _flatPlate.color = _flat ? WardrobeLook.Accent : WardrobeLook.Field;
+            if (_flatTick.gameObject.activeSelf != _flat) _flatTick.gameObject.SetActive(_flat);
+        }
+
+        private static void Flat(Dictionary<int, long> drops, List<Spec> specs)
+        {
+            var order = new List<int>(drops.Keys);
+            order.Sort((a, b) =>
+            {
+                int byFull = (Mine(a) >= drops[a]).CompareTo(Mine(b) >= drops[b]);
+                return byFull != 0 ? byFull : string.Compare(RecipeData.ThingName(a), RecipeData.ThingName(b), StringComparison.CurrentCultureIgnoreCase);
+            });
+            foreach (int id in order)
+            {
+                if (drops[id] <= 0) continue;
+                if (!DropIds.Contains(id)) DropIds.Add(id);
+                specs.Add(new Spec { Id = id, Total = drops[id], Here = drops[id] });
+            }
         }
 
         private static void Branch(Plot tree, Dictionary<int, long> drops, List<Spec> specs)

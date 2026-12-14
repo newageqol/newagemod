@@ -228,6 +228,17 @@ namespace NewAgeQoL
             get { return Path.Combine(Path.Combine(BepInEx.Paths.ConfigPath, "newage.qol"), "craftcart.txt"); }
         }
 
+        internal static void SaveCart() => Save();
+
+        internal static void RereadCart()
+        {
+            _loaded = false;
+            Wanted.Clear();
+            Variants.Clear();
+            Load();
+            Restore();
+        }
+
         private static void Load()
         {
             if (_loaded) return;
@@ -238,6 +249,7 @@ namespace NewAgeQoL
                 Bins.Add(new Bin());
                 _bin = 0;
                 int seen = 0;
+                _flat = false;
                 int active = 0;
                 if (File.Exists(path))
                     foreach (var raw in File.ReadAllLines(path, Encoding.UTF8))
@@ -263,6 +275,7 @@ namespace NewAgeQoL
                             if (value >= 1 && !Cart.Exists(line => line.Id == id)) Cart.Add(new Line { Id = id, Count = Mathf.Clamp(value, 1, 99999) });
                         }
                         else if (parts[0] == "variant") Wanted[id] = value;
+                        else if (parts[0] == "flat") _flat = value == 1;
                     }
                 _bin = active;
                 _loaded = true;
@@ -286,6 +299,7 @@ namespace NewAgeQoL
         private static string Dump()
         {
             var text = new StringBuilder();
+            if (_flat) text.Append("flat\t1\t1\n");
             foreach (var pair in Wanted)
                 text.Append("variant\t").Append(pair.Key.ToString(CultureInfo.InvariantCulture)).Append('\t').Append(pair.Value.ToString(CultureInfo.InvariantCulture)).Append('\n');
             for (int i = 0; i < Bins.Count; i++)

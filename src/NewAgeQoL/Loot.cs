@@ -72,6 +72,7 @@ namespace NewAgeQoL
             if (message == null || message.Participants == null) return false;
             var me = CombatResultDialog.FindMyResult(message.Participants);
             if (me == null) return false;
+            Haul.Fought(message, me);
             var result = new Result { Win = me.Team == message.WinnerTeam, Exp = me.Exp, Cash = me.Cash };
             if (message.Items != null)
                 foreach (var one in message.Items) if (one != null) result.Items.Add(one);

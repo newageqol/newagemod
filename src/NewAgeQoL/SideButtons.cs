@@ -35,6 +35,7 @@ namespace NewAgeQoL
             internal int Order;
             internal int Seat;
             internal int FightSeat = -1;
+            internal bool Glows;
         }
 
         private static readonly List<Entry> Buttons = new List<Entry>
@@ -121,11 +122,22 @@ namespace NewAgeQoL
             },
             new Entry
             {
+                Name = HaulPanel.ButtonName,
+                Art = () => "btn_haul",
+                Col = 3,
+                Order = 95,
+                Hint = HaulPanel.Hint,
+                Sprite = Icons.Bag,
+                Click = HaulPanel.Click,
+            },
+            new Entry
+            {
                 Name = "QoLSetupButton",
                 Art = () => "btn_setup",
                 Col = 3,
                 Fight = true,
                 Order = 99,
+                Glows = true,
                 Hint = () => Lang.T("Настройки игры"),
                 Sprite = () => LeftColumn.MenuSprite("SetupMenuButton"),
                 Click = () =>

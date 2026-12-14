@@ -38,11 +38,9 @@ namespace NewAgeQoL
                 bool combat = SideButtons.InCombat();
                 if (!combat)
                 {
-                    Column(false);
                     if (_canvasGo != null) Close();
                     return;
                 }
-                Column(true);
                 if (_canvasGo == null) return;
                 if (_panelGo == null) { Close(); return; }
                 if (Time.unscaledTime < _pollAt) return;
@@ -50,29 +48,6 @@ namespace NewAgeQoL
                 Refresh();
             }
             catch (Exception e) { Plugin.Caught("[effects] " + e.Message); }
-        }
-
-        private static GameObject _theirs;
-
-        private static void Column(bool hide)
-        {
-            try
-            {
-                if (_theirs == null)
-                {
-                    if (!hide) return;
-                    var ctrl = Controllers.Get<EnchantmentPanelsController>();
-                    if (ctrl == null) return;
-                    var panel = AccessTools.Property(typeof(EnchantmentPanelsController), "SelectedCharacterPanel")?.GetValue(ctrl) as AbstractCharacterPanel;
-                    if (panel == null) return;
-                    var grid = AccessTools.Field(typeof(AbstractCharacterPanel), "enchantmentsPanel")?.GetValue(panel) as MonoBehaviour;
-                    if (grid == null) return;
-                    _theirs = grid.gameObject;
-                }
-                if (_theirs.activeSelf == !hide) return;
-                _theirs.SetActive(!hide);
-            }
-            catch (Exception e) { Plugin.Caught("[effects] states column: " + e.Message); }
         }
 
         internal static void Toggle()

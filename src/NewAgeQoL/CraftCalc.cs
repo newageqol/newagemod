@@ -86,6 +86,10 @@ namespace NewAgeQoL
         private static bool _loaded;
         private static string _saved;
         private static Text _dropTitle;
+        private static bool _flat;
+        private static RectTransform _flatBox;
+        private static Image _flatPlate;
+        private static Text _flatTick;
 
         private static int _craft;
         private static int _from;
@@ -231,6 +235,9 @@ namespace NewAgeQoL
             _cartView = null;
             _dropHead = null;
             _dropTitle = null;
+            _flatBox = null;
+            _flatPlate = null;
+            _flatTick = null;
             _dropView = null;
             _found = null;
             _craftText = null;

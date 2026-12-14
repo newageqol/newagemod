@@ -193,6 +193,7 @@ namespace NewAgeQoL
             Fit(drop, 11, 16);
             _dropTitle = drop;
             _dropHead = drop.rectTransform;
+            _flatBox = FlatBox(box);
             _dropView = (RectTransform)Scroller(box, 8f, 0f, CartW - 16f, 100f, 2f, out _drops).transform;
             FitCart();
         }
@@ -204,7 +205,8 @@ namespace NewAgeQoL
             float h = Mathf.Clamp(LayoutUtility.GetPreferredHeight(_cart), 50f, CartMax);
             Wardrobe.At(_cartView, 8f, CartY, CartW - 16f, h);
             float y = CartY + h + 8f;
-            Wardrobe.At(_dropHead, 16f, y, CartW - 32f, 28f);
+            Wardrobe.At(_dropHead, 16f, y, CartW - 30f - FlatW, 28f);
+            if (_flatBox != null) Wardrobe.At(_flatBox, CartW - 14f - FlatW, y + 2f, FlatW, 24f);
             Wardrobe.At(_dropView, 8f, y + 32f, CartW - 16f, BodyH - y - 32f - 8f);
         }
 

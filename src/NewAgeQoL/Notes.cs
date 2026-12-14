@@ -49,6 +49,13 @@ namespace NewAgeQoL
             _dirty = true;
         }
 
+        internal static void Reread()
+        {
+            Known.Clear();
+            _read = false;
+            _dirty = false;
+        }
+
         internal static void Flush()
         {
             if (!_dirty) return;

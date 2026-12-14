@@ -201,27 +201,34 @@ namespace NewAgeQoL
             {
                 var ctrl = Controllers.Get<EnchantmentPanelsController>();
                 if (ctrl == null) return;
-                Strip(Face(ctrl, "MyCharacterPanel"));
-                Cover(Face(ctrl, "SelectedCharacterPanel"));
+                Strip(Face(ctrl, "MyCharacterPanel"), ref _bare, true);
+                Strip(Face(ctrl, "SelectedCharacterPanel"), ref _picked, false);
             }
             catch (Exception e) { Plugin.Caught("[bar] fighter panels: " + e.Message); }
         }
 
-        private static void Strip(GameObject go)
+        private static void Strip(GameObject go, ref Bare slot, bool mine)
         {
             if (go == null) return;
-            if (_bare == null || _bare.Root == null || _bare.Root.gameObject != go)
+            if (slot == null || slot.Root == null || slot.Root.gameObject != go)
             {
-                Unstrip();
+                Unstrip(ref slot);
                 var panel = go.GetComponent<AbstractCharacterPanel>();
                 var grid = panel != null ? AccessTools.Field(typeof(AbstractCharacterPanel), "enchantmentsPanel")?.GetValue(panel) as Component : null;
                 if (grid == null) { Cover(go); return; }
                 var root = (RectTransform)go.transform;
-                _bare = new Bare { Root = root, Grid = (RectTransform)grid.transform, Home = root.anchoredPosition };
-                Plugin.Trace("[bar] own fighter panel hidden, effects column kept");
+                slot = new Bare { Root = root, Grid = (RectTransform)grid.transform, Home = root.anchoredPosition };
+                Plugin.Trace(mine ? "[bar] own fighter panel hidden, effects column kept" : "[bar] picked fighter panel hidden, effects column kept");
             }
-            Hollow(_bare, _bare.Root, _bare.Grid);
-            Shift(_bare);
+            Hollow(slot, slot.Root, slot.Grid);
+            if (mine)
+            {
+                Shift(slot);
+                EffectColumn.Mine.Hide();
+                return;
+            }
+            Veil(slot);
+            EffectColumn.Picked.Tick(go.GetComponent<AbstractCharacterPanel>());
         }
 
         private static void Hollow(Bare bare, Transform node, Transform grid)
@@ -282,10 +289,10 @@ namespace NewAgeQoL
             if ((bare.Root.anchoredPosition - spot).sqrMagnitude > 1f) bare.Root.anchoredPosition = spot;
         }
 
-        private static void Unstrip()
+        private static void Unstrip(ref Bare slot)
         {
-            var bare = _bare;
-            _bare = null;
+            var bare = slot;
+            slot = null;
             if (bare == null) return;
             foreach (var pair in bare.Groups)
             {
@@ -336,7 +343,10 @@ namespace NewAgeQoL
                 if (go.activeSelf != pair.Value) go.SetActive(pair.Value);
             }
             Veiled.Clear();
-            Unstrip();
+            Unstrip(ref _bare);
+            Unstrip(ref _picked);
+            EffectColumn.Mine.Hide();
+            EffectColumn.Picked.Hide();
         }
 
         private static void Mute()
@@ -387,7 +397,7 @@ namespace NewAgeQoL
         internal static void Drop()
         {
             _need = 0f;
-            if (_stripGo == null && Held.Count == 0 && Veiled.Count == 0 && _bare == null && !_muted) return;
+            if (_stripGo == null && Held.Count == 0 && Veiled.Count == 0 && _bare == null && _picked == null && !_muted) return;
             foreach (var pair in Held)
             {
                 try

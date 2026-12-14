@@ -8,8 +8,8 @@ namespace NewAgeQoL
 {
     internal static class HelpColumn
     {
-        private const float Side = 46f;
-        private const float Gap = 4f;
+        internal const float Side = 46f;
+        internal const float Gap = 4f;
         internal const float SideGap = 14f;
         private const float LeastTop = 84f;
         private const float TipWide = 300f;

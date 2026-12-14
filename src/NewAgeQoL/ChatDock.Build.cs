@@ -35,6 +35,10 @@ namespace NewAgeQoL
             _sheet = null;
             _hat = null;
             _hatRim = null;
+            _wingL = null;
+            _wingLRim = null;
+            _wingR = null;
+            _wingRRim = null;
             _view = null;
             _ink = null;
             _tabsRt = null;
@@ -98,9 +102,13 @@ namespace NewAgeQoL
                 panel.transform.SetParent(_canvasGo.transform, false);
                 _root = (RectTransform)panel.transform;
                 _hatRim = Layer("tab rim", WardrobeLook.Edge, false);
+                _wingLRim = Layer("my effects rim", WardrobeLook.Edge, false);
+                _wingRRim = Layer("picked effects rim", WardrobeLook.Edge, false);
                 _sheet = Layer("back", WardrobeLook.Window, true);
                 OnlineWindow.Place(_sheet, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
                 _hat = Layer("tab", WardrobeLook.Window, false);
+                _wingL = Layer("my effects", WardrobeLook.Window, false);
+                _wingR = Layer("picked effects", WardrobeLook.Window, false);
                 Hat(0f, 0f);
 
                 Bars(_root);

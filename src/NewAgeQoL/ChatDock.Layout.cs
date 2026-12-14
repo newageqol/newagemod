@@ -47,6 +47,25 @@ namespace NewAgeQoL
             bool shown = rise > 0f && tabWide > 0f;
             Cap(_hat, shown, rise, tabWide, 0f);
             Cap(_hatRim, shown, rise, tabWide, 1f);
+            Wing(_wingL, rise, EffectColumn.Mine.Plate, true, 0f);
+            Wing(_wingLRim, rise, EffectColumn.Mine.Plate, true, 1f);
+            Wing(_wingR, rise, EffectColumn.Picked.Plate, false, 0f);
+            Wing(_wingRRim, rise, EffectColumn.Picked.Plate, false, 1f);
+        }
+
+        private static void Wing(RectTransform rt, float rise, float wide, bool left, float rim)
+        {
+            if (rt == null) return;
+            bool shown = rise > 0f && wide > 0f;
+            if (rt.gameObject.activeSelf != shown) rt.gameObject.SetActive(shown);
+            if (!shown) return;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.pivot = new Vector2(left ? 1f : 0f, 0f);
+            var size = new Vector2(wide + rim * 2f, CombatBar.TabHigh + TabCurve + rim);
+            if (rt.sizeDelta != size) rt.sizeDelta = size;
+            float x = EffectColumn.Near - rim;
+            var spot = new Vector2(left ? -x : x, rise - TabCurve);
+            if (rt.anchoredPosition != spot) rt.anchoredPosition = spot;
         }
 
         private static void Cap(RectTransform rt, bool shown, float rise, float wide, float rim)

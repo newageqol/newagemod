@@ -229,7 +229,6 @@ public class Plugin : BaseUnityPlugin
         Field.Dispose();
         Fighters.ClearAll();
         FlashQueue.Clear();
-        StatesColumn.Clear();
         Effects.Set(false);
         ThingImages.Stop();
         DollWorker.Clear();
@@ -264,7 +263,6 @@ public class Plugin : BaseUnityPlugin
         BodyClick.Tick();
         Glow.Tick();
         HexLook.Tick();
-        StatesColumn.Tick();
         Captions.Order();
         GameSound.Tick();
         Trace.Tick();

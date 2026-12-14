@@ -132,6 +132,7 @@ namespace NewAgeQoL
                     if (Report.EscapeClose()) return false;
                     int modals = ModalDialogList.GetCount();
                     if (modals <= QuestWindow.Under && QuestWindow.EscapeClose()) return false;
+                    if (modals <= HaulWindow.Under && HaulWindow.EscapeClose()) return false;
                     if (modals <= OnlineWindow.Under && OnlineWindow.EscapeClose()) return false;
                     if (modals <= EffectsWindow.Under && EffectsWindow.EscapeClose()) return false;
                     if (modals == 0 && WalkKeys.EscapeClose()) return false;

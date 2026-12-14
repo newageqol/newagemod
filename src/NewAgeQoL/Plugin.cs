@@ -9,7 +9,7 @@ namespace NewAgeQoL
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "newage.qol";
-        public const string Version = "0.77.0";
+        public const string Version = "0.78.0";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
@@ -44,6 +44,7 @@ namespace NewAgeQoL
         internal static ConfigEntry<string> CfgFlaskMushroomName;
         internal static ConfigEntry<bool> CfgCounterAuto;
         internal static ConfigEntry<bool> CfgBlockButton;
+        internal static ConfigEntry<string> CfgHaulWindow;
         internal static ConfigEntry<int> CfgCounterId;
         internal static ConfigEntry<bool> CfgVerbose;
         internal static ConfigEntry<string> CfgManikin;
@@ -186,6 +187,8 @@ namespace NewAgeQoL
                 "id приёма «Контрприем» среди приёмов. Менять не нужно: 4 — его номер в игре.", e => CfgCounterId = e);
             CfgBlockButton = Config.Bind("Combat", "BlockButton", true,
                 "Кнопка блока на панели боя рядом с ударом: блок на голову и, если хватает очков действия, на одну случайную точку.");
+            CfgHaulWindow = Config.Bind("Haul", "Window", "",
+                "Положение и высота окна «Добыча» в виде «x;y;высота;ширина». Заполняется само.");
             CfgSharePrefs = Config.Bind("Report", "SharePrefs", true,
                 "Раз за запуск игры отправлять разработчику настройки мода: только то, что игрок выбирает сам (строки окна «Настройки мода» и переключатели в окнах мода) с их названиями, номер персонажа и версию мода. Служебные значения не отправляются. Пароли, ники, тексты и переписка не отправляются. Выключено — мод ничего не отправляет.");
 
@@ -572,7 +575,7 @@ namespace NewAgeQoL
 
         private static void Renew()
         {
-            if (_updateAt > 0f && UnityEngine.Time.unscaledTime > _updateAt) { _updateAt = 0f; Updater.CheckSilent(); }
+            if (_updateAt > 0f && UnityEngine.Time.unscaledTime > _updateAt) { _updateAt = UnityEngine.Time.unscaledTime + 3600f; Updater.CheckSilent(); }
             Updater.Remind();
         }
 
@@ -639,6 +642,8 @@ namespace NewAgeQoL
                 new Part { Name = "OnlineWindow.Tick", Do = OnlineWindow.Tick },
                 new Part { Name = "QuestBoard.Tick", Do = QuestBoard.Tick },
                 new Part { Name = "QuestWindow.Tick", Do = QuestWindow.Tick },
+                new Part { Name = "Haul.Tick", Do = Haul.Tick },
+                new Part { Name = "HaulWindow.Tick", Do = HaulWindow.Tick },
                 new Part { Name = "QuestTrack.Tick", Do = QuestTrack.Tick },
                 new Part { Name = "CultPotions.Tick", Do = CultPotions.Tick },
                 new Part { Name = "Ingots.Tick", Do = Ingots.Tick },

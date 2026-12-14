@@ -154,6 +154,15 @@ namespace NewAgeQoL
             Plain.Clear();
         }
 
+        internal static void Reread()
+        {
+            WardrobeStore.Reread();
+            _loadedKey = null;
+            if (_canvasGo == null) return;
+            Close();
+            Open();
+        }
+
         internal static bool EscapeClose()
         {
             if (_canvasGo == null) return false;

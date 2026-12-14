@@ -6,8 +6,6 @@ namespace NewAgeQoL
 {
     internal static partial class Changelog
     {
-        private const float PanelW = 640f;
-        private const float PanelH = 560f;
 
         private static GameObject _canvasGo;
         private static GameObject _panelGo;

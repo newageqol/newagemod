@@ -104,6 +104,9 @@ namespace NewAgeQoL
         [DllImport("comdlg32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern bool GetOpenFileName(ref Dialog dialog);
 
+        [DllImport("comdlg32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern bool GetSaveFileName(ref Dialog dialog);
+
         [DllImport("comdlg32.dll")]
         private static extern int CommDlgExtendedError();
 
@@ -150,27 +153,50 @@ namespace NewAgeQoL
             return got;
         }
 
-        internal static List<string> Ask()
+        internal static List<string> Ask() =>
+            Ask(Lang.T("Картинки и журналы") + "\0*.png;*.jpg;*.jpeg;*.gif;*.log;*.txt\0" + Lang.T("Все файлы") + "\0*.*\0\0",
+                Lang.T("Что приложить к отчёту"), null, true);
+
+        internal static string AskOne(string filter, string title, string start)
         {
+            var got = Ask(filter, title, start, false, null, null);
+            return got.Count > 0 ? got[0] : null;
+        }
+
+        internal static string AskSave(string filter, string title, string start, string name, string ext)
+        {
+            var got = Ask(filter, title, start, false, name ?? "", ext);
+            return got.Count > 0 ? got[0] : null;
+        }
+
+        private static List<string> Ask(string filter, string title, string start, bool many) => Ask(filter, title, start, many, null, null);
+
+        private static List<string> Ask(string filter, string title, string start, bool many, string name, string ext)
+        {
+            bool save = name != null;
             var got = new List<string>();
             IntPtr room = Marshal.AllocHGlobal(Chars * 2);
             try
             {
                 for (int i = 0; i < Chars * 2; i++) Marshal.WriteByte(room, i, 0);
+                if (save && name.Length > 0 && name.Length < Chars - 1)
+                    for (int i = 0; i < name.Length; i++) Marshal.WriteInt16(room, i * 2, name[i]);
                 var dialog = new Dialog
                 {
                     Owner = GetActiveWindow(),
-                    Filter = Lang.T("Картинки и журналы") + "\0*.png;*.jpg;*.jpeg;*.gif;*.log;*.txt\0" + Lang.T("Все файлы") + "\0*.*\0\0",
+                    Filter = filter,
                     File = room,
                     FileRoom = Chars,
                     FileTitle = new string('\0', 256),
                     FileTitleRoom = 256,
-                    Title = Lang.T("Что приложить к отчёту"),
-                    Flags = 0x00081A0C,
+                    StartDir = string.IsNullOrEmpty(start) ? null : start,
+                    Title = title,
+                    Flags = save ? 0x0008080E : many ? 0x00081A0C : 0x0008180C,
+                    DefExtension = save ? ext : null,
                 };
                 dialog.Size = Marshal.SizeOf(dialog);
                 Plugin.Trace("[report] opening file picker, owner window " + dialog.Owner);
-                if (!GetOpenFileName(ref dialog))
+                if (!(save ? GetSaveFileName(ref dialog) : GetOpenFileName(ref dialog)))
                 {
                     int trouble = CommDlgExtendedError();
                     if (trouble != 0) Plugin.Warn("[report] file picker did not open, code 0x" + trouble.ToString("X"));

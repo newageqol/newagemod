@@ -61,7 +61,8 @@ namespace NewAgeQoL
             DropIds.Clear();
             var specs = new List<Spec>();
             bool wait = Cart.Count > 0 && BagWait();
-            if (!wait) Branch(tree, drops, specs);
+            if (!wait && _flat) Flat(drops, specs);
+            else if (!wait) Branch(tree, drops, specs);
             bool none = !wait && Cart.Count > 0 && drops.Count == 0;
             bool remark = !wait && order.Count > 0;
             string dropShape = (wait ? "w" : "") + DropShape(specs, none, remark);
@@ -91,6 +92,7 @@ namespace NewAgeQoL
                 _dropTitle.text = !wait && order.Count > 0
                     ? global::NewAgeQoL.Lang.F("Всего дропа · собрано {0} из {1}", ready, order.Count)
                     : global::NewAgeQoL.Lang.T("Всего дропа");
+            PaintFlat();
             MakeLook();
             _ownedSaid = OwnedKey();
             Icons();
@@ -118,7 +120,7 @@ namespace NewAgeQoL
 
         private static string DropShape(List<Spec> specs, bool none, bool remark)
         {
-            var key = new StringBuilder(none ? "n" : "-").Append(remark ? "r" : "-");
+            var key = new StringBuilder(none ? "n" : "-").Append(remark ? "r" : "-").Append(_flat ? "f" : "t");
             foreach (var spec in specs)
                 key.Append('|').Append(spec.Id).Append(':').Append(spec.Depth).Append(spec.Tree != null ? "p" : "").Append(spec.Apart ? "g" : "");
             return key.ToString();

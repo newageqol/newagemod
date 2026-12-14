@@ -99,6 +99,14 @@ namespace NewAgeQoL
             catch (Exception e) { Plugin.Warn("[wardrobe] manikins not read: " + e.Message); }
         }
 
+        internal static void Reread()
+        {
+            All.Clear();
+            ActiveKey = null;
+            _dirty = false;
+            _loaded = false;
+        }
+
         internal static void Touch()
         {
             _dirty = true;

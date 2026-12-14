@@ -158,6 +158,8 @@ namespace NewAgeQoL
             return true;
         }
 
+        internal static RectTransform ThingsPanel => Things._panelGo != null && Things._panelGo.activeInHierarchy ? (RectTransform)Things._panelGo.transform : null;
+
         internal static int TrickCount => Tricks._panelGo != null && Tricks._panelGo.activeInHierarchy ? Tricks.Live.Count : 0;
 
         internal static void Tick()

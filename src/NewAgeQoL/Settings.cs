@@ -25,7 +25,7 @@ namespace NewAgeQoL
 
         private sealed class HotRow : RowDef { internal string Key; }
 
-        private sealed class ActionRow : RowDef { internal string ButtonText; internal Action Do; internal Func<string> TitleNow; internal Func<string> ButtonNow; }
+        private sealed class ActionRow : RowDef { internal string ButtonText; internal Action Do; internal Func<string> TitleNow; internal Func<string> ButtonNow; internal Func<bool> LitNow; }
 
         private sealed class CycleRow : RowDef { internal ConfigEntry<int> Cfg; internal Func<int, string> Name; internal int Count; }
 
@@ -65,7 +65,7 @@ namespace NewAgeQoL
             var rows = new List<RowDef>
             {
                 new Header { Title = Lang.T("Мод") },
-                new ActionRow { Title = UpdateTitle(), ButtonText = UpdateButton(), Do = Changelog.Toggle, TitleNow = UpdateTitle, ButtonNow = UpdateButton },
+                new ActionRow { Title = UpdateTitle(), ButtonText = UpdateButton(), Do = Changelog.Toggle, TitleNow = UpdateTitle, ButtonNow = UpdateButton, LitNow = () => UpdateMarks.Waiting },
                 A(Lang.T("Выключить мод и вернуть обычный клиент (после перезапуска игры)"), Lang.T("Выключить"), ModSwitch.AskOff),
                 AssetSync.Pending
                     ? A(Lang.F("Не скачаны локации мода: {0} — {1} МБ", AssetSync.Places, AssetSync.PendingSize), Lang.T("Скачать"), AssetSync.Retry)
@@ -73,6 +73,10 @@ namespace NewAgeQoL
                 B(Lang.T("Новые локации и экран загрузки мода"), Plugin.CfgNewPlaces),
                 B(Lang.T("Новые 3D-арены в боях"), Plugin.CfgNewArenas),
                 B(Lang.T("Отправлять разработчику настройки мода"), Plugin.CfgSharePrefs),
+
+                new Header { Title = Lang.T("Перенос настроек") },
+                A(Lang.T("Сохранить в файл настройки, «Добычу», манекены, корзину крафта и заметки"), Lang.T("Экспорт"), Backup.Export),
+                A(Lang.T("Загрузить из файла: меняется только то, что в нём есть"), Lang.T("Импорт"), Backup.Import),
                 new Header { Title = Lang.T("Кнопки") },
                 B(Lang.T(NuarmarRush.Title), NuarmarRush.Enabled()),
                 B(Lang.T(DozenRush.Title), DozenRush.Enabled()),
@@ -225,6 +229,7 @@ namespace NewAgeQoL
             {
                 if (label != null) { string t = row.TitleNow(); if (label.text != t) label.text = t; }
                 if (value != null) { string b = row.ButtonNow(); if (value.text != b) value.text = b; }
+                if (row.LitNow != null && label != null && value != null) RowLight.Set(label, value, row.LitNow());
             }
         }
 
@@ -278,6 +283,8 @@ namespace NewAgeQoL
             try { Open(); }
             catch (Exception e) { Plugin.Fault("[hotkeys] window did not open: " + e); Close(); }
         }
+
+        internal static bool IsOpen => _win != null;
 
         internal static void Close() => Close(revert: false);
 
@@ -387,6 +394,8 @@ namespace NewAgeQoL
                 btn.onClick.AddListener(() => Settings.Toggle());
 
                 Bug(__instance, btn);
+                var caption = go.GetComponentInChildren<Text>(true);
+                if (caption != null) go.AddComponent<UpdateCaption>().Init(caption);
             }
             catch (Exception e) { Plugin.Fault("[settings] button not added: " + e.Message); }
         }

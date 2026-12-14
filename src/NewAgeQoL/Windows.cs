@@ -14,6 +14,7 @@ namespace NewAgeQoL
                 if (who != "QoLDailyButton") CloseDaily();
                 if (who != "QoLOnlineButton") OnlineWindow.EscapeClose();
                 if (who != "QoLQuestButton") QuestWindow.EscapeClose();
+                if (who != HaulPanel.ButtonName) HaulWindow.EscapeClose();
                 if (who != "QoLSetupButton") Settings.Close();
                 if (who != Workshop.ButtonName) Workshop.Shut();
             }

@@ -86,6 +86,10 @@ namespace NewAgeQoL
         private static RectTransform _sheet;
         private static RectTransform _hat;
         private static RectTransform _hatRim;
+        private static RectTransform _wingL;
+        private static RectTransform _wingLRim;
+        private static RectTransform _wingR;
+        private static RectTransform _wingRRim;
         private const float TabCurve = 14f;
         private static ChatPanelContent _view;
         private static Transform _rowsHost;

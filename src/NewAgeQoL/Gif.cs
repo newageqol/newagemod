@@ -71,9 +71,9 @@ namespace NewAgeQoL
             return null;
         }
 
-        private static int Word(byte[] data, int at) => at + 1 < data.Length ? data[at] | data[at + 1] << 8 : 0;
+        internal static int Word(byte[] data, int at) => at + 1 < data.Length ? data[at] | data[at + 1] << 8 : 0;
 
-        private static Color32[] Palette(byte[] data, int at, int size)
+        internal static Color32[] Palette(byte[] data, int at, int size)
         {
             if (at + size * 3 > data.Length) return null;
             var colors = new Color32[size];
@@ -82,7 +82,7 @@ namespace NewAgeQoL
             return colors;
         }
 
-        private static int Skip(byte[] data, int at)
+        internal static int Skip(byte[] data, int at)
         {
             while (at < data.Length)
             {
@@ -93,7 +93,7 @@ namespace NewAgeQoL
             return at;
         }
 
-        private static byte[] Gather(byte[] data, ref int at)
+        internal static byte[] Gather(byte[] data, ref int at)
         {
             using (var stream = new MemoryStream())
             {
@@ -109,7 +109,7 @@ namespace NewAgeQoL
             }
         }
 
-        private static int[] Rows(int h, bool interlaced)
+        internal static int[] Rows(int h, bool interlaced)
         {
             var rows = new int[h];
             if (!interlaced)
@@ -125,7 +125,7 @@ namespace NewAgeQoL
             return rows;
         }
 
-        private static byte[] Lzw(byte[] input, int least, int count)
+        internal static byte[] Lzw(byte[] input, int least, int count)
         {
             var output = new byte[count];
             int clearCode = 1 << least;

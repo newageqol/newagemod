@@ -18,7 +18,7 @@ namespace NewAgeQoL
         private const float Split = 12f;
         internal const float CellSide = 38f;
         internal const float SmallSide = 32f;
-        private const float ClockHigh = 28f;
+        private const float ClockHigh = 34f;
         private const float TimerW = 58f;
         private const float DigitW = 15f;
         private const float DotW = 8f;
@@ -58,8 +58,6 @@ namespace NewAgeQoL
         private const float Flash = 0.34f;
         private static readonly Dictionary<GameObject, bool> Veiled = new Dictionary<GameObject, bool>();
 
-        private const float StatesGap = 6f;
-        private const float StatesTop = 12f;
 
         private sealed class WasOn
         {
@@ -73,12 +71,16 @@ namespace NewAgeQoL
             internal RectTransform Root;
             internal RectTransform Grid;
             internal Vector2 Home;
+            internal CanvasGroup Veil;
             internal readonly Dictionary<CanvasGroup, WasOn> Groups = new Dictionary<CanvasGroup, WasOn>();
             internal readonly Dictionary<Graphic, bool> Paint = new Dictionary<Graphic, bool>();
         }
 
-        private static Bare _bare;
+        private const float StatesGap = 6f;
+        private const float StatesTop = 12f;
         private static readonly Vector3[] StateCorners = new Vector3[4];
+        private static Bare _bare;
+        private static Bare _picked;
         private static readonly string[] Pieces = { "_timerBar", "_timerText" };
 
         private static GameObject _stripGo;
@@ -113,6 +115,8 @@ namespace NewAgeQoL
         internal static float Row => _strip == null ? 0f : High;
 
         internal static float TabHigh => ClockHigh;
+
+        internal static RectTransform Body => _strip;
 
         internal static float TabWide => _strip == null || string.IsNullOrEmpty(_roundSaid) ? 0f : _tabWide;
 

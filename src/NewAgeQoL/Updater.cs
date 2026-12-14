@@ -47,7 +47,7 @@ namespace NewAgeQoL
 
         internal static void CheckSilent()
         {
-            if (State != Stage.Idle) return;
+            if (State != Stage.Idle && State != Stage.Fresh && State != Stage.Failed) return;
             Check();
         }
 

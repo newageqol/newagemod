@@ -161,6 +161,7 @@ namespace NewAgeQoL
 
                 if (entry.Badge != null) entry.Count = Badge(rt, side, entry.Badge(), entry.WhiteBadge);
                 if (entry.Word != null) entry.Said = Said(rt, side);
+                if (entry.Glows) UpdateMarks.Attach(rt, side);
 
                 var button = go.GetComponent<Button>();
                 if (button == null) button = go.AddComponent<Button>();
