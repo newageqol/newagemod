@@ -15,9 +15,14 @@ namespace NewAgeQoL
         private const string Mark = "newage-mail 1";
         private const float PanelW = 560f;
         private const float PanelH = 600f;
-        private const float TopH = 34f;
-        private const float InputH = 70f;
-        private const float BubbleW = 400f;
+        private const float MinW = 420f;
+        private const float MinH = 340f;
+        private const float GripH = 12f;
+        private const float TopH = 42f;
+        private const float LineH = 38f;
+        private const float MostH = 118f;
+        private const float Knob = 30f;
+        private const float Side = 12f;
         private const float Icon = 52f;
         private const float Every = 60f;
         private const float OpenEvery = 5f;
@@ -37,6 +42,8 @@ namespace NewAgeQoL
 
         private static ConfigEntry<string> _box;
         private static ConfigEntry<int> _seen;
+        private static ConfigEntry<float> _wide;
+        private static ConfigEntry<float> _high;
         private static readonly List<Letter> Letters = new List<Letter>();
         private static int _last;
         private static int _told;
@@ -59,6 +66,10 @@ namespace NewAgeQoL
         private static RectTransform _content;
         private static ScrollRect _scroll;
         private static InputField _field;
+        private static RectTransform _fieldRt;
+        private static RectTransform _scrollRt;
+        private static float _fieldH = -1f;
+        private static Sprite _plane;
         private static Text _state;
         private static int _drawn = -1;
         private static bool _drawnLoaded;
@@ -72,6 +83,46 @@ namespace NewAgeQoL
                     "Ящик для переписки с разработчиком мода. Заводится сам, по нему мод забирает письма разработчика.");
             if (_seen == null)
                 _seen = home.Bind("Report", "MailSeen", 0, "Последнее прочитанное письмо разработчика.");
+            if (_wide == null)
+                _wide = home.Bind("Report", "MailWidth", PanelW, "Ширина окна переписки.");
+            if (_high == null)
+                _high = home.Bind("Report", "MailHeight", PanelH, "Высота окна переписки.");
+        }
+
+        private static void SaveSize()
+        {
+            if (_panelGo == null) return;
+            Bind();
+            var size = ((RectTransform)_panelGo.transform).sizeDelta;
+            if (_wide != null) _wide.Value = Mathf.Round(size.x);
+            if (_high != null) _high.Value = Mathf.Round(size.y);
+            _drawn = -1;
+            Draw();
+        }
+
+        private static RectTransform Grip(Transform host, Canvas canvas, RectTransform panel, bool side)
+        {
+            var go = new GameObject(side ? "gripSide" : "grip", typeof(RectTransform), typeof(Image), typeof(DragResize));
+            go.transform.SetParent(host, false);
+            var rt = (RectTransform)go.transform;
+            if (side)
+                OnlineWindow.Place(rt, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(1f, 0.5f), new Vector2(-GripH, GripH), new Vector2(0f, -TopH));
+            else
+                OnlineWindow.Place(rt, Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), Vector2.zero, new Vector2(0f, GripH));
+            go.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.03f);
+            var sizer = go.GetComponent<DragResize>();
+            sizer.Target = panel;
+            sizer.Canvas = canvas;
+            sizer.Min = side ? 0f : MinH;
+            sizer.MinWide = side ? MinW : 0f;
+            sizer.OnDone = SaveSize;
+            var mark = OnlineWindow.Label(go.transform, side ? "•\n•\n•" : "• • •", 10, FontStyle.Bold, WardrobeLook.Faint);
+            OnlineWindow.Place(mark.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            mark.alignment = TextAnchor.MiddleCenter;
+            mark.verticalOverflow = VerticalWrapMode.Overflow;
+            mark.horizontalOverflow = HorizontalWrapMode.Overflow;
+            mark.raycastTarget = false;
+            return rt;
         }
 
         private static bool Valid(string box)
@@ -422,6 +473,9 @@ namespace NewAgeQoL
             _content = null;
             _scroll = null;
             _field = null;
+            _fieldRt = null;
+            _scrollRt = null;
+            _fieldH = -1f;
             _state = null;
             _drawn = -1;
             _askAt = Mathf.Min(_askAt, Time.unscaledTime + Every);
@@ -436,10 +490,18 @@ namespace NewAgeQoL
             _panelGo = new GameObject("QoLMail", typeof(RectTransform), typeof(Image), typeof(Outline));
             _panelGo.transform.SetParent(canvas.transform, false);
             var panel = (RectTransform)_panelGo.transform;
+            Bind();
+            var area = ((RectTransform)canvas.transform).rect;
+            float w = _wide != null ? _wide.Value : PanelW;
+            float h = _high != null ? _high.Value : PanelH;
+            if (area.width > 100f) w = Mathf.Min(w, area.width - 20f);
+            if (area.height > 100f) h = Mathf.Min(h, area.height - 20f);
+            w = Mathf.Max(MinW, w);
+            h = Mathf.Max(MinH, h);
             panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 0.5f);
-            panel.pivot = new Vector2(0.5f, 0.5f);
-            panel.sizeDelta = new Vector2(PanelW, PanelH);
-            panel.anchoredPosition = Vector2.zero;
+            panel.pivot = new Vector2(0.5f, 1f);
+            panel.sizeDelta = new Vector2(w, h);
+            panel.anchoredPosition = new Vector2(0f, h * 0.5f);
             var back = _panelGo.GetComponent<Image>();
             back.color = WardrobeLook.Window;
             back.sprite = OnlineWindow.Rounded(16);
@@ -452,26 +514,38 @@ namespace NewAgeQoL
             dragGo.transform.SetParent(_panelGo.transform, false);
             OnlineWindow.Place((RectTransform)dragGo.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
                 new Vector2(0f, -TopH), Vector2.zero);
-            dragGo.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0.03f);
+            dragGo.GetComponent<Image>().color = new Color(1f, 1f, 1f, 0f);
             var mover = dragGo.GetComponent<DragMove>();
             mover.Target = panel;
             mover.Canvas = canvas;
 
-            var title = OnlineWindow.Label(_panelGo.transform, Lang.T("Переписка с naqol"), 17, FontStyle.Bold, WardrobeLook.Bright);
+            var title = OnlineWindow.Label(_panelGo.transform, Lang.T("Переписка с naqol"), 16, FontStyle.Bold, WardrobeLook.Bright);
             OnlineWindow.Place(title.rectTransform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
-                new Vector2(14f, -32f), new Vector2(-52f, -8f));
+                new Vector2(16f, -TopH), new Vector2(-190f, 0f));
             title.alignment = TextAnchor.MiddleLeft;
             title.raycastTarget = false;
-            OnlineWindow.MakeCloseButton(_panelGo.transform, Close);
+
+            _state = OnlineWindow.Label(_panelGo.transform, "", 12, FontStyle.Normal, WardrobeLook.Faint);
+            _state.alignment = TextAnchor.MiddleRight;
+            _state.raycastTarget = false;
+            OnlineWindow.Place(_state.rectTransform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(-190f, -TopH), new Vector2(-46f, 0f));
+
+            Cross(_panelGo.transform);
+
+            var lineGo = new GameObject("line", typeof(RectTransform), typeof(Image));
+            lineGo.transform.SetParent(_panelGo.transform, false);
+            OnlineWindow.Place((RectTransform)lineGo.transform, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
+                new Vector2(0f, -TopH - 1f), new Vector2(0f, -TopH));
+            var lineImg = lineGo.GetComponent<Image>();
+            lineImg.color = WardrobeLook.Edge;
+            lineImg.raycastTarget = false;
 
             var scrollGo = new GameObject("scroll", typeof(RectTransform), typeof(Image), typeof(ScrollRect), typeof(RectMask2D));
             scrollGo.transform.SetParent(_panelGo.transform, false);
-            var srt = (RectTransform)scrollGo.transform;
-            OnlineWindow.Place(srt, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(14f, InputH + 46f), new Vector2(-14f, -44f));
-            var simg = scrollGo.GetComponent<Image>();
-            simg.color = new Color(0f, 0f, 0f, 0.18f);
-            simg.sprite = OnlineWindow.Rounded(10);
-            simg.type = Image.Type.Sliced;
+            _scrollRt = (RectTransform)scrollGo.transform;
+            OnlineWindow.Place(_scrollRt, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(Side, GripH + 4f + LineH + 8f), new Vector2(-Side, -TopH - 2f));
+            scrollGo.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
             _scroll = scrollGo.GetComponent<ScrollRect>();
             _scroll.horizontal = false;
             _scroll.movementType = ScrollRect.MovementType.Clamped;
@@ -486,8 +560,8 @@ namespace NewAgeQoL
             _content.offsetMin = Vector2.zero;
             _content.offsetMax = Vector2.zero;
             var column = contentGo.GetComponent<VerticalLayoutGroup>();
-            column.padding = new RectOffset(10, 10, 10, 10);
-            column.spacing = 8f;
+            column.padding = new RectOffset(4, 4, 10, 10);
+            column.spacing = 6f;
             column.childControlWidth = true;
             column.childControlHeight = true;
             column.childForceExpandWidth = true;
@@ -496,25 +570,92 @@ namespace NewAgeQoL
             fit.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
             fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             _scroll.content = _content;
-            _scroll.viewport = srt;
+            _scroll.viewport = _scrollRt;
 
             _field = Field(_panelGo.transform);
-            OnlineWindow.Place((RectTransform)_field.transform, Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f),
-                new Vector2(14f, 16f), new Vector2(-150f, 16f + InputH));
+            _fieldRt = (RectTransform)_field.transform;
+            _fieldH = -1f;
+            Layout();
 
-            var send = Wardrobe.GameButton(_panelGo.transform, Lang.T("Отправить"), Send, false);
-            OnlineWindow.Place(send, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f),
-                new Vector2(-142f, 16f), new Vector2(-14f, 16f + InputH));
-            send.GetComponent<Image>().color = WardrobeLook.Accent;
-            var sendText = send.GetComponentInChildren<Text>();
-            if (sendText != null) sendText.color = WardrobeLook.OnAccent;
-
-            _state = OnlineWindow.Label(_panelGo.transform, "", 12, FontStyle.Normal, WardrobeLook.Faint);
-            _state.alignment = TextAnchor.MiddleLeft;
-            _state.raycastTarget = false;
-            OnlineWindow.Place(_state.rectTransform, Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(16f, 18f + InputH), new Vector2(-14f, 40f + InputH));
+            Grip(_panelGo.transform, canvas, panel, false);
+            Grip(_panelGo.transform, canvas, panel, true);
 
             _panelGo.AddComponent<MailKeys>();
+        }
+
+        private static void Cross(Transform host)
+        {
+            var go = new GameObject("close", typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(host, false);
+            OnlineWindow.Place((RectTransform)go.transform, new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f),
+                new Vector2(-40f, -TopH + 6f), new Vector2(-8f, -6f));
+            var back = go.GetComponent<Image>();
+            back.sprite = OnlineWindow.Rounded(8);
+            back.type = Image.Type.Sliced;
+            back.color = Color.white;
+            var press = go.GetComponent<Button>();
+            press.targetGraphic = back;
+            var tint = press.colors;
+            tint.normalColor = new Color(1f, 1f, 1f, 0f);
+            tint.highlightedColor = new Color(1f, 1f, 1f, 0.08f);
+            tint.pressedColor = new Color(1f, 1f, 1f, 0.14f);
+            tint.selectedColor = tint.normalColor;
+            press.colors = tint;
+            press.onClick.AddListener(Close);
+            var mark = OnlineWindow.Label(go.transform, "×", 22, FontStyle.Normal, WardrobeLook.Label);
+            OnlineWindow.Place(mark.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(0f, 2f));
+            mark.alignment = TextAnchor.MiddleCenter;
+            mark.raycastTarget = false;
+        }
+
+        internal static void Layout()
+        {
+            if (_fieldRt == null || _scrollRt == null) return;
+            float want = LineH;
+            var t = _field != null ? _field.textComponent : null;
+            float wide = t != null ? t.rectTransform.rect.width : 0f;
+            if (t != null && wide > 20f && !string.IsNullOrEmpty(_field.text))
+            {
+                var rules = t.GetGenerationSettings(new Vector2(wide, 0f));
+                float tall = t.cachedTextGeneratorForLayout.GetPreferredHeight(_field.text, rules) / Mathf.Max(0.01f, t.pixelsPerUnit);
+                want = Mathf.Clamp(tall + 20f, LineH, MostH);
+            }
+            if (Mathf.Abs(want - _fieldH) < 0.5f) return;
+            _fieldH = want;
+            OnlineWindow.Place(_fieldRt, Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f),
+                new Vector2(Side, GripH + 4f), new Vector2(-Side, GripH + 4f + want));
+            _scrollRt.offsetMin = new Vector2(Side, GripH + 4f + want + 8f);
+        }
+
+        private static Sprite Plane()
+        {
+            if (_plane != null) return _plane;
+            const int n = 32;
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[n * n];
+            var a = new Vector2(8f, 5f);
+            var b = new Vector2(27f, 16f);
+            var c = new Vector2(8f, 27f);
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    var p = new Vector2(x + 0.5f, y + 0.5f);
+                    float d = Mathf.Min(Mathf.Min(Edge(a, b, p), Edge(b, c, p)), Edge(c, a, p));
+                    byte alpha = (byte)(Mathf.Clamp01(d + 0.5f) * 255f);
+                    px[y * n + x] = new Color32(255, 255, 255, alpha);
+                }
+            tex.SetPixels32(px);
+            tex.Apply();
+            _plane = Sprite.Create(tex, new Rect(0f, 0f, n, n), new Vector2(0.5f, 0.5f), 100f);
+            return _plane;
+        }
+
+        private static float Edge(Vector2 from, Vector2 to, Vector2 p)
+        {
+            var dir = to - from;
+            float len = dir.magnitude;
+            if (len < 0.001f) return 0f;
+            return (dir.x * (p.y - from.y) - dir.y * (p.x - from.x)) / len;
         }
 
         private static InputField Field(Transform host)
@@ -523,7 +664,7 @@ namespace NewAgeQoL
             go.transform.SetParent(host, false);
             var back = go.GetComponent<Image>();
             back.color = WardrobeLook.Field;
-            back.sprite = OnlineWindow.Rounded(8);
+            back.sprite = OnlineWindow.Rounded(12);
             back.type = Image.Type.Sliced;
             var edge = go.GetComponent<Outline>();
             edge.effectColor = WardrobeLook.FieldEdge;
@@ -534,21 +675,50 @@ namespace NewAgeQoL
             text.supportRichText = false;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Truncate;
-            OnlineWindow.Place(text.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(10f, 6f), new Vector2(-10f, -6f));
+            OnlineWindow.Place(text.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(12f, 9f), new Vector2(-(Knob + 14f), -10f));
 
             var ph = OnlineWindow.Label(go.transform, Lang.T("Напиши ответ"), 14, FontStyle.Normal, WardrobeLook.Faint);
             ph.alignment = TextAnchor.UpperLeft;
             ph.horizontalOverflow = HorizontalWrapMode.Wrap;
-            OnlineWindow.Place(ph.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(10f, 6f), new Vector2(-10f, -6f));
+            ph.raycastTarget = false;
+            OnlineWindow.Place(ph.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(12f, 9f), new Vector2(-(Knob + 14f), -10f));
 
             var input = go.GetComponent<InputField>();
             input.targetGraphic = back;
+            input.transition = Selectable.Transition.None;
             input.textComponent = text;
             input.placeholder = ph;
             input.lineType = InputField.LineType.MultiLineSubmit;
             input.characterLimit = Most;
             input.caretColor = WardrobeLook.Bright;
             input.customCaretColor = true;
+            input.selectionColor = new Color(WardrobeLook.Accent.r, WardrobeLook.Accent.g, WardrobeLook.Accent.b, 0.35f);
+
+            var knobGo = new GameObject("send", typeof(RectTransform), typeof(Image), typeof(Button));
+            knobGo.transform.SetParent(go.transform, false);
+            OnlineWindow.Place((RectTransform)knobGo.transform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(1f, 0f),
+                new Vector2(-(Knob + 4f), 4f), new Vector2(-4f, 4f + Knob));
+            var round = knobGo.GetComponent<Image>();
+            round.sprite = OnlineWindow.Rounded(15);
+            round.type = Image.Type.Sliced;
+            round.color = WardrobeLook.Accent;
+            var press = knobGo.GetComponent<Button>();
+            press.targetGraphic = round;
+            var tint = press.colors;
+            tint.highlightedColor = new Color(1.12f, 1.12f, 1.12f, 1f);
+            tint.pressedColor = new Color(0.85f, 0.85f, 0.85f, 1f);
+            tint.selectedColor = tint.normalColor;
+            press.colors = tint;
+            press.onClick.AddListener(Send);
+            ChatDock.SlowTip(knobGo, () => Lang.T("Отправить"));
+            var arrowGo = new GameObject("arrow", typeof(RectTransform), typeof(Image));
+            arrowGo.transform.SetParent(knobGo.transform, false);
+            OnlineWindow.Place((RectTransform)arrowGo.transform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(8f, 7f), new Vector2(-6f, -7f));
+            var arrow = arrowGo.GetComponent<Image>();
+            arrow.sprite = Plane();
+            arrow.color = WardrobeLook.OnAccent;
+            arrow.preserveAspect = true;
+            arrow.raycastTarget = false;
             return input;
         }
 
@@ -597,34 +767,46 @@ namespace NewAgeQoL
             var cloud = new GameObject("bubble", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup));
             cloud.transform.SetParent(row.transform, false);
             var back = cloud.GetComponent<Image>();
-            back.sprite = OnlineWindow.Rounded(10);
+            back.sprite = OnlineWindow.Rounded(12);
             back.type = Image.Type.Sliced;
-            back.color = one.Dev ? WardrobeLook.Card : WardrobeLook.Mix(WardrobeLook.Tab, WardrobeLook.Accent, 0.25f);
+            back.color = one.Dev ? WardrobeLook.Stage : WardrobeLook.Mix(WardrobeLook.Card, WardrobeLook.Accent, 0.24f);
             back.raycastTarget = false;
             var stack = cloud.GetComponent<VerticalLayoutGroup>();
             stack.padding = new RectOffset(12, 12, 7, 9);
-            stack.spacing = 3f;
+            stack.spacing = 2f;
             stack.childControlWidth = true;
             stack.childControlHeight = true;
             stack.childForceExpandWidth = true;
             stack.childForceExpandHeight = false;
 
-            var head = OnlineWindow.Label(cloud.transform, (one.Dev ? "naqol" : Lang.T("Я")) + "  ·  " + When(one.At), 11, FontStyle.Bold,
-                one.Dev ? WardrobeLook.Accent : WardrobeLook.Label);
-            head.alignment = TextAnchor.MiddleLeft;
+            var head = OnlineWindow.Label(cloud.transform, one.Dev ? "naqol  ·  " + When(one.At) : When(one.At), 11, FontStyle.Bold,
+                one.Dev ? WardrobeLook.Accent : WardrobeLook.Faint);
+            head.alignment = one.Dev ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
             head.raycastTarget = false;
             head.horizontalOverflow = HorizontalWrapMode.Overflow;
 
-            var body = OnlineWindow.Label(cloud.transform, one.Text, 14, FontStyle.Normal, WardrobeLook.Bright);
+            var body = OnlineWindow.Label(cloud.transform, Tidy(one.Text), 14, FontStyle.Normal, WardrobeLook.Bright);
             body.alignment = TextAnchor.UpperLeft;
             body.supportRichText = false;
             body.raycastTarget = false;
+            body.lineSpacing = 1.05f;
             body.horizontalOverflow = HorizontalWrapMode.Wrap;
             body.verticalOverflow = VerticalWrapMode.Overflow;
 
             float wide = Mathf.Max(head.preferredWidth, body.preferredWidth) + 2f;
+            float view = _scrollRt != null && _scrollRt.rect.width > 50f ? _scrollRt.rect.width
+                : _panelGo != null ? ((RectTransform)_panelGo.transform).sizeDelta.x - Side * 2f : PanelW;
             var size = body.gameObject.AddComponent<LayoutElement>();
-            size.preferredWidth = Mathf.Min(wide, BubbleW);
+            size.preferredWidth = Mathf.Min(wide, Mathf.Max(200f, view * 0.76f - 24f));
+        }
+
+        private static string Tidy(string text)
+        {
+            if (string.IsNullOrEmpty(text)) return "";
+            text = text.Replace("\r\n", "\n").Replace('\r', '\n');
+            text = System.Text.RegularExpressions.Regex.Replace(text, "[ \t]+\n", "\n");
+            text = System.Text.RegularExpressions.Regex.Replace(text, "\n{3,}", "\n\n");
+            return text.Trim();
         }
 
         private static string When(long at)
@@ -693,6 +875,7 @@ namespace NewAgeQoL
     {
         private void Update()
         {
+            Mail.Layout();
             if (!Input.GetKeyDown(KeyCode.Return) && !Input.GetKeyDown(KeyCode.KeypadEnter)) return;
             var picked = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
             if (picked == null || picked.transform.parent != transform || picked.GetComponent<InputField>() == null) return;

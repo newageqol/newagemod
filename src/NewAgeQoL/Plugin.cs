@@ -9,7 +9,7 @@ namespace NewAgeQoL
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "newage.qol";
-        public const string Version = "0.78.0";
+        public const string Version = "0.79.0";
 
         internal static ManualLogSource Log;
         internal static Plugin Instance;
@@ -126,7 +126,6 @@ namespace NewAgeQoL
             AssetSync.Boot();
 
 
-            Rushes.Bind();
             Chars.Own("Town", "ArenaDoorId", 0,
                 "id двери арены в городе. 0 — искать дверь по ArenaDoorWords.", e => CfgTownArenaId = e);
             Chars.Own("Town", "ArenaDoorWords", "aren",
@@ -612,7 +611,6 @@ namespace NewAgeQoL
                 new Part { Name = "Dialogs.Tick", Do = Dialogs.Tick },
                 new Part { Name = "Claims.Tick", Do = Claims.Tick },
                 new Part { Name = "Dozen.Tick", Do = Dozen.Tick },
-                new Part { Name = "Rushes.Tick", Do = Rushes.Tick },
                 new Part { Name = "Outcome.Tick", Do = Outcome.Tick },
                 new Part { Name = "ClanMark.Tick", Do = ClanMark.Tick },
                 new Part { Name = "TabPanelFitPatch.Tick", Do = TabPanelFitPatch.Tick },
@@ -738,7 +736,6 @@ namespace NewAgeQoL
             DressDrag.Shutdown();
             CardAsk.Shutdown();
             Claims.Shutdown();
-            Rushes.Shutdown();
             Blink.Shutdown();
             DiskJournal.Detach(Logger);
         }

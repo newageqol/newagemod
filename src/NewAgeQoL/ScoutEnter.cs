@@ -40,7 +40,7 @@ namespace NewAgeQoL
                 var picked = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
                 if (picked != null && picked.GetComponent<InputField>() != null) return;
                 var ok = _box.GetAttackButton();
-                if (ok == null || !ok.isActiveAndEnabled || !ok.interactable) return;
+                if (ok == null || !ok.interactable || (!ok.isActiveAndEnabled && !ScoutView.Shaped(_box))) return;
                 _enterFrame = Time.frameCount;
                 _box = null;
                 Plugin.Trace("[scout] attack confirmed by Enter");

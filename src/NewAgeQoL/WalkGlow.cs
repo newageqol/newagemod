@@ -80,6 +80,33 @@ namespace NewAgeQoL
             _meshAt = 0f;
         }
 
+        internal static void Occupy(CombatData cd)
+        {
+            var cells = cd != null ? cd.Cells : null;
+            var folk = cd != null ? cd.Characters : null;
+            if (cells == null || folk == null) return;
+            int wide = cells.GetLength(0);
+            int high = cells.GetLength(1);
+            int healed = 0;
+            foreach (var one in folk.Values)
+            {
+                var spot = one != null ? one.HexGridPosition : null;
+                if (spot == null) continue;
+                int x = spot.clientX;
+                int y = spot.clientY;
+                if (x < 0 || y < 0 || x >= wide || y >= high) continue;
+                var cell = cells[x, y];
+                if (cell == null || cell.occupiedBy != null) continue;
+                cell.occupiedBy = one;
+                healed++;
+                Plugin.Trace("[highlight] cell " + x + ";" + y + " was empty under fighter " + one.UserId
+                    + (one.Dead ? " (body)" : "") + " after teleport, marked occupied");
+            }
+            if (healed == 0 || cd.RoundType != RoundType.WALK_ROUND) return;
+            cd.ClearActionSelection();
+            cd.MakeWalkSelection();
+        }
+
         internal static void Tick()
         {
             if (!Enabled) return;
@@ -515,8 +542,10 @@ namespace NewAgeQoL
     [HarmonyPatch(typeof(CombatData), "CharacterTeleported")]
     internal static class WalkGlowTeleportPatch
     {
-        private static void Postfix()
+        private static void Postfix(CombatData __instance)
         {
+            try { WalkGlow.Occupy(__instance); }
+            catch (System.Exception slip) { Plugin.Slip("[WalkGlow]", slip); }
             try { WalkGlow.Soon(); }
             catch (System.Exception slip) { Plugin.Slip("[WalkGlow]", slip); }
         }

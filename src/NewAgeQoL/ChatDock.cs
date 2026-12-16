@@ -94,11 +94,11 @@ namespace NewAgeQoL
         private static ChatPanelContent _view;
         private static Transform _rowsHost;
         private static GameObject _rowPrefab;
-        private static readonly ListWrapper<UserRowInfoMessage>[] Lists = new ListWrapper<UserRowInfoMessage>[3];
-        private static readonly Action[] ListHooks = { () => ListChanged(0), () => ListChanged(1), () => ListChanged(2) };
-        private static readonly string[] ListCaptions = { Lang.T("в локации: "), Lang.T("в клане: "), Lang.T("в альянсе: ") };
-        private static readonly Button[] ListSheets = new Button[3];
-        private static readonly Text[] ListLabels = new Text[3];
+        private static readonly ListWrapper<UserRowInfoMessage>[] Lists = new ListWrapper<UserRowInfoMessage>[4];
+        private static readonly Action[] ListHooks = { () => ListChanged(0), () => ListChanged(1), () => ListChanged(2), () => ListChanged(3) };
+        private static readonly string[] ListCaptions = { Lang.T("в локации: "), Lang.T("в клане: "), Lang.T("в альянсе: "), Lang.T("друзей: ") };
+        private static readonly Button[] ListSheets = new Button[4];
+        private static readonly Text[] ListLabels = new Text[4];
         private static int _list;
         private static float _listAt;
         private static int _listDue;

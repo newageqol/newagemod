@@ -129,6 +129,7 @@ namespace NewAgeQoL
             ListSheets[0] = ListSheet(row.transform, Lang.T("Локация"), 0, 52f);
             ListSheets[1] = ListSheet(row.transform, Lang.T("Клан"), 1, 36f);
             ListSheets[2] = ListSheet(row.transform, Lang.T("Альянс"), 2, 46f);
+            ListSheets[3] = ListSheet(row.transform, Lang.T("Друзья"), 3, 46f);
             _listTabsRt = (RectTransform)row.transform;
             ListAim(true);
             ShowList(_list);
@@ -163,6 +164,7 @@ namespace NewAgeQoL
             if (chat == null) return null;
             if (kind == 1) return chat.GetUserList(EUserListType.PLAYER_LIST_CLAN);
             if (kind == 2) return chat.GetUserList(EUserListType.PLAYER_LIST_ALIANCE);
+            if (kind == 3) return chat.GetUserList(EUserListType.PLAYER_LIST_FRIENDS);
             return chat.PlayersOnLocation;
         }
 
@@ -208,7 +210,9 @@ namespace NewAgeQoL
             {
                 var m = message as PlayerListResponseMessage;
                 if (m == null || _list == 0) return;
-                int want = _list == 1 ? (int)EUserListType.PLAYER_LIST_CLAN : (int)EUserListType.PLAYER_LIST_ALIANCE;
+                int want = _list == 1 ? (int)EUserListType.PLAYER_LIST_CLAN
+                    : _list == 2 ? (int)EUserListType.PLAYER_LIST_ALIANCE
+                    : (int)EUserListType.PLAYER_LIST_FRIENDS;
                 if (m.Type == want) _listDue = Time.frameCount;
             }
             catch (Exception e) { Plugin.Caught("[dock] response 460: " + e.Message); }

@@ -24,6 +24,9 @@ namespace NewAgeQoL
         private const float Patience = 5f;
         private const float Retry = 1f;
 
+        internal static Func<bool> Keen;
+        internal static Action<int, int, bool, string> Listed;
+
         private sealed class Item
         {
             internal int Room;
@@ -93,6 +96,12 @@ namespace NewAgeQoL
             return false;
         }
 
+        private static bool Eager()
+        {
+            try { return Keen != null && Keen(); }
+            catch (Exception e) { Plugin.Caught("[fights] keen: " + e.Message); return false; }
+        }
+
         internal static bool Under() => _fold != null && _canvasGo != null && _canvasGo.activeInHierarchy && _fold.Under();
 
         internal static void Tick()
@@ -100,7 +109,7 @@ namespace NewAgeQoL
             try
             {
                 bool want = SideButtons.InWorld() && !SideButtons.InCombat() && ChatDock.Active;
-                if (!want) { Drop(); if (Chaotic.Showing || NuarmarRush.Watching && (SideButtons.InWorld() || SideButtons.InCombat())) Poll(); return; }
+                if (!want) { Drop(); if (Chaotic.Showing || Eager() && (SideButtons.InWorld() || SideButtons.InCombat())) Poll(); return; }
                 bool hide = Roster.Shopping();
                 if (_canvasGo == null) Build();
                 if (_canvasGo.activeSelf == hide) _canvasGo.SetActive(!hide);
@@ -138,7 +147,7 @@ namespace NewAgeQoL
             try { Take(code, body); }
             catch (Exception e) { _error = Lang.T("ответ не разобран"); _items = null; Plugin.Caught("[fights] answer: " + e.Message); }
             _busy = false;
-            _askAt = Time.unscaledTime + (_kept ? Retry : Chaotic.Showing ? ClaimEvery : _fold != null && _fold.Folded && !NuarmarRush.Watching ? FoldedEvery : Claims() ? ClaimEvery : OpenEvery);
+            _askAt = Time.unscaledTime + (_kept ? Retry : Chaotic.Showing ? ClaimEvery : _fold != null && _fold.Folded && !Eager() ? FoldedEvery : Claims() ? ClaimEvery : OpenEvery);
         }
 
         private static void Take(long code, string body)
@@ -188,8 +197,8 @@ namespace NewAgeQoL
             _items = items;
             foreach (var it in items)
             {
-                try { NuarmarRush.Seen(it.Room, it.Id, it.Fight, it.Text); }
-                catch (Exception e) { Plugin.Caught("[fights] nuarmar: " + e.Message); }
+                try { Listed?.Invoke(it.Room, it.Id, it.Fight, it.Text); }
+                catch (Exception e) { Plugin.Caught("[fights] listed: " + e.Message); }
             }
             _error = down.Count == 3 ? Lang.T("наблюдатели не в сети") : null;
         }

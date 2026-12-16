@@ -386,8 +386,9 @@ namespace NewAgeQoL
                 var cd = FighterHint.Cd();
                 if (cd != null && cd.RoundNum > 0)
                 {
-                    line = RoundLine(cd.RoundNum.ToString(), cd.RoundType == RoundType.WALK_ROUND ? "Фаза ходьбы" : "Фаза боя");
-                    widest = new string('8', Mathf.Max(2, cd.RoundNum.ToString().Length));
+                    string round = ((cd.RoundNum + 1) / 2).ToString();
+                    line = RoundLine(round, cd.RoundType == RoundType.WALK_ROUND ? "Фаза ходьбы" : "Фаза боя");
+                    widest = new string('8', Mathf.Max(2, round.Length));
                 }
             }
             catch (Exception e) { Plugin.Caught("[bar] round: " + e.Message); }

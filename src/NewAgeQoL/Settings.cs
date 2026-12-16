@@ -77,9 +77,7 @@ namespace NewAgeQoL
                 new Header { Title = Lang.T("Перенос настроек") },
                 A(Lang.T("Сохранить в файл настройки, «Добычу», манекены, корзину крафта и заметки"), Lang.T("Экспорт"), Backup.Export),
                 A(Lang.T("Загрузить из файла: меняется только то, что в нём есть"), Lang.T("Импорт"), Backup.Import),
-                new Header { Title = Lang.T("Кнопки") },
-                B(Lang.T(NuarmarRush.Title), NuarmarRush.Enabled()),
-                B(Lang.T(DozenRush.Title), DozenRush.Enabled()),
+                Artifacts.Pending > 0 ? new Header { Title = Lang.T("Кнопки") } : null,
                 Artifacts.Pending > 0
                     ? A(Lang.F("Ждут возврата: {0}", Artifacts.Pending), Lang.T("Забыть"), Artifacts.ForgetStash)
                     : null,

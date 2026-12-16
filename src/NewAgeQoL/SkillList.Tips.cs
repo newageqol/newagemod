@@ -56,7 +56,7 @@ namespace NewAgeQoL
                 if (Cooling(skill)) return Lang.T("перезарядка");
                 if (!skill.CanActivate && !late) return Lang.T("перезарядка");
             }
-            if (_spells && !late && cd != null)
+            if (_spells && cd != null)
             {
                 string spent = Spent(skill, cd);
                 if (spent != null) return spent;

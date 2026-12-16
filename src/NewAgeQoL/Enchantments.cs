@@ -69,23 +69,11 @@ namespace NewAgeQoL
             Add(() => Plugin.CfgChargesAfterFight != null && Plugin.CfgChargesAfterFight.Value, () => Flasks.IconFor(Mushroom),
                 () => Lang.T("Пополнение зарядов после боя"),
                 () => Lang.T("После каждого боя мод сам восполняет заряды выбранными грибами до полного.\nВыключается правым щелчком по кнопке «Заряды» на боковой панели: «Заряды после боя»."));
-            Add(() => NuarmarRush.Enabled() != null && NuarmarRush.Enabled().Value, Admiral,
-                () => Lang.T("Автовход в Нуармар"),
-                () => Lang.T("По объявлению о Нуармаре или когда в списке «Бои» появилась новая заявка с Нуармаром, сразу иду в турниры и вхожу в заявку.\nЗаявку жду до 90 секунд после объявления: сервер обычно открывает её секунд через 20.") + "\n" + Busy());
-            Add(() => DozenRush.Enabled() != null && DozenRush.Enabled().Value, null,
-                () => Lang.T("Автовход в Дюжину клинков"),
-                () => Lang.T("По объявлению о Дюжине клинков для моего уровня иду в турниры и вхожу в заявку.\nЗаявку жду до 5 минут после объявления: обычно она открывается сразу, вход занимает несколько секунд.") + "\n" + Busy(), null, "XII");
             QuestNotes.Register();
         }
 
-        private static string Busy() => ClaimRush.Later
-            ? Lang.T("Если в этот момент ты в бою или в другой заявке — пойду, как освобожусь, если время ожидания ещё не вышло.\nВыключается в «Настройках мода».")
-            : Lang.T("Если в этот момент ты в бою или в другой заявке — объявление пропускается.\nВыключается в «Настройках мода».");
-
         private const int LifeFlask = 426;
         private const int Mushroom = 16852;
-
-        private static Sprite Admiral() => Icons.Flash("nuarmar");
 
         private static Sprite _lit;
 
