@@ -1,5 +1,7 @@
 # NewAge QoL
 
+> 📧 По любым вопросам о моде пишите нам на почту **[newage.qol@gmail.com](mailto:newage.qol@gmail.com)**
+
 Мод для клиента игры New Age: удобные окна, горячие клавиши, бой во Flash-виде, новые локации и многое другое.
 
 Проще всего поставить готовую сборку: архив `NewAgeQoL-<версия>.zip` на странице [Releases](https://github.com/newageqol/newagemod/releases) распаковать в папку игры с заменой файлов.
