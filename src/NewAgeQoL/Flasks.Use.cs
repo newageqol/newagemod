@@ -28,8 +28,22 @@ namespace NewAgeQoL
             {
                 Forget();
                 _refillAt = AnyVital() || On(Plugin.CfgChargesAfterFight) ? RealTime.Now + RefillDelay : 0f;
+                _refillUntil = _refillAt > 0f ? _refillAt + RefillWatch : 0f;
+                _recheck = false;
+                System.Array.Clear(RefillDone, 0, Rows);
             }
-            if (combat) _refillAt = 0f;
+            if (combat && !_wasCombat) { _resultIn = false; _freshIn = false; }
+            if (combat) { _refillAt = 0f; _refillUntil = 0f; _recheck = false; }
+            if (!combat && _freshIn && _refillAt > 0f && !_recheck)
+            {
+                _freshIn = false;
+                _resultIn = false;
+                if (_refillAt > RealTime.Now)
+                {
+                    Plugin.Seldom("[flasks] after fight: fresh numbers came " + (RealTime.Now - (_refillAt - RefillDelay)).ToString("0.00") + " s after the fight, refilling now");
+                    _refillAt = RealTime.Now;
+                }
+            }
             _wasCombat = combat;
 
             for (int row = 0; row < Rows; row++)
@@ -209,6 +223,17 @@ namespace NewAgeQoL
             return false;
         }
 
+        internal static void FightResult()
+        {
+            _resultIn = true;
+            _freshIn = false;
+        }
+
+        internal static void Numbers()
+        {
+            if (_resultIn) _freshIn = true;
+        }
+
         private static void Refill()
         {
             if (Plugin.Instance == null || _refilling) return;
@@ -221,14 +246,21 @@ namespace NewAgeQoL
             _refilling = true;
             var lines = new List<string>();
             var found = new string[Rows];
+            var full = new List<string>();
             int pending = 0;
             try
             {
                 for (int row = 0; row < Rows; row++)
                 {
                     if (!On(row < 3 ? Plugin.CfgVitalAfterFight[row] : Plugin.CfgChargesAfterFight)) continue;
+                    if (RefillDone[row]) continue;
                     if (SideButtons.InCombat()) break;
-                    if (!Gauge(row, out int cur, out int max) || cur >= max) continue;
+                    if (!Gauge(row, out int cur, out int max) || cur >= max)
+                    {
+                        full.Add(Titles[row] + (max > 0 ? " " + cur + " / " + max : " no gauge"));
+                        continue;
+                    }
+                    RefillDone[row] = true;
                     string title = Lang.T(Titles[row]);
                     if (!Shown(row))
                     {
@@ -261,6 +293,11 @@ namespace NewAgeQoL
             finally
             {
                 _refilling = false;
+                if (full.Count > 0 && !SideButtons.InCombat())
+                {
+                    if (RealTime.Now < _refillUntil) { _refillAt = RealTime.Now + RefillAgain; _recheck = true; }
+                    else Plugin.Seldom("[flasks] after fight: still full by the deadline - " + string.Join(", ", full));
+                }
                 foreach (var one in found) if (one != null) lines.Add(one);
                 if (lines.Count > 0) Notice.Show(Lang.T("Пополнение после боя") + System.Environment.NewLine + string.Join(System.Environment.NewLine, lines), 7f);
             }
@@ -451,7 +488,7 @@ namespace NewAgeQoL
                         }
                     }
 
-                    if (used < count) yield return Wait(Random.Range(pause * 0.8f, pause * 1.2f));
+                    if (used < count && !fill) yield return Wait(Random.Range(pause * 0.8f, pause * 1.2f));
                 }
 
                 if (!stopped)

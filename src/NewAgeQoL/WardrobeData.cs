@@ -56,7 +56,6 @@ namespace NewAgeQoL
         internal string Name;
         internal readonly int[] Base = new int[7];
         internal int Fortress;
-        internal readonly List<int> Classes = new List<int>();
         internal readonly SortedDictionary<int, int[]> Magic = new SortedDictionary<int, int[]>();
     }
 
@@ -557,7 +556,6 @@ namespace NewAgeQoL
                 {
                     var race = new WardrobeRace { Id = Int(cell[1]), Name = cell[2], Fortress = Int(cell[4]) };
                     Fill(race.Base, cell[3]);
-                    foreach (var part in cell[5].Split(',')) if (part.Length > 0) race.Classes.Add(Int(part));
                     pack.Races.Add(race);
                     break;
                 }

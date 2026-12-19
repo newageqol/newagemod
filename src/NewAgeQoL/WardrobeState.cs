@@ -543,7 +543,7 @@ namespace NewAgeQoL
             if (race == null) return;
             if (Level < 0) Level = 0;
             if (Level > MaxLevel) Level = MaxLevel;
-            if (!race.Classes.Contains(ClassId) && race.Classes.Count > 0) ClassId = race.Classes[0];
+            if (WardrobeData.Classes.Count > 0 && !WardrobeData.Classes.Exists(k => k.Id == ClassId)) ClassId = WardrobeData.Classes[0].Id;
             if (race.Id == 9) Gender = 1;
             int top = TopSub;
             if (!keepSub || SubN > top) SubN = top;

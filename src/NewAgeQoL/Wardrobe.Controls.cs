@@ -67,11 +67,11 @@ namespace NewAgeQoL
 
         private static void Klass(int step)
         {
-            var race = S.Race;
-            if (race == null || race.Classes.Count == 0) return;
-            int at = race.Classes.IndexOf(S.ClassId);
-            at = ((at < 0 ? 0 : at) + step + race.Classes.Count) % race.Classes.Count;
-            S.ClassId = race.Classes[at];
+            var all = WardrobeData.Classes;
+            if (all.Count == 0) return;
+            int at = all.FindIndex(k => k.Id == S.ClassId);
+            at = ((at < 0 ? 0 : at) + step + all.Count) % all.Count;
+            S.ClassId = all[at].Id;
             Changed(false);
         }
 

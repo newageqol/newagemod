@@ -306,7 +306,7 @@ namespace NewAgeQoL
 
         internal static bool HasBag => Fresh;
 
-        internal static bool Refilling => _refillAt > 0f || _refilling;
+        internal static bool Refilling => (_refillAt > 0f && !_recheck) || _refilling;
 
         internal static float ScannedAt => _scanAt;
 
@@ -550,6 +550,13 @@ namespace NewAgeQoL
 
         private const float RefillDelay = 2.5f;
         private static float _refillAt;
+        private const float RefillWatch = 7f;
+        private const float RefillAgain = 0.5f;
+        private static float _refillUntil;
+        private static bool _recheck;
+        private static bool _resultIn;
+        private static bool _freshIn;
+        private static readonly bool[] RefillDone = new bool[Rows];
 
         private static bool _refilling;
 
@@ -559,5 +566,17 @@ namespace NewAgeQoL
         private const float Quick = 1f;
 
         private static readonly Dictionary<int, int> Awaited = new Dictionary<int, int>();
+    }
+
+    [HarmonyLib.HarmonyPatch(typeof(CombatController), "OnCombatResultResponse")]
+    internal static class FlasksResultPatch
+    {
+        private static void Postfix() => Flasks.FightResult();
+    }
+
+    [HarmonyLib.HarmonyPatch(typeof(SessionController), "OnUpdateUserIndicatorsResponse")]
+    internal static class FlasksNumbersPatch
+    {
+        private static void Postfix() => Flasks.Numbers();
     }
 }

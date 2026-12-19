@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
@@ -99,7 +99,7 @@ namespace NewAgeQoL
             return one != null ? one.Login + " [" + one.Level + "]" : "?";
         }
 
-        private static RectTransform Panel(RectTransform root, bool alarm)
+        internal static RectTransform Panel(RectTransform root, bool alarm)
         {
             var go = new GameObject(PanelName, typeof(RectTransform), typeof(Image), typeof(Outline), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter), typeof(LayoutElement));
             go.transform.SetParent(root, false);
@@ -130,7 +130,7 @@ namespace NewAgeQoL
             return rt;
         }
 
-        private static RectTransform Row(RectTransform panel, string name, float high)
+        internal static RectTransform Row(RectTransform panel, string name, float high)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(LayoutElement));
             go.transform.SetParent(panel, false);
@@ -188,7 +188,7 @@ namespace NewAgeQoL
             OnlineWindow.Place(who.rectTransform, Vector2.zero, new Vector2(1f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(8f, 2f), new Vector2(-8f, 0f));
         }
 
-        private static void Caption(RectTransform panel, string text)
+        internal static void Caption(RectTransform panel, string text)
         {
             var row = Row(panel, "caption", 18f);
             var label = OnlineWindow.Label(row, text, 12, FontStyle.Bold, WardrobeLook.Label);
@@ -199,9 +199,9 @@ namespace NewAgeQoL
             OnlineWindow.Place(label.rectTransform, Vector2.zero, Vector2.one, new Vector2(0.5f, 0.5f), new Vector2(4f, 0f), Vector2.zero);
         }
 
-        private static void Grid(RectTransform panel, string name, List<GameObject> parts, int most, float target)
+        internal static RectTransform Grid(RectTransform panel, string name, List<GameObject> parts, int most, float target, float wide = MinWide)
         {
-            if (parts.Count == 0) return;
+            if (parts.Count == 0) return null;
             var first = parts[0].transform as RectTransform;
             var full = first != null ? first.rect.size : Vector2.zero;
             if (full.x < 1f || full.y < 1f) full = new Vector2(90f, 90f);
@@ -214,7 +214,7 @@ namespace NewAgeQoL
             back.type = Image.Type.Sliced;
             back.color = WardrobeLook.Card;
             var grid = go.GetComponent<GridLayoutGroup>();
-            int cols = Mathf.Max(1, Mathf.Min(most, Mathf.FloorToInt((MinWide - 8f + Gap) / (cell.x + Gap))));
+            int cols = Mathf.Max(1, Mathf.Min(most, Mathf.FloorToInt((wide - 8f + Gap) / (cell.x + Gap))));
             grid.cellSize = cell;
             grid.spacing = new Vector2(Gap, Gap);
             grid.padding = new RectOffset(4, 4, 4, 4);
@@ -236,6 +236,7 @@ namespace NewAgeQoL
                 rt.anchoredPosition = Vector2.zero;
                 rt.localScale = new Vector3(k, k, 1f);
             }
+            return (RectTransform)go.transform;
         }
 
         private static void Danger(RectTransform panel, ScoutingDialog box)
@@ -325,7 +326,7 @@ namespace NewAgeQoL
             if (label != null) label.color = WardrobeLook.OnAccent;
         }
 
-        private static void Hide(RectTransform root, RectTransform panel)
+        internal static void Hide(RectTransform root, RectTransform panel)
         {
             for (int i = 0; i < root.childCount; i++)
             {

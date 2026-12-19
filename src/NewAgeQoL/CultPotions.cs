@@ -42,6 +42,10 @@ namespace NewAgeQoL
         private static readonly HashSet<int> Backs = new HashSet<int> { 12, 16, 17, 28, 38, 39, 44, 55, 56, 57, 58, 62, 67, 70 };
         private static readonly HashSet<int> Closers = new HashSet<int> { 14, 37, 74 };
         private const int MenuMark = 37;
+        private const int FirstCultQuest = 4000;
+        private const int FirstCultNpc = 9;
+        private static readonly Dictionary<int, int> CultQuests = new Dictionary<int, int>();
+        private static readonly HashSet<int> Tried = new HashSet<int>();
         private static readonly HashSet<int>[] Missing = { new HashSet<int>(), new HashSet<int>() };
         private static int _kind;
         private static readonly Button[] Kinds = new Button[2];
@@ -324,6 +328,7 @@ namespace NewAgeQoL
             _rescue = 0;
             _reopen = false;
             _nextAt = 0f;
+            Tried.Clear();
             Close();
             Send(0, 1, 0);
             _said = Lang.T("говорю со служителем…");
@@ -421,6 +426,8 @@ namespace NewAgeQoL
             }
             int offer = _kind == 1 ? BlessFid : CurseFid;
             int refuse = _kind == 1 ? BlessNoFid : NoFid;
+            if (reply.QuestId > 0 && (ById(reply, refuse) != null || ById(reply, offer) != null || ById(reply, MenuMark) != null))
+                CultQuests[_here.Npc] = reply.QuestId;
             if (ById(reply, refuse) != null)
             {
                 QuestForward yes = null;
@@ -457,9 +464,10 @@ namespace NewAgeQoL
                 Stop(none);
                 return;
             }
-            if (reply.Forwards.Count == 1 && reply.Forwards[0] != null && reply.Forwards[0].ForwardType == (int)EForwardType.FORWARD_QUEST_SELECTOR)
+            var entry = Selector(reply);
+            if (entry != null)
             {
-                var entry = reply.Forwards[0];
+                Tried.Add(entry.ForwardId);
                 Send(entry.ForwardId, entry.ForwardType, reply.QuestId);
                 return;
             }
@@ -477,6 +485,23 @@ namespace NewAgeQoL
                         return;
                     }
             Stop(Lang.T("служитель на незнакомой странице — варианты записаны в журнал"));
+        }
+
+        private static QuestForward Selector(QuestDialogResponseMessage reply)
+        {
+            var all = new List<QuestForward>();
+            foreach (var f in reply.Forwards)
+            {
+                if (f == null || f.ForwardType != (int)EForwardType.FORWARD_QUEST_SELECTOR) return null;
+                all.Add(f);
+            }
+            if (all.Count == 0) return null;
+            if (all.Count == 1) return all[0];
+            int quest;
+            if (!CultQuests.TryGetValue(_here.Npc, out quest)) quest = FirstCultQuest + _here.Npc - FirstCultNpc;
+            foreach (var f in all) if (f.ForwardId == quest) return f;
+            foreach (var f in all) if (!Tried.Contains(f.ForwardId)) return f;
+            return null;
         }
 
         private static QuestForward ById(QuestDialogResponseMessage reply, int id)
