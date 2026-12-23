@@ -133,7 +133,8 @@ namespace NewAgeQoL
             {
                 Plugin.Log?.LogInfo("[load] session: RAM " + SystemInfo.systemMemorySize + " MB, VRAM " + SystemInfo.graphicsMemorySize + " MB, GPU " + SystemInfo.graphicsDeviceName
                     + ", CPU " + SystemInfo.processorType + " x" + SystemInfo.processorCount + ", screen " + Screen.width + "x" + Screen.height
-                    + ", fps cap " + Application.targetFrameRate + ", mod " + Plugin.Version);
+                    + ", fps cap " + Application.targetFrameRate
+                    + ", garbage collector " + (UnityEngine.Scripting.GarbageCollector.isIncremental ? "in slices" : "all at once") + ", mod " + Plugin.Version);
                 Write("[load] session: mod " + Plugin.Version, false);
             }
             catch (Exception e) { Plugin.Caught("[load] session: " + e.Message); }

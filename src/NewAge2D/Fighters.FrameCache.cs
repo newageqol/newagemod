@@ -235,13 +235,24 @@ internal static class FrameCache
         Doomed.Clear();
     }
 
+    private const double CalmMs = 2.5;
+    private const double MostMs = 8.0;
+    private const double VeiledMs = 24.0;
+
+    private static readonly FieldInfo Veil = AccessTools.Field(typeof(Preloader), "_preloader");
+
+    private static double Budget()
+    {
+        if (Veil?.GetValue(null) is Preloader veil && veil != null) return VeiledMs;
+        return Math.Min(MostMs, Math.Max(CalmMs, Time.unscaledDeltaTime * 250.0));
+    }
+
     internal static void Tick()
     {
         Bury();
         if (Batches.Count == 0 && Later.Count == 0) return;
-        long budget = Remaining() > 300 ? 24 : 12;
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        while (clock.ElapsedMilliseconds < budget)
+        long until = System.Diagnostics.Stopwatch.GetTimestamp() + (long)(Budget() * System.Diagnostics.Stopwatch.Frequency / 1000.0);
+        while (System.Diagnostics.Stopwatch.GetTimestamp() < until)
         {
             var queue = Batches.Count > 0 ? Batches : Later.Count > 0 ? Later : null;
             if (queue == null) return;
@@ -257,7 +268,7 @@ internal static class FrameCache
                 Maps[batch.Sequence] = batch.Map;
             }
             if (batch.Began == 0) batch.Began = System.Diagnostics.Stopwatch.GetTimestamp();
-            while (batch.Next < batch.Frames.Count && clock.ElapsedMilliseconds < budget)
+            while (batch.Next < batch.Frames.Count && System.Diagnostics.Stopwatch.GetTimestamp() < until)
             {
                 if (batch.Map[batch.Next] == batch.Next)
                     Put(FrameKey(batch.Look, batch.Label, batch.Next), batch.Sequence, batch.Frames[batch.Next], batch.Ppu);

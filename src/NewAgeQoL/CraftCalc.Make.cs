@@ -112,8 +112,8 @@ namespace NewAgeQoL
             var key = new StringBuilder(Dump());
             foreach (var line in Cart)
             {
-                int index;
-                key.Append('|').Append(line.Id).Append(':').Append(Variants.TryGetValue(line.Id, out index) ? index : -1);
+                var recipe = RecipeOf(line);
+                key.Append('|').Append(line.Id).Append(':').Append(recipe != null ? recipe.Id : 0);
             }
             return key.ToString();
         }
@@ -129,10 +129,12 @@ namespace NewAgeQoL
         private static float Sum(Dictionary<int, long> drops, Dictionary<int, long> made, List<int> order, Plot tree = null)
         {
             var demand = new Dictionary<int, long>();
-            foreach (var line in Cart)
+            var runsOf = new Dictionary<int, long>();
+            var keys = CartKeys(runsOf);
+            foreach (var pair in runsOf)
             {
-                var recipe = Owned(line.Id);
-                Add(demand, line.Id, (long)line.Count * Math.Max(1, recipe != null ? recipe.ResultCount : 1));
+                var recipe = At(keys, pair.Key);
+                Add(demand, pair.Key, pair.Value * Math.Max(1, recipe != null ? recipe.ResultCount : 1));
             }
             var edges = new Dictionary<int, List<int>>();
             var feeds = new Dictionary<int, int>();
@@ -144,12 +146,12 @@ namespace NewAgeQoL
             {
                 int thing = reach[i];
                 if (!roots.Contains(thing) && !Crafted(thing)) continue;
-                var recipe = Owned(thing);
+                var recipe = At(keys, thing);
                 if (recipe == null) continue;
                 var next = new List<int>();
                 foreach (var part in recipe.Parts)
                 {
-                    if (part.Id == thing) continue;
+                    if (part.Id == recipe.Result) continue;
                     next.Add(part.Id);
                     int n;
                     feeds[part.Id] = feeds.TryGetValue(part.Id, out n) ? n + 1 : 1;
@@ -191,7 +193,7 @@ namespace NewAgeQoL
                         need -= stock;
                     }
                 }
-                var recipe = Owned(one);
+                var recipe = At(keys, one);
                 long runs = need <= 0 ? 0 : (need + Math.Max(1, recipe.ResultCount) - 1) / Math.Max(1, recipe.ResultCount);
                 if (runs > 0)
                 {
@@ -202,8 +204,8 @@ namespace NewAgeQoL
                     foreach (var part in recipe.Parts)
                     {
                         long more = part.Count * runs;
-                        if (tree != null && part.Id != one) tree.Kid(one, part.Id, more);
-                        if (part.Id == one || done.Contains(part.Id)) Add(drops, part.Id, more);
+                        if (tree != null && part.Id != recipe.Result) tree.Kid(one, part.Id, more);
+                        if (part.Id == recipe.Result || done.Contains(part.Id)) Add(drops, part.Id, more);
                         else Add(demand, part.Id, more);
                     }
                 }
@@ -227,10 +229,11 @@ namespace NewAgeQoL
             var made = new Dictionary<int, long>();
             var order = new List<int>();
             Sum(drops, made, order);
+            var keys = CartKeys(null);
             var steps = new List<Stage>();
             for (int i = order.Count - 1; i >= 0; i--)
             {
-                var recipe = Owned(order[i]);
+                var recipe = At(keys, order[i]);
                 long runs;
                 if (recipe == null || !made.TryGetValue(order[i], out runs) || runs <= 0) continue;
                 steps.Add(new Stage { Recipe = recipe, Runs = runs });
@@ -244,24 +247,10 @@ namespace NewAgeQoL
             return steps;
         }
 
-        private static Recipe Owned(int thing)
+        private static Recipe At(Dictionary<int, Recipe> keys, int key)
         {
-            var chosen = Variant(thing);
-            if (chosen == null || Bag(chosen.Id) > 0) return chosen;
-            var list = RecipeData.Making(thing);
-            var kept = default(Recipe);
-            foreach (var one in list)
-            {
-                if (Bag(one.Id) > 0) return one;
-                if (kept == null && Storage.QtyOf(one.Id) > 0) kept = one;
-            }
-            if (Storage.QtyOf(chosen.Id) > 0) return chosen;
-            if (kept != null) return kept;
-            int craft = Trades.Craft;
-            if (craft != 0 && chosen.Profession != craft)
-                foreach (var one in list)
-                    if (one.Profession == craft) return one;
-            return chosen;
+            Recipe recipe;
+            return keys.TryGetValue(key, out recipe) ? recipe : Variant(key);
         }
 
         private static long Reach(int id, bool box) => Bag(id) + (box ? Storage.QtyOf(id) : 0);

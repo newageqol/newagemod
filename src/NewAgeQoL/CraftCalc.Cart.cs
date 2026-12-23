@@ -15,20 +15,23 @@ namespace NewAgeQoL
         private static void CartRow(Line line)
         {
             var info = RecipeData.Thing(line.Id);
-            var recipe = Variant(line.Id);
+            var recipe = RecipeOf(line);
             int rarity = info != null ? info.Rarity : recipe != null ? recipe.ResultRarity : 0;
             int thing = line.Id;
-            var rt = Clickable(_cart, "cart" + thing, 30f, () => Pick(thing));
+            var rt = Clickable(_cart, "cart" + thing, 30f, () => Look(line));
             Icon(rt, info != null && !string.IsNullOrEmpty(info.Image) ? info.Image : recipe != null ? recipe.ResultImage : null, 4f, 2f, 26f, rarity, thing);
             float w = CartW - 16f;
-            bool batch = recipe != null && recipe.ResultCount > 1;
+            var notes = new List<string>();
+            if (recipe != null && Several(thing)) notes.Add(global::NewAgeQoL.Lang.F("нужно: {0} {1}", RecipeData.Profession(recipe.Profession), recipe.Skill));
+            if (recipe != null && recipe.ResultCount > 1) notes.Add(Output(line.Count, recipe));
+            bool noted = notes.Count > 0;
             var name = Say(rt, global::NewAgeQoL.Lang.Game(RecipeData.ThingName(thing)), 13, FontStyle.Bold, WardrobeData.RarityColor(rarity), TextAnchor.MiddleLeft);
             float nameW = w - 36f - 142f;
-            Wardrobe.At(name.rectTransform, 36f, batch ? 1f : 0f, nameW, batch ? 16f : 30f);
+            Wardrobe.At(name.rectTransform, 36f, noted ? 1f : 0f, nameW, noted ? 16f : 30f);
             Fit(name, 9, 13);
-            if (batch)
+            if (noted)
             {
-                var sub = Say(rt, Output(line.Count, recipe), 10, FontStyle.Normal, WardrobeLook.Label, TextAnchor.MiddleLeft);
+                var sub = Say(rt, string.Join(" · ", notes.ToArray()), 10, FontStyle.Normal, WardrobeLook.Label, TextAnchor.MiddleLeft);
                 Wardrobe.At(sub.rectTransform, 36f, 16f, nameW, 13f);
                 Fit(sub, 8, 10);
             }
@@ -44,6 +47,19 @@ namespace NewAgeQoL
             Wardrobe.At((RectTransform)drop.transform, w - 28f, 4f, 22f, 22f);
             drop.GetComponent<Image>().color = WardrobeLook.Danger;
             foreach (var label in drop.GetComponentsInChildren<Text>(true)) label.color = WardrobeLook.DangerText;
+        }
+
+        private static void Look(Line line)
+        {
+            var list = RecipeData.Making(line.Id);
+            var recipe = RecipeOf(line);
+            int index = list != null && recipe != null ? list.IndexOf(recipe) : -1;
+            if (index >= 0 && list.Count > 1 && Variant(line.Id) != recipe)
+            {
+                Choose(line.Id, list, index);
+                Recount();
+            }
+            Pick(line.Id, false);
         }
 
         private static Button Small(Button button)
@@ -218,6 +234,7 @@ namespace NewAgeQoL
         {
             if (Time.unscaledTime < _ownedAt) return;
             _ownedAt = Time.unscaledTime + 1f;
+            Repaint();
             if (DropIds.Count == 0 && RecipeIds.Count == 0 || OwnedKey() == _ownedSaid) return;
             Plugin.Trace("[craft] stock in bag or storage changed, recounting");
             Recount();
@@ -272,7 +289,9 @@ namespace NewAgeQoL
                         }
                         else if (parts[0] == "cart")
                         {
-                            if (value >= 1 && !Cart.Exists(line => line.Id == id)) Cart.Add(new Line { Id = id, Count = Mathf.Clamp(value, 1, 99999) });
+                            int recipe;
+                            if (parts.Length < 4 || !int.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out recipe)) recipe = 0;
+                            if (value >= 1 && !Cart.Exists(line => line.Id == id && line.Recipe == recipe)) Cart.Add(new Line { Id = id, Count = Mathf.Clamp(value, 1, 99999), Recipe = recipe });
                         }
                         else if (parts[0] == "variant") Wanted[id] = value;
                         else if (parts[0] == "flat") _flat = value == 1;
@@ -291,8 +310,9 @@ namespace NewAgeQoL
             {
                 var list = RecipeData.Making(pair.Key);
                 if (list == null) continue;
-                for (int i = 0; i < list.Count; i++)
-                    if (list[i].Profession == pair.Value) { Variants[pair.Key] = i; break; }
+                int index = list.FindIndex(one => one.Id == pair.Value);
+                if (index < 0) index = list.FindIndex(one => one.Profession == pair.Value);
+                if (index >= 0) Variants[pair.Key] = index;
             }
         }
 
@@ -307,7 +327,7 @@ namespace NewAgeQoL
                 var bin = Bins[i];
                 text.Append("bin\t").Append((i + 1).ToString(CultureInfo.InvariantCulture)).Append('\t').Append(i == _bin ? "1" : "0").Append('\n');
                 foreach (var line in bin.Lines)
-                    text.Append("cart\t").Append(line.Id.ToString(CultureInfo.InvariantCulture)).Append('\t').Append(line.Count.ToString(CultureInfo.InvariantCulture)).Append('\n');
+                    text.Append("cart\t").Append(line.Id.ToString(CultureInfo.InvariantCulture)).Append('\t').Append(line.Count.ToString(CultureInfo.InvariantCulture)).Append('\t').Append(line.Recipe.ToString(CultureInfo.InvariantCulture)).Append('\n');
             }
             return text.ToString();
         }

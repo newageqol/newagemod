@@ -316,6 +316,7 @@ namespace NewAgeQoL
                 Raise raise;
                 if (!Raises.TryGetValue(path, out raise)) { raise = new Raise(); Raises[path] = raise; }
 
+                if (raise.Rt == null && !ReferenceEquals(raise.Rt, null)) { raise.Rt = null; raise.Look = 0f; }
                 RectTransform rt = raise.Rt;
                 if (Time.unscaledTime >= raise.Look)
                 {
@@ -325,7 +326,7 @@ namespace NewAgeQoL
                         if (go != null) rt = go.transform as RectTransform;
                     }
                     catch (System.Exception slip) { Plugin.Slip("[ChatDock.Layout]", slip); }
-                    raise.Look = Time.unscaledTime + (rt != null ? 0.5f : 0.1f);
+                    raise.Look = Time.unscaledTime + (rt != null ? 2f : SideButtons.SceneFresh ? 0.1f : 0.5f);
                 }
                 if (rt == null) rt = raise.Rt;
                 if (rt == null) continue;

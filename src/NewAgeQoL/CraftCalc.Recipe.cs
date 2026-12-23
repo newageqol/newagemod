@@ -74,11 +74,8 @@ namespace NewAgeQoL
         {
             var list = RecipeData.Making(_picked);
             if (list == null || list.Count < 2) return;
-            int index;
-            if (!Variants.TryGetValue(_picked, out index)) index = 0;
-            index = ((index + by) % list.Count + list.Count) % list.Count;
-            Variants[_picked] = index;
-            Wanted[_picked] = list[index].Profession;
+            int index = Math.Max(0, list.IndexOf(Variant(_picked)));
+            Choose(_picked, list, ((index + by) % list.Count + list.Count) % list.Count);
             Head();
             Tree();
             Recount();
@@ -119,7 +116,8 @@ namespace NewAgeQoL
             float keep = _treeScroll != null ? _treeScroll.verticalNormalizedPosition : 1f;
             Clear(_tree);
             Prune();
-            var recipe = Variant(_picked);
+            Painted.Clear();
+            var recipe = Drawn(_picked);
             if (recipe == null) return;
             var stack = new List<int> { _picked };
             Branch(recipe, _qty, 0, _picked.ToString(), stack);
@@ -142,7 +140,7 @@ namespace NewAgeQoL
                 bool open = craftable && Open.Contains(key);
                 PartRow(part.Id, need, depth, key, craftable, open);
                 if (!open) continue;
-                var inner = Variant(part.Id);
+                var inner = Drawn(part.Id);
                 stack.Add(part.Id);
                 Branch(inner, Runs(need, inner), depth + 1, key, stack);
                 stack.RemoveAt(stack.Count - 1);
@@ -184,7 +182,7 @@ namespace NewAgeQoL
 
         private static string Yield(int id)
         {
-            var recipe = Variant(id);
+            var recipe = Drawn(id);
             if (recipe == null || recipe.Parts.Count == 0) return global::NewAgeQoL.Lang.T("есть рецепт");
             var main = recipe.Parts[0];
             foreach (var part in recipe.Parts)
@@ -201,9 +199,20 @@ namespace NewAgeQoL
         private static void AddToCart()
         {
             if (_picked == 0) return;
+            var recipe = Variant(_picked);
+            if (recipe == null) return;
+            int kept = Several(_picked) ? recipe.Id : 0;
             foreach (var line in Cart)
-                if (line.Id == _picked) { line.Count = Math.Min(line.Count + _qty, 99999); Recount(); return; }
-            Cart.Add(new Line { Id = _picked, Count = _qty });
+            {
+                if (line.Id != _picked) continue;
+                var own = RecipeOf(line);
+                if (own == null || own.Id != recipe.Id) continue;
+                line.Recipe = kept;
+                line.Count = Math.Min(line.Count + _qty, 99999);
+                Recount();
+                return;
+            }
+            Cart.Add(new Line { Id = _picked, Count = _qty, Recipe = kept });
             Recount();
         }
 
@@ -266,7 +275,7 @@ namespace NewAgeQoL
                 {
                     int first = bin.Lines[0].Id;
                     var info = RecipeData.Thing(first);
-                    var recipe = Variant(first);
+                    var recipe = RecipeOf(bin.Lines[0]);
                     string image = info != null && !string.IsNullOrEmpty(info.Image) ? info.Image : recipe != null ? recipe.ResultImage : null;
                     int rarity = info != null ? info.Rarity : recipe != null ? recipe.ResultRarity : 0;
                     float side = Mathf.Min(wide, BinH) - 6f;

@@ -40,11 +40,6 @@ namespace NewAgeQoL
                     foreach (var h in UnityEngine.Object.FindObjectsOfType<HintHolder>())
                         try { h.OnPointerExit(null); } catch { }
                 }
-                foreach (var w in UnityEngine.Object.FindObjectsOfType<TradePanelContentWindow>())
-                {
-                    if (!w.isActiveAndEnabled) continue;
-                    if (w.GetComponent<ShopLift>() == null) w.gameObject.AddComponent<ShopLift>();
-                }
             }
             catch (Exception e) { Plugin.Caught("[shop] above chat: " + e.Message); }
         }

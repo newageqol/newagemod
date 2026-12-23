@@ -40,6 +40,7 @@ namespace NewAgeQoL
         internal static void WindowsMoved()
         {
             _shopHot = Time.unscaledTime + 2f;
+            _shopAt = 0f;
             _next = 0f;
         }
 
@@ -53,20 +54,15 @@ namespace NewAgeQoL
                 _shop = null;
                 if (InCombat()) return null;
                 float now = Time.unscaledTime;
-                if (now >= _shopHot)
+                if (now < _shopAt) return null;
+                _shopAt = now + (now < _shopHot ? 0.1f : 1f);
+                foreach (var type in ShopTypes)
                 {
-                    if (now < _shopAt) return null;
-                    _shopAt = now + 1f;
+                    _shop = Stages.First(type, Visible);
+                    if (_shop != null) return _shop;
                 }
-                if (now < _shopHot)
-                {
-                    foreach (var type in ShopTypes)
-                    {
-                        _shop = Seen(type);
-                        if (_shop != null) break;
-                    }
-                    return _shop;
-                }
+                if (now < _shopWide) return null;
+                _shopWide = now + 5f;
                 _shop = Seen(ShopTypes[_shopTurn]);
                 _shopTurn = (_shopTurn + 1) % ShopTypes.Length;
                 return _shop;

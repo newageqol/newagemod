@@ -108,7 +108,10 @@ namespace NewAgeQoL
             catch (Exception e) { Plugin.Fault("[claims] " + e.Message); Restore(); }
         }
 
+        private const string Spot = "Canvas/MainContainer/ScrollContainerMask/ScrollContainer";
+
         private static float _seekAt;
+        private static float _wideAt;
 
         private static bool Dozing()
         {
@@ -122,9 +125,15 @@ namespace NewAgeQoL
         {
             if (_view != null && _view.gameObject.activeInHierarchy) return _view;
             if (SideButtons.InCombat()) return null;
+            float now = Time.unscaledTime;
             bool hot = SideButtons.WindowsHot || SideButtons.SceneFresh;
-            if (!hot && Time.unscaledTime < _seekAt) return null;
-            _seekAt = Time.unscaledTime + 0.5f;
+            if (now < _seekAt) return null;
+            _seekAt = now + (hot ? 0.1f : 0.5f);
+            var spot = GameObject.Find(Spot);
+            var near = spot != null ? spot.GetComponent<BaseEnterfightView>() : null;
+            if (near != null && near.isActiveAndEnabled) return near;
+            if (now < _wideAt) return null;
+            _wideAt = now + (hot ? 0.5f : 3f);
             return UnityEngine.Object.FindObjectOfType<BaseEnterfightView>();
         }
 

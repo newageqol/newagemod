@@ -159,7 +159,7 @@ namespace NewAgeQoL
             var notes = new List<string>();
             if (tree != null)
             {
-                var recipe = Owned(id);
+                var recipe = Variant(id);
                 if (recipe != null)
                 {
                     string prof = RecipeData.Profession(recipe.Profession);

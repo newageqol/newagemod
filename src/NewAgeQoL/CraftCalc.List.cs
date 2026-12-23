@@ -381,7 +381,7 @@ namespace NewAgeQoL
                 if (pair.Value != null) pair.Value.color = pair.Key == _picked ? WardrobeLook.Mix(WardrobeLook.Card, WardrobeLook.Accent, 0.22f) : WardrobeLook.Tab;
         }
 
-        private static void Pick(int thing)
+        private static void Pick(int thing, bool filter = true)
         {
             if (RecipeData.Making(thing) == null) return;
             if (thing != _picked)
@@ -392,15 +392,16 @@ namespace NewAgeQoL
             }
             var list = RecipeData.Making(thing);
             var now = Variant(thing);
-            if (_craft != 0 && now != null && now.Profession != _craft)
-                for (int i = 0; i < list.Count; i++)
-                    if (list[i].Profession == _craft)
-                    {
-                        Variants[thing] = i;
-                        Wanted[thing] = list[i].Profession;
-                        Recount();
-                        break;
-                    }
+            if (filter && _craft != 0 && now != null && list.Count > 1)
+            {
+                int index = now.Profession == _craft ? list.IndexOf(now) : list.FindIndex(one => one.Profession == _craft);
+                int had;
+                if (index >= 0 && (!Variants.TryGetValue(thing, out had) || had != index))
+                {
+                    Choose(thing, list, index);
+                    Recount();
+                }
+            }
             Mark();
             Head();
             Tree();

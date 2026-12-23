@@ -535,6 +535,7 @@ namespace NewAgeQoL
         private static Component _shop;
         private static float _shopAt;
         private static float _shopHot;
+        private static float _shopWide;
         private static int _shopTurn;
 
         private const float SlideTime = 0.28f;

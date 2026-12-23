@@ -89,6 +89,7 @@ namespace NewAgeQoL
                 for (int i = Windows.Count - 1; i >= 0; i--)
                     if (Windows[i] == null) Windows.RemoveAt(i);
             Windows.Add(window);
+            if (window is TradePanelContentWindow) ShopLift.Attach(window);
             _shopAt = 0f;
             SideButtons.WindowsMoved();
         }

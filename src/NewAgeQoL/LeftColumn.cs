@@ -101,10 +101,23 @@ namespace NewAgeQoL
             _hidMenu = true;
         }
 
+        internal static void Meet(TopPanelView view)
+        {
+            if (view == null) return;
+            if (_top != view) { _top = view; _block = null; }
+            _panelAt = 0f;
+            Cover(view, On);
+        }
+
+        internal static void Meet(LeftBottomMenuScript menu)
+        {
+            if (menu != null) _menu = menu;
+        }
+
         private static bool Slow(ref float when)
         {
             if (Time.unscaledTime < when) return false;
-            when = Time.unscaledTime + (SideButtons.SceneFresh ? 0.03f : 0.5f);
+            when = Time.unscaledTime + (SideButtons.SceneFresh ? 0.5f : 2f);
             return true;
         }
 
@@ -210,6 +223,22 @@ namespace NewAgeQoL
             }
             catch (Exception e) { Plugin.Caught("[column] character block: " + e.Message); return null; }
         }
+    }
+
+    [HarmonyPatch(typeof(TopPanelView), "Start")]
+    internal static class LeftColumnTopPatch
+    {
+        private static void Postfix(TopPanelView __instance)
+        {
+            try { LeftColumn.Meet(__instance); }
+            catch (Exception e) { Plugin.Caught("[column] top panel: " + e.Message); }
+        }
+    }
+
+    [HarmonyPatch(typeof(LeftBottomMenuScript), "Awake")]
+    internal static class LeftColumnMenuPatch
+    {
+        private static void Postfix(LeftBottomMenuScript __instance) => LeftColumn.Meet(__instance);
     }
 
     [HarmonyPatch(typeof(LeftBottomMenuScript), "Show")]

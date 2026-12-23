@@ -37,6 +37,7 @@ namespace NewAgeQoL
         {
             internal int Id;
             internal int Count;
+            internal int Recipe;
         }
 
         private const int MostBins = 10;
@@ -83,6 +84,7 @@ namespace NewAgeQoL
         private static readonly Dictionary<int, int> Variants = new Dictionary<int, int>();
         private static readonly HashSet<string> Open = new HashSet<string>();
         private static readonly Dictionary<int, int> Wanted = new Dictionary<int, int>();
+        private static readonly Dictionary<int, int> Painted = new Dictionary<int, int>();
         private static bool _loaded;
         private static string _saved;
         private static Text _dropTitle;
@@ -360,8 +362,78 @@ namespace NewAgeQoL
             var list = RecipeData.Making(thing);
             if (list == null || list.Count == 0) return null;
             int index;
-            if (!Variants.TryGetValue(thing, out index) || index < 0 || index >= list.Count) index = 0;
-            return list[index];
+            if (Variants.TryGetValue(thing, out index) && index >= 0 && index < list.Count) return list[index];
+            return list.Count == 1 ? list[0] : Own(list);
+        }
+
+        private static Recipe Own(List<Recipe> list)
+        {
+            foreach (var one in list)
+                if (Bag(one.Id) > 0) return one;
+            foreach (var one in list)
+                if (Storage.QtyOf(one.Id) > 0) return one;
+            int craft = Trades.Craft;
+            if (craft != 0)
+                foreach (var one in list)
+                    if (one.Profession == craft) return one;
+            return list[0];
+        }
+
+        private static Recipe RecipeOf(Line line)
+        {
+            var list = line.Recipe != 0 ? RecipeData.Making(line.Id) : null;
+            var kept = list != null ? list.Find(one => one.Id == line.Recipe) : null;
+            return kept ?? Variant(line.Id);
+        }
+
+        private static bool Several(int thing)
+        {
+            var list = RecipeData.Making(thing);
+            return list != null && list.Count > 1;
+        }
+
+        private static Dictionary<int, Recipe> CartKeys(Dictionary<int, long> runs)
+        {
+            var keys = new Dictionary<int, Recipe>();
+            foreach (var line in Cart)
+            {
+                var recipe = RecipeOf(line);
+                Recipe had;
+                int key = recipe == null || !keys.TryGetValue(line.Id, out had) || had.Id == recipe.Id ? line.Id : -recipe.Id;
+                if (recipe != null) keys[key] = recipe;
+                if (runs != null) Add(runs, key, line.Count);
+            }
+            return keys;
+        }
+
+        private static void Choose(int thing, List<Recipe> list, int index)
+        {
+            var was = Variant(thing);
+            foreach (var bin in Bins)
+                foreach (var line in bin.Lines)
+                    if (line.Id == thing && line.Recipe == 0 && was != null) line.Recipe = was.Id;
+            Variants[thing] = index;
+            Wanted[thing] = list[index].Id;
+        }
+
+        private static Recipe Drawn(int thing)
+        {
+            var recipe = Variant(thing);
+            if (recipe != null) Painted[thing] = recipe.Id;
+            return recipe;
+        }
+
+        private static void Repaint()
+        {
+            foreach (var pair in Painted)
+            {
+                var recipe = Variant(pair.Key);
+                if (recipe == null || recipe.Id == pair.Value) continue;
+                Plugin.Trace("[craft] own recipe changed for " + pair.Key + ": " + pair.Value + " -> " + recipe.Id);
+                Head();
+                Tree();
+                return;
+            }
         }
 
         private static bool Crafted(int thing) => RecipeData.Making(thing) != null && !RecipeData.Drops(thing);

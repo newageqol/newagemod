@@ -70,8 +70,8 @@ namespace NewAgeQoL
                 {
                     _lookAt = Time.unscaledTime + 1f;
                     Grids.Clear();
-                    Grids.AddRange(UnityEngine.Object.FindObjectsOfType<ShopThingGrid>());
-                    Grids.AddRange(UnityEngine.Object.FindObjectsOfType<MagicShopGrid>());
+                    Stages.Gather<ShopThingGrid>(Grids);
+                    Stages.Gather<MagicShopGrid>(Grids);
                 }
                 foreach (var grid in Grids) Fit(grid);
             }

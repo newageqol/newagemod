@@ -432,7 +432,17 @@ namespace NewAgeQoL
         {
             var tex = New(Tex);
             tex.SetPixels(px);
-            tex.Apply(true, true);
+            tex.Apply(false, false);
+            return tex;
+        }
+
+        private static Texture2D Art(string key, Func<Texture2D> make)
+        {
+            var tex = Baked.Get("load_" + key, Baked.Build, make);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+            tex.hideFlags = HideFlags.DontSave;
+            tex.Apply(false, true);
             return tex;
         }
 
@@ -440,9 +450,12 @@ namespace NewAgeQoL
         {
             int key = Mathf.RoundToInt(radius * 10f) * 100 + Mathf.RoundToInt(width * 10f);
             if (Rings.TryGetValue(key, out var had) && had != null) return had;
-            var px = Blank();
-            Circle(px, radius, width * 3f, 1f);
-            var tex = Bake(px);
+            var tex = Art("ring_" + key, () =>
+            {
+                var px = Blank();
+                Circle(px, radius, width * 3f, 1f);
+                return Bake(px);
+            });
             Rings[key] = tex;
             return tex;
         }
@@ -450,15 +463,19 @@ namespace NewAgeQoL
         private static Texture2D Arc()
         {
             if (_arc != null) return _arc;
-            var px = Blank();
-            Circle(px, 158f, 22f, 1f);
-            _arc = Bake(px);
+            _arc = Art("arc", () =>
+            {
+                var px = Blank();
+                Circle(px, 158f, 22f, 1f);
+                return Bake(px);
+            });
             return _arc;
         }
 
-        private static Texture2D Ticks()
+        private static Texture2D Ticks() => _ticks != null ? _ticks : (_ticks = Art("ticks", DrawTicks));
+
+        private static Texture2D DrawTicks()
         {
-            if (_ticks != null) return _ticks;
             var px = Blank();
             var c = new Vector2(Tex / 2f, Tex / 2f);
             for (int i = 0; i < 72; i++)
@@ -470,12 +487,11 @@ namespace NewAgeQoL
                 var b = c + dir * (176f - (big ? 16f : 7f)) * Px;
                 Segment(px, a, b, big ? 7f : 3.6f);
             }
-            _ticks = Bake(px);
-            return _ticks;
+            return Bake(px);
         }
 
-        private static Texture2D RunesOuter() => _runesOuter != null ? _runesOuter : (_runesOuter = Runes(212f, 34f, 36, 7));
-        private static Texture2D RunesInner() => _runesInner != null ? _runesInner : (_runesInner = Runes(132f, 24f, 24, 13));
+        private static Texture2D RunesOuter() => _runesOuter != null ? _runesOuter : (_runesOuter = Art("runes_outer", () => Runes(212f, 34f, 36, 7)));
+        private static Texture2D RunesInner() => _runesInner != null ? _runesInner : (_runesInner = Art("runes_inner", () => Runes(132f, 24f, 24, 13)));
 
         private static Texture2D Runes(float radius, float size, int count, int seed)
         {
