@@ -94,9 +94,11 @@ internal sealed partial class Arena3D
             {
                 foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
                 {
-                    var prop = asm.GetType("NewAgeQoL.Plugin", false)?.GetProperty("NewArenas", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
-                    if (prop == null) continue;
-                    _qolArenas = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), prop.GetGetMethod());
+                    var options = asm.GetType("NewAgeQoL.Options", false);
+                    if (options == null) continue;
+                    var prop = options.GetProperty("ArenasOn", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static);
+                    if (prop == null) Plugin.Log.LogWarning("[arena3d] mod switch not found, arenas are always on");
+                    else _qolArenas = (Func<bool>)Delegate.CreateDelegate(typeof(Func<bool>), prop.GetGetMethod(true));
                     break;
                 }
             }
