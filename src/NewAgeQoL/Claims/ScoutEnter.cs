@@ -55,6 +55,7 @@ namespace NewAgeQoL
     {
         private static void Postfix(ScoutingDialogParams dialogParams, ScoutingDialog __result)
         {
+            PointFight.Answered();
             try { ScoutEnter.Born(dialogParams, __result); }
             catch (Exception e) { Journal.Caught("[scout] window: " + e.Message); }
         }

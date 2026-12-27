@@ -8,7 +8,7 @@ namespace NewAgeQoL
     public class Plugin : BaseUnityPlugin
     {
         public const string Guid = "newage.qol";
-        public const string Version = "0.81.1";
+        public const string Version = "0.81.2";
 
         private void Awake()
         {
