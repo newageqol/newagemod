@@ -1,0 +1,17 @@
+<Project>
+
+  <ItemGroup>
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <Publicize Include="Assembly-CSharp" IncludeVirtualMembers="false" IncludeCompilerGeneratedMembers="false" />
+    <DoNotPublicize Include="Assembly-CSharp:OffsetCoord.Equals" />
+    <DoNotPublicize Include="Assembly-CSharp:WearKey.Equals" />
+    <DoNotPublicize Include="Assembly-CSharp:DefMatKey.Equals" />
+    <DoNotPublicize Include="Assembly-CSharp:ShopTradeItemDto.Equals" />
+    <DoNotPublicize Include="Assembly-CSharp:InventoryThingTabContentDto.Equals" />
+    <DoNotPublicize Include="Assembly-CSharp:UnityDI.ContainerKey.Equals" />
+  </ItemGroup>
+
+</Project>

@@ -1,5 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
+  <Import Project="..\Game.props" />
+
   <PropertyGroup>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <TargetFramework>netstandard2.1</TargetFramework>
@@ -14,6 +16,11 @@
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Fit.cs" Link="Fit.cs" />
+    <Compile Include="..\Tape.cs" Link="Tape.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <Reference Include="BepInEx">
@@ -127,5 +134,7 @@
     <EmbeddedResource Include="Art\*.png" />
     <EmbeddedResource Include="Art\*.txt" />
   </ItemGroup>
+
+  <Import Project="..\Order.targets" />
 
 </Project>

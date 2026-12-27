@@ -1,0 +1,31 @@
+<Project>
+
+  <UsingTask TaskName="OrderByFileName" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Files ParameterType="Microsoft.Build.Framework.ITaskItem[]" Required="true" />
+      <Ordered ParameterType="Microsoft.Build.Framework.ITaskItem[]" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.IO" />
+      <Using Namespace="System.Linq" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        Func<ITaskItem, bool> own = f => f.GetMetadata("DefiningProjectName") == "Microsoft.NET.Sdk.DefaultItems";
+        var sorted = new System.Collections.Generic.Queue<ITaskItem>(Files.Where(own)
+            .OrderBy(f => Path.GetFileName(f.ItemSpec), StringComparer.OrdinalIgnoreCase)
+            .ThenBy(f => f.ItemSpec, StringComparer.OrdinalIgnoreCase));
+        Ordered = Files.Select(f => own(f) ? sorted.Dequeue() : f).ToArray();
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="KeepFileOrder" BeforeTargets="CoreCompile">
+    <OrderByFileName Files="@(Compile)">
+      <Output TaskParameter="Ordered" ItemName="OrderedCompile" />
+    </OrderByFileName>
+    <ItemGroup>
+      <Compile Remove="@(Compile)" />
+      <Compile Include="@(OrderedCompile)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

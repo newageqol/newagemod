@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <Import Project="..\Game.props" />
+
   <PropertyGroup>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <TargetFramework>netstandard2.1</TargetFramework>
@@ -18,6 +20,11 @@
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\Fit.cs" Link="Fit.cs" />
+    <Compile Include="..\Tape.cs" Link="Tape.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <Reference Include="BepInEx">
@@ -111,5 +118,7 @@
   <Target Name="CopyNative" AfterTargets="Build">
     <Copy SourceFiles="$(PkgSkiaSharp_NativeAssets_Win32)\runtimes\win-x64\native\libSkiaSharp.dll" DestinationFolder="$(OutDir)" />
   </Target>
+
+  <Import Project="..\Order.targets" />
 
 </Project>

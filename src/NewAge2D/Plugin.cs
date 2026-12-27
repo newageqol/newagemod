@@ -3,6 +3,7 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
 using UnityEngine;
+using NewAgeShared;
 
 namespace NewAge2D;
 
@@ -146,10 +147,16 @@ public class Plugin : BaseUnityPlugin
         CfgVivid.SettingChanged += (_, _) => Doll.Vivid = UnityEngine.Mathf.Clamp(CfgVivid.Value, 1f, 2f);
 
         _harmony = new Harmony(Guid);
-        foreach (var type in AccessTools.GetTypesFromAssembly(typeof(Plugin).Assembly))
+        var fit = new Fit(typeof(Plugin).Assembly);
+        foreach (var type in Fit.Types(typeof(Plugin).Assembly))
         {
-            if (type.GetCustomAttributes(typeof(HarmonyPatch), true).Length == 0) continue;
-            try { _harmony.CreateClassProcessor(type).Patch(); }
+            try
+            {
+                if (type.GetCustomAttributes(typeof(HarmonyPatch), true).Length == 0) continue;
+                string lacks = fit.Lacks(type);
+                if (lacks != null) throw new MissingMemberException(lacks);
+                _harmony.CreateClassProcessor(type).Patch();
+            }
             catch (Exception e) { Log.LogError("Harmony: " + type.Name + " — " + e.Message); }
         }
         CfgKeepMagic.SettingChanged += (_, _) => Effects.Set(HideMagic);
