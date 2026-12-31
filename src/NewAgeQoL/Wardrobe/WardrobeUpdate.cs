@@ -14,14 +14,17 @@ namespace NewAgeQoL
         internal static bool Busy;
         internal static string Status = "";
 
-        private sealed class Reply
+        internal sealed class Reply
         {
             internal string Body = "";
             internal string Error = "";
+            internal string Tag = "";
             internal long Code;
         }
 
         private static bool _autoTried;
+
+        internal static void Again() => _autoTried = false;
 
         internal static void Auto(bool need)
         {
@@ -30,12 +33,12 @@ namespace NewAgeQoL
             try
             {
                 string file = WardrobeData.CacheFile;
-                stale = !File.Exists(file) || (DateTime.Now - File.GetLastWriteTime(file)).TotalDays >= 3 || WardrobeData.Unnumbered;
+                stale = !WardrobeCheck.Passed || !File.Exists(file) || (DateTime.Now - File.GetLastWriteTime(file)).TotalDays >= 3 || WardrobeData.Unnumbered;
             }
             catch (System.Exception slip) { Journal.Slip("[WardrobeUpdate]", slip); }
             if (!need && !stale) return;
             _autoTried = true;
-            Journal.Trace("[wardrobe] updating the base on my own: " + (need ? "manikin has items not in the base" : "base older than three days"));
+            Journal.Trace("[wardrobe] updating the base on my own: " + (need ? "manikin has items not in the base" : "not checked since login or older than three days"));
             Start();
         }
 
@@ -76,21 +79,20 @@ namespace NewAgeQoL
             }
 
             int was = WardrobeData.Things.Count;
+            if (WardrobeData.Current != null && WardrobeCheck.Weigh(WardrobeData.Current, baseText) == WardrobeCheck.Verdict.Older)
+            {
+                WardrobeCheck.Passed = true;
+                Journal.Trace("[wardrobe] base on GitHub is older than mine, keeping mine");
+                Done(Lang.T("Вещей ") + was + Lang.T(", новых нет"));
+                return;
+            }
             if (!WardrobeData.Apply(baseText, Lang.T("база") + ", " + DateTime.Now.ToString("dd.MM.yyyy")))
             {
                 Fail(Lang.T("вещей пришло слишком мало, оставил прежние"));
                 return;
             }
-            try
-            {
-                string file = WardrobeData.CacheFile;
-                Directory.CreateDirectory(Path.GetDirectoryName(file));
-                string temp = file + ".new";
-                File.WriteAllText(temp, baseText, new UTF8Encoding(false));
-                if (File.Exists(file)) File.Delete(file);
-                File.Move(temp, file);
-            }
-            catch (Exception e) { Journal.Warn("[wardrobe] item cache not written: " + e.Message); }
+            WardrobeCheck.Keep(baseText, db.Tag);
+            WardrobeCheck.Passed = true;
 
             int now = WardrobeData.Things.Count;
             var status = new StringBuilder(Lang.T("Вещей ")).Append(now);
@@ -115,17 +117,18 @@ namespace NewAgeQoL
             Wardrobe.Reloaded();
         }
 
-        private static string Why(Reply reply) => reply.Error.Length > 0 ? reply.Error : Lang.F("код {0}", reply.Code);
+        internal static string Why(Reply reply) => reply.Error.Length > 0 ? reply.Error : Lang.F("код {0}", reply.Code);
 
-        private static async Awaitable<Reply> Get(string url)
+        internal static async Awaitable<Reply> Get(string url, string tag = null)
         {
             using (var req = UnityWebRequest.Get(url))
             {
                 req.timeout = 90;
                 Head(req, "User-Agent", "Mozilla/5.0 NewAgeQoL");
                 Head(req, "Accept-Encoding", "gzip");
+                if (!string.IsNullOrEmpty(tag)) Head(req, "If-None-Match", tag);
                 await req.SendWebRequest();
-                var reply = new Reply { Code = req.responseCode, Error = req.error ?? "" };
+                var reply = new Reply { Code = req.responseCode, Error = req.error ?? "", Tag = req.GetResponseHeader("ETag") ?? "" };
                 var handler = req.downloadHandler;
                 reply.Body = handler == null ? "" : Unpack(handler.data);
                 return reply;

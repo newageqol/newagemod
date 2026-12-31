@@ -140,6 +140,7 @@ namespace NewAgeQoL
         private static string _text;
         internal static string Current => _text;
         internal static string Error => _error;
+        internal static bool Loaded => _loaded;
 
         internal static string CacheFile => Path.Combine(Path.Combine(BepInEx.Paths.CachePath, "NewAgeQoL"), "wardrobe.txt");
         internal static string ExtraFile => Path.Combine(Path.Combine(BepInEx.Paths.CachePath, "NewAgeQoL"), "wardrobe-extra.txt");

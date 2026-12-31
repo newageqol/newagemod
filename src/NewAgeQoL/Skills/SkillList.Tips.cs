@@ -349,6 +349,8 @@ namespace NewAgeQoL
                 if (phase.Length > 0) text.Append("\n<color=#acb3bd>").Append(phase).Append("</color>");
                 string cost = Costs(skill);
                 if (cost.Length > 0) text.Append("\n<color=#d6dae0>").Append(cost).Append("</color>");
+                string luck = Luck(skill);
+                if (luck.Length > 0) text.Append("\n").Append(luck);
                 string told, firm;
                 string plain = Spoken(skill.Description);
                 string body = Firm.TryGetValue(id, out firm) ? firm

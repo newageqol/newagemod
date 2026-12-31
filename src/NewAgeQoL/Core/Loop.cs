@@ -106,6 +106,7 @@ namespace NewAgeQoL
                 new Part("MovePace.Tick", MovePace.Tick),
                 new Part("Spectate.Tick", Spectate.Tick),
                 new Part("Manikin.Tick", Manikin.Tick),
+                new Part("WardrobeCheck.Tick", WardrobeCheck.Tick, 1f),
                 new Part("FighterHint.Tick", FighterHint.Tick),
                 new Part("BodyClick.Tick", BodyClick.Tick),
                 new Part("Branches.Tick", Branches.Tick),

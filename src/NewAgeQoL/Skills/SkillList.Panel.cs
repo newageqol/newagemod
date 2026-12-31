@@ -360,6 +360,7 @@ namespace NewAgeQoL
 
         private void Paint(List<IQuickButton> all)
         {
+            int sway = _spells ? Sway(OnMe()) : 0;
             foreach (var skill in all)
             {
                 Cell cell;
@@ -384,7 +385,8 @@ namespace NewAgeQoL
                     cell.Left.enabled = show;
                     if (show) cell.Left.text = Num(rounds);
                 }
-                if (cell.Count != null)
+                if (_spells) Odds(cell, skill, sway, bright);
+                else if (cell.Count != null)
                 {
                     bool show = skill.Count > 0 && (skill.Count < 100 || _things);
                     cell.Count.enabled = show;

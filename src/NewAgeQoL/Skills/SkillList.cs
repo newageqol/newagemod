@@ -219,6 +219,7 @@ namespace NewAgeQoL
             internal Text Left;
             internal Text Count;
             internal string Block;
+            internal int Chance = -1;
         }
 
         private readonly Dictionary<int, Cell> Live = new Dictionary<int, Cell>();

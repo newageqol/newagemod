@@ -253,6 +253,50 @@ namespace NewAgeQoL
         private UserMenuSpellBookItemRenderer _cell;
         private CanvasGroup _veil;
         private float _at;
+        private Text _odds;
+        private int _told = -1;
+
+        private static readonly Color Plain = new Color32(74, 52, 28, 255);
+        private static readonly Color Worse = new Color32(168, 24, 16, 255);
+        private static readonly Color Better = new Color32(30, 104, 34, 255);
+
+        internal void Fresh()
+        {
+            _at = 0f;
+        }
+
+        private void Odds(UserMenuSpellBookPanelContentDto data)
+        {
+            int chance = 0, sway = 0;
+            bool show = data != null
+                        && data.ContentType != UserMenuSpellBookPanelContentResolver.EUserMenuSpellBookSelectionButton.DODGES
+                        && SkillList.Cast(data.Id, out chance, out sway);
+            if (show)
+            {
+                var cover = transform.parent != null ? transform.parent.GetComponentInParent<CanvasGroup>() : null;
+                if (cover != null && cover.alpha < 1f) { show = false; _at = 0f; }
+            }
+            if (_odds == null)
+            {
+                if (!show) return;
+                _odds = Ui.Label(transform, "", 16, FontStyle.Bold, Plain);
+                _odds.alignment = TextAnchor.LowerLeft;
+                _odds.horizontalOverflow = HorizontalWrapMode.Overflow;
+                _odds.verticalOverflow = VerticalWrapMode.Overflow;
+                _odds.raycastTarget = false;
+                Ui.Place(_odds.rectTransform, Vector2.zero, new Vector2(1f, 0f), new Vector2(0.5f, 0f), new Vector2(98f, 8f), new Vector2(-8f, 28f));
+                _odds.gameObject.AddComponent<CanvasGroup>().ignoreParentGroups = true;
+            }
+            if (_odds.enabled != show) _odds.enabled = show;
+            if (!show) return;
+            if (_told != chance)
+            {
+                _told = chance;
+                _odds.text = Lang.F("шанс каста {0}%", chance);
+            }
+            var tint = sway < 0 ? Worse : sway > 0 ? Better : Plain;
+            if (_odds.color != tint) _odds.color = tint;
+        }
 
         private void Update()
         {
@@ -260,6 +304,8 @@ namespace NewAgeQoL
             _at = Time.unscaledTime + 0.25f;
             if (_cell == null) _cell = GetComponent<UserMenuSpellBookItemRenderer>();
             var data = _cell != null ? _cell.Data : null;
+            try { Odds(data); }
+            catch (Exception e) { Journal.Slip("[Spells]", e); }
             bool ready = data == null
                          || data.ContentType == UserMenuSpellBookPanelContentResolver.EUserMenuSpellBookSelectionButton.DODGES
                          || SkillList.SpellReady(data.Id);
@@ -280,8 +326,10 @@ namespace NewAgeQoL
         {
             try
             {
-                if (__instance != null && __instance.GetComponent<SpellBookDim>() == null)
-                    __instance.gameObject.AddComponent<SpellBookDim>();
+                if (__instance == null) return;
+                var dim = __instance.GetComponent<SpellBookDim>();
+                if (dim == null) dim = __instance.gameObject.AddComponent<SpellBookDim>();
+                dim.Fresh();
             }
             catch (System.Exception slip) { Journal.Slip("[Spells]", slip); }
         }
